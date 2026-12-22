@@ -1,0 +1,21 @@
+﻿# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend
+backend/.venv/
+**/__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Logs
+*.log
