@@ -49,7 +49,7 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
     )
 
     return CompanyProfileResponse(
-        startup_name=profile.startup_name,
+        startup_name=profile.startup_name if profile_completed else '',
         founder_name=profile.founder_name,
         year_of_registration=profile.year_of_registration,
         about_company=profile.about_company,
@@ -62,8 +62,8 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         company_website=profile.company_website,
         linkedin_url=profile.linkedin_url,
         social_media_link=profile.social_media_link,
-        contact_person_name=profile.contact_person_name or profile.founder_name,
-        contact_email=profile.contact_email or user.email,
+        contact_person_name=profile.contact_person_name,
+        contact_email=profile.contact_email,
         contact_phone=profile.contact_phone,
         main_problem=profile.main_problem,
         secondary_problems=secondary_problems,
