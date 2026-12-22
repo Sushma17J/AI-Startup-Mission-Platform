@@ -563,7 +563,7 @@ export default function StartupPitchPage({ token }) {
           return (
             <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}>
               <Icon size={16} />
-              <span>{tab.label}{tab.required && <span className="pitch-tab-required" aria-label="required"> *</span>}</span>
+              <span>{tab.label}</span>
             </button>
           )
         })}
