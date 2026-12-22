@@ -650,7 +650,20 @@ export default function StartupPitchPage({ token }) {
                           {existing && <span className="pitch-document-uploaded"><CheckCircle2 size={13} /> {existing.original_filename || 'Uploaded'}</span>}
                         </div>
                         <div className="pitch-document-actions">
-                          {existing && <button type="button" className="pitch-document-view" onClick={() => openDocument(existing.document_id)}>View file</button>}
+                          {existing && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              className="pitch-document-view"
+                              onClick={() => openDocument(existing.document_id)}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
+                                  openDocument(existing.document_id)
+                                }
+                              }}
+                            >View file</span>
+                          )}
                           <label className="pitch-upload-button">
                             {busy ? 'Uploading…' : existing ? 'Replace file' : 'Upload file'}
                             <input type="file" accept={document.id === 'company_logo' ? 'image/png' : '.pdf,.png,.jpg,.jpeg'} disabled={!editing || busy} onChange={(event) => uploadDocument(document.id, event.target.files?.[0])} />
