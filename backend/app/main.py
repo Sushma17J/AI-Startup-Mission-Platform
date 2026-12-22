@@ -1,10 +1,14 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.auth import router as auth_router
 from app.api.company_profile import router as company_profile_router
+from app.api.founding_team import router as founding_team_router
 from app.db.session import engine
 
 
@@ -31,6 +35,15 @@ app.include_router(
     prefix="/api/company-profile",
     tags=["Company Profile"]
 )
+app.include_router(
+    founding_team_router,
+    prefix="/api/founding-team",
+    tags=["Founding Team"]
+)
+
+UPLOAD_ROOT = Path(__file__).resolve().parents[1] / "uploads"
+UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_ROOT), name="uploads")
 
 
 @app.get("/")
