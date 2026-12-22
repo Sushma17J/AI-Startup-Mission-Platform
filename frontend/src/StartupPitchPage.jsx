@@ -265,44 +265,64 @@ export default function StartupPitchPage({ token }) {
     setSuccess('')
   }
 
-  async function uploadDocument(documentType, file) {
-    if (!file) return
-    const allowed = ['application/pdf', 'image/jpeg', 'image/png']
-    if (!allowed.includes(file.type)) {
-      setError('Upload a PDF, JPG or PNG document.')
-      return
-    }
-    if (documentType === 'company_logo' && file.type !== 'image/png') {
-      setError('Company Logo must be a PNG image.')
-      return
-    }
-    if (file.size > 15 * 1024 * 1024) {
-      setError('Each document must be 15 MB or smaller.')
-      return
-    }
+  async function uploadDocument(documentType, fileInput) {
+    if (!fileInput) return
+    const files = typeof fileInput.length === 'number' && !('size' in fileInput)
+      ? Array.from(fileInput)
+      : [fileInput]
+    if (!files.length) return
 
     setError('')
     setUploading((current) => ({ ...current, [documentType]: true }))
     try {
-      const body = new FormData()
-      body.append('document_type', documentType)
-      body.append('file', file)
-      const response = await fetch(API_BASE_URL + '/api/startup-pitch/documents', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token },
-        body,
-      })
-      const payload = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(getErrorMessage(payload))
+      const uploaded = []
+      for (const file of files) {
+        const allowed = ['application/pdf', 'image/jpeg', 'image/png']
+        if (!allowed.includes(file.type)) {
+          throw new Error('Upload a PDF, JPG or PNG document.')
+        }
+        if (documentType === 'company_logo' && file.type !== 'image/png') {
+          throw new Error('Company Logo must be a PNG image.')
+        }
+        if (documentType === 'pitch_deck' && file.type !== 'application/pdf') {
+          throw new Error('Investor Pitch Deck must be a PDF.')
+        }
+        if (documentType === 'company_one_pager' && file.type !== 'application/pdf') {
+          throw new Error('Company One-Pager must be a PDF.')
+        }
+        if (documentType === 'team_profile_photo' && !['image/jpeg', 'image/png'].includes(file.type)) {
+          throw new Error('Team Profile Photos must be JPG or PNG images.')
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          throw new Error('Each document must be 15 MB or smaller.')
+        }
+
+        const body = new FormData()
+        body.append('document_type', documentType)
+        body.append('file', file)
+        const response = await fetch(API_BASE_URL + '/api/startup-pitch/documents', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body,
+        })
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(getErrorMessage(payload))
+        uploaded.push(payload)
+      }
+
+      const isMultiple = documentType === 'team_profile_photo'
       setForm((current) => ({
         ...current,
         documents: [
-          ...current.documents.filter((item) => item.document_type !== documentType),
-          payload,
+          ...current.documents.filter((item) => isMultiple ? item.document_type !== documentType || !uploaded.some((newItem) => newItem.document_id === item.document_id) : item.document_type !== documentType),
+          ...uploaded,
         ],
         documents_not_applicable: current.documents_not_applicable.filter((item) => item !== documentType),
       }))
-      setSuccess(payload.display_name + ' uploaded privately.')
+      const accessMessage = INVESTOR_MATERIAL_TYPES.some((item) => item.id === documentType)
+        ? 'shared with signed-in platform users.'
+        : 'uploaded successfully.'
+      setSuccess(uploaded.length + ' ' + uploaded[0].display_name + (uploaded.length > 1 ? ' files ' : ' ') + accessMessage)
     } catch (uploadError) {
       setError(uploadError.message || 'Unable to upload the document.')
     } finally {
