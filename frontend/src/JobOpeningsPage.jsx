@@ -54,12 +54,12 @@ function openingsFromApi(payload) {
         status: opening.status || 'Open',
         status_history: opening.status_history || [],
       }))
-    : [emptyOpening()]
+    : []
 }
 
 export default function JobOpeningsPage({ token }) {
-  const [openings, setOpenings] = useState([emptyOpening()])
-  const [savedOpenings, setSavedOpenings] = useState([emptyOpening()])
+  const [openings, setOpenings] = useState([])
+  const [savedOpenings, setSavedOpenings] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
@@ -203,6 +203,10 @@ export default function JobOpeningsPage({ token }) {
     setSuccess('')
   }
 
+  const openCount = openings.filter((opening) => (opening.status || 'Open') === 'Open').length
+  const filledCount = openings.filter((opening) => opening.status === 'Filled').length
+  const closedCount = openings.filter((opening) => opening.status === 'Closed').length
+
   const displayedOpenings = openings
     .map((opening, index) => ({ opening, index }))
     .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? (opening.status || 'Open') !== 'Open' : (opening.status || 'Open') === activeFilter))
@@ -239,6 +243,14 @@ export default function JobOpeningsPage({ token }) {
             )}
           </div>
 
+          {openings.length > 0 && (
+            <div className="job-opening-count-summary" aria-live="polite">
+              <span><strong>{openCount}</strong> Open</span>
+              <span><strong>{filledCount}</strong> Filled</span>
+              <span><strong>{closedCount}</strong> Closed</span>
+            </div>
+          )}
+
           <div className="job-opening-filter-row" role="tablist" aria-label="Filter job openings">
             {['Open', 'History', 'All'].map((filter) => (
               <button key={filter} type="button" className={activeFilter === filter ? 'active' : ''} onClick={() => setActiveFilter(filter)}>
@@ -259,7 +271,7 @@ export default function JobOpeningsPage({ token }) {
                       <h3>{opening.role_title || 'New job opening'}</h3>
                       <span className={'job-opening-status status-' + (opening.status || 'Open').toLowerCase()}>{opening.status || 'Open'}</span>
                     </div>
-                    {editing && openings.length > 1 && (
+                    {editing && (
                       <button className="company-remove-button" type="button" onClick={() => removeOpening(index)}>
                         <Trash2 size={15} /> Delete
                       </button>
