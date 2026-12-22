@@ -362,8 +362,23 @@ def update_application_status(
     if application is None:
         raise HTTPException(status_code=404, detail="Application not found.")
     append_status_event(application, payload.status, current_user.role.title(), payload.note)
-    if payload.status == "Interview Scheduled":
-        application.interview_at = application.interview_at or now_utc()
+    if payload.interview_at is not None:
+        application.interview_at = payload.interview_at
+    if payload.interview_mode is not None:
+        application.interview_mode = payload.interview_mode
+    if payload.interview_notes is not None:
+        application.interview_notes = payload.interview_notes
+    if payload.feedback is not None:
+        application.feedback = payload.feedback
+    if payload.note:
+        entries = list(application.communications or [])
+        entries.append({
+            "message": payload.note,
+            "type": "Status update",
+            "created_at": now_utc().isoformat(),
+            "actor": current_user.role.title(),
+        })
+        application.communications = entries
     db.add(application)
     db.commit()
     db.refresh(application)
