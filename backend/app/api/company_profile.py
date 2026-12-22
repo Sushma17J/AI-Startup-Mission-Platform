@@ -22,6 +22,7 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
     required_values = [
         profile.startup_name,
         profile.year_of_registration,
+        profile.about_company,
         profile.industry_sector,
         profile.business_model,
         profile.vision,
@@ -46,11 +47,13 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         startup_name=profile.startup_name,
         founder_name=profile.founder_name,
         year_of_registration=profile.year_of_registration,
+        about_company=profile.about_company,
         industry_sector=profile.industry_sector,
         business_model=profile.business_model,
         vision=profile.vision,
         mission=profile.mission,
         company_goals=profile.company_goals,
+        sdg_goals=profile.sdg_goals or [],
         company_website=profile.company_website,
         linkedin_url=profile.linkedin_url,
         social_media_link=profile.social_media_link,
@@ -102,11 +105,13 @@ def update_company_profile(
 
     profile.startup_name = payload.startup_name
     profile.year_of_registration = payload.year_of_registration
+    profile.about_company = payload.about_company
     profile.industry_sector = payload.industry_sector
     profile.business_model = payload.business_model
     profile.vision = payload.vision
     profile.mission = payload.mission
     profile.company_goals = payload.company_goals
+    profile.sdg_goals = payload.sdg_goals
     profile.company_website = str(payload.company_website)
     profile.linkedin_url = str(payload.linkedin_url)
     profile.social_media_link = (
