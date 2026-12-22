@@ -40,6 +40,7 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import './App.css'
+import pragyanAiLogoBase64 from './pragyan-ai-logo.webp.b64?raw'
 import FoundingTeamTab from './FoundingTeamTab.jsx'
 import StartupPitchPage from './StartupPitchPage.jsx'
 import JobOpeningsPage from './JobOpeningsPage.jsx'
@@ -208,7 +209,7 @@ function AuthLayout({ mode, children }) {
       <div className="auth-card">
         <section className="auth-form-panel">
           <Link className="auth-brand-link" to="/" aria-label="Pragyan AI home">
-            <img className="auth-brand-logo" src="/pragyan-ai-logo.webp" alt="Pragyan AI — Grow with Gyan" />
+            <img className="auth-brand-logo" src={`data:image/webp;base64,${pragyanAiLogoBase64.trim()}`} alt="Pragyan AI — Grow with Gyan" />
           </Link>
           <Link className="back-home" to="/">← Back to home</Link>
           <div className="auth-heading">
