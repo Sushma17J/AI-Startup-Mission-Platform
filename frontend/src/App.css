@@ -1798,3 +1798,25 @@ main { flex: 1; }
   .company-sdg-heading { flex-direction: column; }
   .company-sdg-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Technology, product interface, and optional references sections */
+.company-optional-section {
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid #dce6ea;
+  border-radius: 18px;
+  color: #687d8a;
+  background: #f5f8fa;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .company-optional-section {
+    margin-left: 52px;
+    align-self: flex-start;
+  }
+}
