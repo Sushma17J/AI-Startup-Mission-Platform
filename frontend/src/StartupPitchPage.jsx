@@ -437,11 +437,18 @@ export default function StartupPitchPage({ token }) {
               ? 'innovation'
               : (!form.revenue_not_applicable && !form.revenues.length)
                 ? 'finance'
-                : (BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').trim()))
-                  ? 'business-canvas'
-                  : (!form.funding_not_applicable && (!form.funding_amount || !form.fund_utilisation.length))
-                    ? 'fundraising'
-                    : 'documents'
+                : (!uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager'))
+                  ? 'investor-materials'
+                  : (BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').trim()))
+                    ? 'business-canvas'
+                    : (!form.funding_not_applicable && (
+                        !form.funding_stage || !form.funding_amount || !form.company_valuation
+                        || form.equity_offered_percent === '' || !form.funding_timeline
+                        || !form.investment_types.length || !form.investor_types.length
+                        || !form.fund_utilisation.length
+                      ))
+                      ? 'fundraising'
+                      : 'documents'
       setActiveTab(firstProblemTab)
       return
     }
