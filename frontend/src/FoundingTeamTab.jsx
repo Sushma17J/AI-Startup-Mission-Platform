@@ -26,6 +26,7 @@ function getErrorMessage(payload) {
 function createEmptyTeamMember() {
   return {
     name: '',
+    gender: '',
     email: '',
     phone: '',
     linkedin_url: '',
@@ -44,8 +45,7 @@ function createEmptyFoundingTeamForm() {
     founder_details: createEmptyTeamMember(),
     co_founders: [createEmptyTeamMember()],
     intern_total_count: '',
-    male_count: '',
-    female_count: '',
+    team_members: [],
     experience_cards: [{
       experience_type: '',
       role_title: '',
@@ -71,8 +71,7 @@ function foundingTeamFormFromApi(payload) {
     founder_details: payload.founder_details || empty.founder_details,
     co_founders: payload.co_founders?.length ? payload.co_founders : empty.co_founders,
     intern_total_count: payload.intern_total_count ?? '',
-    male_count: payload.male_count ?? '',
-    female_count: payload.female_count ?? '',
+    team_members: payload.team_members || [],
     experience_cards: payload.experience_cards?.length
       ? payload.experience_cards.map((card) => ({ ...card, number_of_people: String(card.number_of_people) }))
       : empty.experience_cards,
@@ -189,6 +188,20 @@ export default function FoundingTeamTab({ token }) {
     }))
   }
 
+  function addTeamMember() {
+    setForm((current) => current.team_members.length >= 500 ? current : ({
+      ...current,
+      team_members: [...current.team_members, { name: '', gender: '' }],
+    }))
+  }
+
+  function removeTeamMember(index) {
+    setForm((current) => ({
+      ...current,
+      team_members: current.team_members.filter((_, memberIndex) => memberIndex !== index),
+    }))
+  }
+
   function updateListItem(listName, index, field, value) {
     setForm((current) => ({
       ...current,
@@ -243,7 +256,7 @@ export default function FoundingTeamTab({ token }) {
 
   function memberIsComplete(member) {
     return [
-      'name', 'email', 'phone', 'linkedin_url', 'website_url',
+      'name', 'gender', 'email', 'phone', 'linkedin_url', 'website_url',
       'education', 'certifications', 'experience', 'company_work',
       'key_roles', 'photo_url',
     ].every((field) => String(member[field] || '').trim())
@@ -269,12 +282,12 @@ export default function FoundingTeamTab({ token }) {
       setError('Complete every co-founder field and upload a photo for each co-founder.')
       return
     }
-    if (form.intern_total_count === '' || form.male_count === '' || form.female_count === '') {
-      setError('Enter the total intern count and both team gender counts.')
+    if (form.intern_total_count === '' || Number(form.intern_total_count) < 0) {
+      setError('Enter a valid total number of interns. Enter 0 if there are no interns.')
       return
     }
-    if (Number(form.intern_total_count) < 0 || Number(form.male_count) < 0 || Number(form.female_count) < 0) {
-      setError('Team counts cannot be negative.')
+    if (form.team_members.some((member) => !member.name.trim() || !member.gender)) {
+      setError('Complete the name and gender for every additional team member.')
       return
     }
     if (!form.experience_cards.length || form.experience_cards.some((card) =>
@@ -300,8 +313,7 @@ export default function FoundingTeamTab({ token }) {
         founder_details: form.founder_details,
         co_founders: form.co_founders,
         intern_total_count: Number(form.intern_total_count),
-        male_count: Number(form.male_count),
-        female_count: Number(form.female_count),
+        team_members: form.team_members,
         experience_cards: form.experience_cards.map((card) => ({
           ...card,
           number_of_people: Number(card.number_of_people),
@@ -387,6 +399,15 @@ export default function FoundingTeamTab({ token }) {
                 <input id={memberKey + '-name'} value={member.name} onChange={(event) => updateMember(memberKey, 'name', event.target.value)} minLength={2} maxLength={255} required />
               </div>
               <div className="team-field">
+                <label htmlFor={memberKey + '-gender'}>Gender <span className="required-star">*</span></label>
+                <select id={memberKey + '-gender'} value={member.gender || ''} onChange={(event) => updateMember(memberKey, 'gender', event.target.value)} required>
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+                </select>
+              </div>
+              <div className="team-field">
                 <label htmlFor={memberKey + '-email'}>Email <span className="required-star">*</span></label>
                 <input id={memberKey + '-email'} type="email" value={member.email} onChange={(event) => updateMember(memberKey, 'email', event.target.value)} required />
               </div>
@@ -429,11 +450,14 @@ export default function FoundingTeamTab({ token }) {
     )
   }
 
-  const maleCount = Number(form.male_count || 0)
-  const femaleCount = Number(form.female_count || 0)
-  const genderTotal = maleCount + femaleCount
+  const allTeamMembers = [form.founder_details, ...form.co_founders, ...form.team_members]
+  const maleCount = allTeamMembers.filter((member) => member.gender === 'Male').length
+  const femaleCount = allTeamMembers.filter((member) => member.gender === 'Female').length
+  const otherCount = allTeamMembers.filter((member) => member.gender === 'Other / Prefer not to say').length
+  const genderTotal = allTeamMembers.length
   const malePercentage = genderTotal ? Math.round((maleCount / genderTotal) * 100) : 0
-  const femalePercentage = genderTotal ? 100 - malePercentage : 0
+  const femalePercentage = genderTotal ? Math.round((femaleCount / genderTotal) * 100) : 0
+  const otherPercentage = Math.max(0, 100 - malePercentage - femalePercentage)
 
   return (
     <div className="founding-team-tab">
@@ -499,27 +523,60 @@ export default function FoundingTeamTab({ token }) {
                   <input id="team-intern-total" type="number" min="0" max="100000" value={form.intern_total_count} onChange={(event) => setForm((current) => ({ ...current, intern_total_count: event.target.value }))} required />
                   <small>Enter 0 if the company currently has no interns.</small>
                 </div>
-                <div className="team-field">
-                  <label htmlFor="team-male-count">Male team members <span className="required-star">*</span></label>
-                  <input id="team-male-count" type="number" min="0" max="100000" value={form.male_count} onChange={(event) => setForm((current) => ({ ...current, male_count: event.target.value }))} required />
-                </div>
-                <div className="team-field">
-                  <label htmlFor="team-female-count">Female team members <span className="required-star">*</span></label>
-                  <input id="team-female-count" type="number" min="0" max="100000" value={form.female_count} onChange={(event) => setForm((current) => ({ ...current, female_count: event.target.value }))} required />
-                </div>
               </div>
+
+              <div className="founding-section-heading founding-team-roster-heading">
+                <div>
+                  <h3>Additional Team Members</h3>
+                  <p>Add each employee or team member by name and select their gender. Founder and co-founders are counted above automatically.</p>
+                </div>
+                {editing && form.team_members.length < 500 && (
+                  <button className="company-add-button" type="button" onClick={addTeamMember}><Plus size={16} /> Add Team Member</button>
+                )}
+              </div>
+              <div className="founding-roster-list">
+                {form.team_members.length ? form.team_members.map((member, index) => (
+                  <div className="founding-roster-row" key={'team-member-' + index}>
+                    <span className="founding-roster-index">{index + 1}</span>
+                    <div className="team-field">
+                      <label htmlFor={'roster-name-' + index}>Team member name <span className="required-star">*</span></label>
+                      <input id={'roster-name-' + index} value={member.name} onChange={(event) => updateListItem('team_members', index, 'name', event.target.value)} minLength={2} maxLength={255} required />
+                    </div>
+                    <div className="team-field">
+                      <label htmlFor={'roster-gender-' + index}>Gender <span className="required-star">*</span></label>
+                      <select id={'roster-gender-' + index} value={member.gender} onChange={(event) => updateListItem('team_members', index, 'gender', event.target.value)} required>
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other / Prefer not to say">Other / Prefer not to say</option>
+                      </select>
+                    </div>
+                    {editing && (
+                      <button className="company-remove-button founding-roster-remove" type="button" onClick={() => removeTeamMember(index)} aria-label={'Remove team member ' + (index + 1)}><Trash2 size={15} /></button>
+                    )}
+                  </div>
+                )) : (
+                  <div className="company-empty-problems">No additional team members added. Founder and co-founder profiles are included in the ratio.</div>
+                )}
+              </div>
+
               <div className="founding-ratio-summary">
-                <strong>Team distribution</strong>
+                <strong>Team gender distribution</strong>
                 {genderTotal > 0 ? (
                   <>
-                    <span>{maleCount} male · {femaleCount} female</span>
+                    <div className="founding-ratio-counts">
+                      <span><i className="gender-dot male" /> Male <b>{maleCount}</b></span>
+                      <span><i className="gender-dot female" /> Female <b>{femaleCount}</b></span>
+                      <span><i className="gender-dot other" /> Other / not specified <b>{otherCount}</b></span>
+                    </div>
                     <div className="founding-ratio-bar">
                       <span style={{ width: malePercentage + '%' }} />
                       <span style={{ width: femalePercentage + '%' }} />
+                      <span style={{ width: otherPercentage + '%' }} />
                     </div>
-                    <small>{malePercentage}% male / {femalePercentage}% female</small>
+                    <small>{malePercentage}% male · {femalePercentage}% female · {otherPercentage}% other / not specified · {genderTotal} team members</small>
                   </>
-                ) : <small>Enter the team counts to calculate the distribution.</small>}
+                ) : <small>Add team member names and select gender to calculate the distribution.</small>}
               </div>
             </section>
 
