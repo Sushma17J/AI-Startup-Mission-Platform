@@ -23,6 +23,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Save,
   Send,
   ShieldCheck,
   Trash2,
@@ -450,6 +451,20 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
     }
   }
 
+  async function startApplication() {
+    setBusy(true)
+    setFeedbackMessage('')
+    try {
+      const updated = await apiRequest(token, '/api/applications/' + application.id + '/start-application', { method: 'POST' })
+      onChanged(updated)
+      setFeedbackMessage('Application draft started. Review the details and record the submission when ready.')
+    } catch (error) {
+      setFeedbackMessage(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function withdraw() {
     if (!window.confirm('Withdraw this application? This action will be recorded in its history.')) return
     setBusy(true)
@@ -498,8 +513,10 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
 
       <div className="application-detail-actions">
         {application.programme_url && <a className="application-button secondary" href={application.programme_url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Official programme website</a>}
+        {application.status === 'Saved' && <button className="application-button primary" type="button" onClick={startApplication} disabled={busy}><ArrowRight size={15} /> Start application</button>}
         {canEdit && <button className="application-button secondary" type="button" onClick={onEdit}><Pencil size={15} /> Edit details</button>}
-        {canEdit && <button className="application-button primary" type="button" onClick={() => setShowSubmit(true)}><Send size={15} /> Record submission</button>}
+        {canEdit && application.status === 'Draft' && <button className="application-button primary" type="button" onClick={() => setShowSubmit(true)}><Send size={15} /> Record submission</button>}
+        {canEdit && application.status === 'Saved' && <button className="application-button secondary" type="button" onClick={() => setShowSubmit(true)}><Send size={15} /> Record submission</button>}
         {canEdit && <button className="application-button danger-outline" type="button" onClick={removeDraft}><Trash2 size={15} /> Delete</button>}
         {canWithdraw && <button className="application-button danger-outline" type="button" onClick={withdraw}>Withdraw application</button>}
         {application.status === 'Submitted' || ACTIVE_STATUSES.includes(application.status) || TERMINAL_STATUSES.includes(application.status)
@@ -594,7 +611,29 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
                 <div><dt>Startup stage</dt><dd>{pitch.current_stage || '—'}</dd></div>
                 <div><dt>Included documents</dt><dd>{selectedDocuments.length}</dd></div>
               </dl>
-              {selectedDocuments.length > 0 && <div className="application-shared-docs">{selectedDocuments.map((document) => <span key={document.document_id}><FileText size={13} /> {document.display_name}</span>)}</div>}
+              {selectedDocuments.length > 0 && (
+                <div className="application-shared-docs">
+                  {selectedDocuments.map((document) => (
+                    <button type="button" key={document.document_id} onClick={async () => {
+                      try {
+                        const response = await fetch(API_BASE_URL + '/api/startup-pitch/documents/' + document.document_id, {
+                          headers: { Authorization: 'Bearer ' + token },
+                        })
+                        if (!response.ok) throw new Error('This document is not available.')
+                        const blob = await response.blob()
+                        const url = URL.createObjectURL(blob)
+                        const anchor = document.createElement('a')
+                        anchor.href = url
+                        anchor.download = document.original_filename || document.display_name || 'application-document'
+                        anchor.click()
+                        URL.revokeObjectURL(url)
+                      } catch (error) {
+                        setFeedbackMessage(error.message)
+                      }
+                    }}><FileText size={13} /> {document.display_name} <Download size={12} /></button>
+                  ))}
+                </div>
+              )}
             </>
           ) : (
             <p className="application-muted">The startup profile snapshot is created after you record the submission.</p>
