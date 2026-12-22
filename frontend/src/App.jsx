@@ -40,6 +40,7 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import './App.css'
+import FoundingTeamTab from './FoundingTeamTab.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -507,6 +508,7 @@ function CompanyProfilePage({ user, token }) {
   const [profileCompleted, setProfileCompleted] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [activeProfileTab, setActiveProfileTab] = useState('company')
 
   useEffect(() => {
     let cancelled = false
@@ -726,7 +728,18 @@ function CompanyProfilePage({ user, token }) {
         </div>
       </div>
 
-      {loading ? (
+      <div className="company-profile-tabs" role="tablist" aria-label="Company details tabs">
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'company'} className={activeProfileTab === 'company' ? 'active' : ''} onClick={() => setActiveProfileTab('company')}>
+          <Building2 size={17} /> Company Details
+        </button>
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => setActiveProfileTab('founding-team')}>
+          <UserRound size={17} /> Founding Team
+        </button>
+      </div>
+
+      {activeProfileTab === 'founding-team' ? (
+        <FoundingTeamTab token={token} />
+      ) : loading ? (
         <section className="company-form-card">
           <div className="company-loading">Loading your company information…</div>
         </section>
@@ -1026,8 +1039,8 @@ function CompanyProfilePage({ user, token }) {
         </form>
       )}
 
-      {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
-      {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
+      {activeProfileTab === 'company' && error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {activeProfileTab === 'company' && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
 }
