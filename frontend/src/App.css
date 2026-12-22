@@ -1871,3 +1871,57 @@ main { flex: 1; }
     font-size: 16px;
   }
 }
+
+
+/* Company Details / Founding Team tab navigation */
+.company-profile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 21px;
+  padding: 7px;
+  border: 1px solid #e3ebef;
+  border-radius: 11px;
+  background: #f4f7f8;
+}
+.company-profile-tabs button {
+  min-height: 42px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #617684;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.company-profile-tabs button:hover {
+  color: #244458;
+  background: #ffffff;
+}
+.company-profile-tabs button.active {
+  color: #ffffff;
+  border-color: #102a43;
+  background: #102a43;
+  box-shadow: 0 3px 10px rgba(16, 42, 67, .13);
+}
+.company-profile-tabs button.active svg {
+  color: #ffffff;
+}
+@media (max-width: 520px) {
+  .company-profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .company-profile-tabs button {
+    padding: 0 9px;
+    font-size: 10px;
+  }
+}
