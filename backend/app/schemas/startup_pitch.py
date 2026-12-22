@@ -1,4 +1,3 @@
-from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
@@ -67,6 +66,44 @@ class InvestorRecord(BaseModel):
         return cleaned
 
 
+class FundUtilisationRecord(BaseModel):
+    category: str = Field(..., min_length=2, max_length=255)
+    percentage: Decimal = Field(..., gt=0, le=100)
+    details: str = Field(..., min_length=3, max_length=2000)
+
+    @field_validator("category", "details")
+    @classmethod
+    def trim_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This field is required")
+        return cleaned
+
+
+class BusinessModelCanvas(BaseModel):
+    key_partners: list[str] = Field(..., min_length=1, max_length=30)
+    key_activities: list[str] = Field(..., min_length=1, max_length=30)
+    key_resources: list[str] = Field(..., min_length=1, max_length=30)
+    value_propositions: list[str] = Field(..., min_length=1, max_length=30)
+    customer_relationships: list[str] = Field(..., min_length=1, max_length=30)
+    channels: list[str] = Field(..., min_length=1, max_length=30)
+    customer_segments: list[str] = Field(..., min_length=1, max_length=30)
+    cost_structure: list[str] = Field(..., min_length=1, max_length=30)
+    revenue_streams: list[str] = Field(..., min_length=1, max_length=30)
+
+    @field_validator(
+        "key_partners", "key_activities", "key_resources", "value_propositions",
+        "customer_relationships", "channels", "customer_segments",
+        "cost_structure", "revenue_streams"
+    )
+    @classmethod
+    def clean_canvas_entries(cls, values: list[str]) -> list[str]:
+        cleaned = [value.strip() for value in values if value and value.strip()]
+        if not cleaned:
+            raise ValueError("Add at least one entry to every Business Model Canvas block")
+        return cleaned
+
+
 class StartupPitchUpdate(BaseModel):
     startup_brief: str = Field(..., min_length=20, max_length=5000)
 
@@ -106,6 +143,29 @@ class StartupPitchUpdate(BaseModel):
     investors_not_applicable: bool = False
     investors: list[InvestorRecord] = Field(default_factory=list, max_length=50)
 
+    # Investor presentation materials: these links are shared with signed-in users.
+    company_pitch_video_url: str = Field(default="", max_length=1000)
+    elevator_pitch_video_url: str = Field(default="", max_length=1000)
+    quick_pitch_video_url: str = Field(default="", max_length=1000)
+    team_profile_video_url: str = Field(default="", max_length=1000)
+    product_name: str = Field(default="", max_length=255)
+    product_description: str = Field(default="", max_length=4000)
+    product_demo_url: str = Field(default="", max_length=1000)
+    product_demo_video_url: str = Field(default="", max_length=1000)
+
+    # Funding ask and utilisation.
+    funding_not_applicable: bool = False
+    funding_stage: str = Field(default="", max_length=100)
+    funding_amount: Decimal | None = Field(default=None, ge=1, le=999999999999999)
+    company_valuation: Decimal | None = Field(default=None, ge=1, le=999999999999999)
+    equity_offered_percent: Decimal | None = Field(default=None, ge=0, le=100)
+    funding_timeline: str = Field(default="", max_length=255)
+    investment_types: list[Literal["Equity", "Debt", "Convertible", "Grant", "Other"]] = Field(default_factory=list)
+    fund_utilisation: list[FundUtilisationRecord] = Field(default_factory=list, max_length=30)
+
+    # Standard nine-block Business Model Canvas.
+    business_model_canvas: BusinessModelCanvas
+
     documents_not_applicable: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator(
@@ -120,6 +180,17 @@ class StartupPitchUpdate(BaseModel):
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("This field is required")
+        return cleaned
+
+    @field_validator(
+        "company_pitch_video_url", "elevator_pitch_video_url", "quick_pitch_video_url",
+        "team_profile_video_url", "product_demo_url", "product_demo_video_url"
+    )
+    @classmethod
+    def validate_optional_urls(cls, value: str) -> str:
+        cleaned = value.strip()
+        if cleaned and not cleaned.startswith(("https://", "http://")):
+            raise ValueError("Enter a complete URL beginning with https:// or http://")
         return cleaned
 
     @field_validator("documents_not_applicable")
@@ -162,6 +233,20 @@ class StartupPitchUpdate(BaseModel):
         if not self.investors_not_applicable and not self.investors:
             raise ValueError("Add an investor or select Not applicable yet")
 
+        if self.funding_not_applicable:
+            if any([self.funding_stage, self.funding_amount, self.company_valuation, self.equity_offered_percent, self.funding_timeline, self.investment_types, self.fund_utilisation]):
+                raise ValueError("Clear funding details when marking fundraising not applicable")
+        else:
+            if not all([
+                self.funding_stage, self.funding_amount, self.company_valuation,
+                self.equity_offered_percent is not None, self.funding_timeline,
+                self.investment_types, self.fund_utilisation
+            ]):
+                raise ValueError("Complete the funding ask or select Not raising funds currently")
+            total_percentage = sum((item.percentage for item in self.fund_utilisation), Decimal("0"))
+            if total_percentage != Decimal("100"):
+                raise ValueError("Fund utilisation percentages must add up to exactly 100%")
+
         if len(self.documents_not_applicable) != len(set(self.documents_not_applicable)):
             raise ValueError("Document selections must be unique")
         return self
@@ -196,6 +281,27 @@ class StartupPitchResponse(BaseModel):
     revenues: list[RevenueRecord] = Field(default_factory=list)
     investors_not_applicable: bool = False
     investors: list[InvestorRecord] = Field(default_factory=list)
+    company_pitch_video_url: str = ""
+    elevator_pitch_video_url: str = ""
+    quick_pitch_video_url: str = ""
+    team_profile_video_url: str = ""
+    product_name: str = ""
+    product_description: str = ""
+    product_demo_url: str = ""
+    product_demo_video_url: str = ""
+    funding_not_applicable: bool = False
+    funding_stage: str = ""
+    funding_amount: Decimal | None = None
+    company_valuation: Decimal | None = None
+    equity_offered_percent: Decimal | None = None
+    funding_timeline: str = ""
+    investment_types: list[str] = Field(default_factory=list)
+    fund_utilisation: list[FundUtilisationRecord] = Field(default_factory=list)
+    business_model_canvas: BusinessModelCanvas = Field(default_factory=lambda: BusinessModelCanvas(
+        key_partners=[""], key_activities=[""], key_resources=[""],
+        value_propositions=[""], customer_relationships=[""], channels=[""],
+        customer_segments=[""], cost_structure=[""], revenue_streams=[""]
+    ))
     documents_not_applicable: list[str] = Field(default_factory=list)
     documents: list[dict] = Field(default_factory=list)
     pitch_completed: bool = False
