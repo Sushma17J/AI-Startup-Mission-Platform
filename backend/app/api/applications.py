@@ -155,9 +155,20 @@ def list_my_applications(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return db.query(StartupApplication).filter(
+    profile = get_profile(db, current_user)
+    logo = get_company_logo_document(profile)
+    records = db.query(StartupApplication).filter(
         StartupApplication.user_id == current_user.id
     ).order_by(StartupApplication.updated_at.desc()).all()
+    if logo:
+        changed = False
+        for record in records:
+            if not record.company_logo_document_id:
+                record.company_logo_document_id = logo.get("document_id")
+                changed = True
+        if changed:
+            db.commit()
+    return records
 
 
 @router.post("/", response_model=ApplicationResponse, status_code=status.HTTP_201_CREATED)
@@ -332,13 +343,24 @@ def add_application_communication(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    application = get_application(db, current_user, application_id)
+    if current_user.role == "startup":
+        application = get_application(db, current_user, application_id)
+        actor = "Founder"
+    elif (current_user.role or "").lower() in REVIEWER_ROLES:
+        application = db.query(StartupApplication).filter(
+            StartupApplication.id == application_id
+        ).first()
+        if application is None:
+            raise HTTPException(status_code=404, detail="Application not found.")
+        actor = current_user.role.title()
+    else:
+        raise HTTPException(status_code=403, detail="You do not have permission to add application communications.")
     entries = list(application.communications or [])
     entries.append({
         "message": payload.message,
         "type": payload.communication_type,
         "created_at": now_utc().isoformat(),
-        "actor": "Founder",
+        "actor": actor,
     })
     application.communications = entries
     db.add(application)
