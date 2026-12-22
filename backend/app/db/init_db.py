@@ -19,7 +19,7 @@ COMPANY_PROFILE_MIGRATIONS = [
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(30)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS main_problem TEXT",
-    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS secondary_problems JSON NOT NULL DEFAULT '[]'",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS secondary_problems JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_addressed_problems JSON NOT NULL DEFAULT '[]'",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_brief TEXT",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)"
