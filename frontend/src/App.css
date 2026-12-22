@@ -1942,23 +1942,9 @@ main { flex: 1; }
   object-fit: contain;
   object-position: left center;
 }
-.dashboard-pragyan-logo {
-  width: 148px;
-  max-height: 46px;
-  height: auto;
-  display: block;
-  margin-bottom: 13px;
-  object-fit: contain;
-  object-position: left center;
-}
 @media (max-width: 700px) {
   .brand-pragyan-logo {
     width: 148px;
     max-height: 46px;
-  }
-  .dashboard-pragyan-logo {
-    width: 138px;
-    max-height: 42px;
-    margin-bottom: 10px;
   }
 }
