@@ -161,3 +161,110 @@
     width: 100%;
   }
 }
+
+
+/* Job opening dashboard summary and archived history */
+.job-opening-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 2px 0 16px;
+}
+.job-opening-summary-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #e3ebef;
+  border-radius: 10px;
+  background: #ffffff;
+}
+.job-opening-summary-card strong {
+  color: #26485d;
+  font-size: 22px;
+  font-weight: 800;
+}
+.job-opening-summary-card span {
+  color: #82939d;
+  font-size: 10px;
+  font-weight: 700;
+}
+.job-opening-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 15px;
+}
+.job-opening-filter-row button {
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  color: #647987;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.job-opening-filter-row button.active {
+  color: #ffffff;
+  border-color: #102a43;
+  background: #102a43;
+}
+.job-opening-status {
+  display: inline-flex;
+  margin-top: 7px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.job-opening-status.status-open {
+  color: #23735f;
+  background: #eaf5f0;
+}
+.job-opening-status.status-filled {
+  color: #315f90;
+  background: #eaf1f8;
+}
+.job-opening-status.status-closed {
+  color: #846a55;
+  background: #f4eee8;
+}
+.job-opening-empty {
+  padding: 32px 18px;
+  border: 1px dashed #d9e3e8;
+  border-radius: 10px;
+  color: #8697a0;
+  background: #fbfdfe;
+  font-size: 11px;
+  text-align: center;
+}
+.job-history-title {
+  color: #456273;
+  font-size: 10px;
+}
+.job-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.job-history-list span {
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: #6d818d;
+  background: #f2f6f7;
+  font-size: 9px;
+}
+@media (max-width: 650px) {
+  .job-opening-summary-grid {
+    gap: 7px;
+  }
+  .job-opening-summary-card {
+    padding: 11px;
+  }
+  .job-opening-summary-card strong {
+    font-size: 19px;
+  }
+}
