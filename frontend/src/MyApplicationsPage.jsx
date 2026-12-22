@@ -963,7 +963,6 @@ export default function MyApplicationsPage({ token }) {
               </button>
             )
           }) : <p className="application-muted">Add a deadline or reminder to an application and it will appear here.</p>}
-          <div className="application-reminders-tip"><AlertCircle size={15} /><span>These are in-app reminders shown when you visit this page. Email and mobile notifications are not enabled yet.</span></div>
           <Link to="/incubator-discovery" className="application-discovery-link"><Compass size={15} /> Go to Incubator Discovery <ArrowRight size={14} /></Link>
         </aside>
       </div>
