@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
   Building2,
+  ClipboardList,
+  Compass,
+  FileText,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -19,6 +23,7 @@ import {
   BrowserRouter,
   Link,
   Navigate,
+  NavLink,
   Route,
   Routes,
   useLocation,
@@ -299,9 +304,58 @@ function LoginPage({ onLogin }) {
   )
 }
 
+const dashboardModules = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/company-profile", label: "Company Profile", icon: Building2 },
+  { to: "/startup-pitch", label: "Startup Pitch", icon: FileText },
+  { to: "/my-applications", label: "My Applications", icon: ClipboardList },
+  { to: "/incubator-discovery", label: "Incubator Discovery", icon: Compass },
+  { to: "/job-openings", label: "Job Openings", icon: Briefcase },
+]
+
+function DashboardNavigation() {
+  return (
+    <nav className="dashboard-module-nav" aria-label="Founder dashboard navigation">
+      {dashboardModules.map(({ to, label, icon: Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={to === "/dashboard"}
+          className={({ isActive }) => `dashboard-module-link${isActive ? " active" : ""}`}
+        >
+          <Icon size={17} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+function FeaturePage({ title, description, icon: Icon }) {
+  return (
+    <main className="dashboard-page">
+      <DashboardNavigation />
+      <div className="dashboard-heading">
+        <span className="eyebrow"><Icon size={15} /> FOUNDER WORKSPACE</span>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+      <section className="dashboard-next feature-placeholder">
+        <div>
+          <span className="next-icon"><Icon size={21} /></span>
+          <h2>This section is coming next</h2>
+          <p>This section has its own place in your founder workspace. We’ll build its forms, data and features in the next development step.</p>
+        </div>
+        <span className="coming-soon">COMING SOON</span>
+      </section>
+    </main>
+  )
+}
+
 function DashboardPage({ user, onLogout }) {
   return (
     <main className="dashboard-page">
+      <DashboardNavigation />
       <div className="dashboard-heading">
         <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
         <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
@@ -394,6 +448,11 @@ function AppContent() {
         <Route path="/register" element={token ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} onLogout={handleLogout} /></ProtectedRoute>} />
+        <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Company Profile" description="Create and manage your startup’s company information." icon={Building2} /></ProtectedRoute>} />
+        <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Startup Pitch" description="Prepare your short introduction and detailed startup pitch." icon={FileText} /></ProtectedRoute>} />
+        <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
+        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Incubator Discovery" description="Explore incubators and find support for your startup." icon={Compass} /></ProtectedRoute>} />
+        <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Job Openings" description="Discover roles and opportunities relevant to your startup journey." icon={Briefcase} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <footer className="site-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Empowering founders to build what’s next.</span></footer>
