@@ -1,12 +1,41 @@
 import app.models  # Ensure all models are registered with Base.metadata
 
+from sqlalchemy import text
+
 from app.db.base import Base
 from app.db.session import engine
 
 
+COMPANY_PROFILE_MIGRATIONS = [
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS industry_sector VARCHAR(150)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS business_model VARCHAR(120)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS vision TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS mission TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS company_goals TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS company_website VARCHAR(500)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS linkedin_url VARCHAR(500)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS social_media_link VARCHAR(500)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS contact_person_name VARCHAR(255)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(30)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS main_problem TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS secondary_problems JSON NOT NULL DEFAULT '[]'",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_addressed_problems JSON NOT NULL DEFAULT '[]'",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_brief TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)"
+]
+
+
 def initialize_database() -> None:
     Base.metadata.create_all(bind=engine)
-    print("Database tables created successfully!")
+
+    # create_all does not add columns to an existing table, so apply
+    # additive migrations for databases created by earlier project versions.
+    with engine.begin() as connection:
+        for statement in COMPANY_PROFILE_MIGRATIONS:
+            connection.execute(text(statement))
+
+    print("Database tables and company profile columns are ready!")
 
 
 if __name__ == "__main__":
