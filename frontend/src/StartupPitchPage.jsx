@@ -1092,6 +1092,23 @@ export default function StartupPitchPage({ token }) {
                       <span>Total allocated</span>
                       <strong>{form.fund_utilisation.reduce((total, item) => total + Number(item.percentage || 0), 0).toFixed(2)}%</strong>
                     </div>
+                    <div className="pitch-fund-allocation-bar" aria-label="Fund utilisation allocation">
+                      {form.fund_utilisation.map((item, index) => (
+                        <span
+                          key={'fund-bar-' + index}
+                          style={{ width: Number(item.percentage || 0) + '%' }}
+                          title={(item.category || 'Allocation') + ': ' + Number(item.percentage || 0) + '%'}
+                        />
+                      ))}
+                    </div>
+                    <div className="pitch-fund-allocation-legend">
+                      {form.fund_utilisation.map((item, index) => (
+                        <span key={'fund-legend-' + index}>
+                          <i className={'fund-legend-dot fund-legend-' + (index % 6)} />
+                          {item.category || 'Allocation'} · {Number(item.percentage || 0)}%
+                        </span>
+                      ))}
+                    </div>
                   </section>
                 )}
               </>
