@@ -19,3 +19,6 @@ backend/.env
 
 # Logs
 *.log
+
+# Uploaded founder and co-founder photos
+backend/uploads/
