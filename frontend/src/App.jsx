@@ -1076,7 +1076,6 @@ function DashboardPage({ user }) {
     <main className="dashboard-page dashboard-home">
       <div className="dashboard-titlebar">
         <div className="dashboard-heading">
-          <img className="dashboard-pragyan-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
           <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
           <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
           <p>Manage your startup journey, discover support and track your next steps.</p>
