@@ -71,7 +71,19 @@ class StartupProfile(Base):
         default=list
     )
     solution_brief: Mapped[str | None] = mapped_column(Text, nullable=True)
+    impact_of_solution: Mapped[str | None] = mapped_column(Text, nullable=True)
     solution_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+
+    # Technology and product details
+    technology_stack: Mapped[str | None] = mapped_column(Text, nullable=True)
+    apis_integrations: Mapped[str | None] = mapped_column(Text, nullable=True)
+    product_domain: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    interface_details: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # Optional references and customer validation
+    customer_feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
+    demo_video_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    supporting_links: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
