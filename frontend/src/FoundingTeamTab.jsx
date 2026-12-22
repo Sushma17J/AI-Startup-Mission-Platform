@@ -53,15 +53,6 @@ function createEmptyFoundingTeamForm() {
       details: '',
       key_roles: '',
     }],
-    openings: [{
-      opening_type: '',
-      role_title: '',
-      number_of_openings: '',
-      qualification: '',
-      experience_required: '',
-      role_details: '',
-      responsibilities: '',
-    }],
   }
 }
 
@@ -75,9 +66,6 @@ function foundingTeamFormFromApi(payload) {
     experience_cards: payload.experience_cards?.length
       ? payload.experience_cards.map((card) => ({ ...card, number_of_people: String(card.number_of_people) }))
       : empty.experience_cards,
-    openings: payload.openings?.length
-      ? payload.openings.map((opening) => ({ ...opening, number_of_openings: String(opening.number_of_openings) }))
-      : empty.openings,
   }
 }
 
@@ -232,28 +220,6 @@ export default function FoundingTeamTab({ token }) {
     }))
   }
 
-  function addOpening() {
-    setForm((current) => current.openings.length >= 30 ? current : ({
-      ...current,
-      openings: [...current.openings, {
-        opening_type: '',
-        role_title: '',
-        number_of_openings: '',
-        qualification: '',
-        experience_required: '',
-        role_details: '',
-        responsibilities: '',
-      }],
-    }))
-  }
-
-  function removeOpening(index) {
-    setForm((current) => ({
-      ...current,
-      openings: current.openings.filter((_, itemIndex) => itemIndex !== index),
-    }))
-  }
-
   function memberIsComplete(member) {
     return [
       'name', 'gender', 'email', 'phone', 'linkedin_url', 'website_url',
@@ -297,16 +263,6 @@ export default function FoundingTeamTab({ token }) {
       setError('Complete every experience card. Add at least one experience card.')
       return
     }
-    if (!form.openings.length || form.openings.some((opening) =>
-      !opening.opening_type || !opening.role_title.trim() || !opening.number_of_openings
-      || Number(opening.number_of_openings) < 1 || !opening.qualification.trim()
-      || !opening.experience_required.trim() || !opening.role_details.trim()
-      || !opening.responsibilities.trim()
-    )) {
-      setError('Complete every opening. Add at least one intern or experienced opening.')
-      return
-    }
-
     setSaving(true)
     try {
       const requestBody = {
@@ -317,10 +273,6 @@ export default function FoundingTeamTab({ token }) {
         experience_cards: form.experience_cards.map((card) => ({
           ...card,
           number_of_people: Number(card.number_of_people),
-        })),
-        openings: form.openings.map((opening) => ({
-          ...opening,
-          number_of_openings: Number(opening.number_of_openings),
         })),
       }
 
@@ -635,66 +587,7 @@ export default function FoundingTeamTab({ token }) {
               </div>
             </section>
 
-            <section className="company-form-card">
-              <div className="founding-section-heading">
-                <div className="company-form-title">
-                  <span className="company-section-icon"><Briefcase size={18} /></span>
-                  <div>
-                    <h2>Team Openings</h2>
-                    <p>Add openings for interns and experienced professionals.</p>
-                  </div>
-                </div>
-                {editing && form.openings.length < 30 && (
-                  <button className="company-add-button" type="button" onClick={addOpening}><Plus size={16} /> Add Opening</button>
-                )}
-              </div>
-              <div className="founding-repeat-list">
-                {form.openings.map((opening, index) => (
-                  <article className="founding-entry-card" key={'opening-' + index}>
-                    <div className="founding-entry-heading">
-                      <strong>Opening {index + 1}</strong>
-                      {editing && form.openings.length > 1 && (
-                        <button className="company-remove-button" type="button" onClick={() => removeOpening(index)}><Trash2 size={15} /> Remove</button>
-                      )}
-                    </div>
-                    <div className="team-fields-grid">
-                      <div className="team-field">
-                        <label htmlFor={'opening-type-' + index}>Opening type <span className="required-star">*</span></label>
-                        <select id={'opening-type-' + index} value={opening.opening_type} onChange={(event) => updateListItem('openings', index, 'opening_type', event.target.value)} required>
-                          <option value="">Select opening type</option>
-                          <option value="Intern">Intern</option>
-                          <option value="Experienced">Experienced</option>
-                        </select>
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'opening-title-' + index}>Role title <span className="required-star">*</span></label>
-                        <input id={'opening-title-' + index} value={opening.role_title} onChange={(event) => updateListItem('openings', index, 'role_title', event.target.value)} required />
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'opening-count-' + index}>Number of openings <span className="required-star">*</span></label>
-                        <input id={'opening-count-' + index} type="number" min="1" value={opening.number_of_openings} onChange={(event) => updateListItem('openings', index, 'number_of_openings', event.target.value)} required />
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'opening-qualification-' + index}>Required qualification <span className="required-star">*</span></label>
-                        <input id={'opening-qualification-' + index} value={opening.qualification} onChange={(event) => updateListItem('openings', index, 'qualification', event.target.value)} required />
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'opening-experience-' + index}>Experience required <span className="required-star">*</span></label>
-                        <input id={'opening-experience-' + index} value={opening.experience_required} onChange={(event) => updateListItem('openings', index, 'experience_required', event.target.value)} placeholder="e.g. Fresher / 0-2 years" required />
-                      </div>
-                      <div className="team-field team-field-full">
-                        <label htmlFor={'opening-details-' + index}>Role details <span className="required-star">*</span></label>
-                        <textarea id={'opening-details-' + index} value={opening.role_details} onChange={(event) => updateListItem('openings', index, 'role_details', event.target.value)} rows={3} required />
-                      </div>
-                      <div className="team-field team-field-full">
-                        <label htmlFor={'opening-responsibilities-' + index}>Responsibilities <span className="required-star">*</span></label>
-                        <textarea id={'opening-responsibilities-' + index} value={opening.responsibilities} onChange={(event) => updateListItem('openings', index, 'responsibilities', event.target.value)} rows={3} required />
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            
           </fieldset>
 
           <div className="company-form-actions">
