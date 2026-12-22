@@ -35,7 +35,12 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         profile.contact_phone,
         profile.main_problem,
         profile.solution_brief,
-        profile.solution_type
+        profile.impact_of_solution,
+        profile.solution_type,
+        profile.technology_stack,
+        profile.apis_integrations,
+        profile.product_domain,
+        profile.interface_details
     ]
     profile_completed = (
         all(value is not None and str(value).strip() for value in required_values)
@@ -64,7 +69,15 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         secondary_problems=secondary_problems,
         solution_addressed_problems=solution_addressed_problems,
         solution_brief=profile.solution_brief,
+        impact_of_solution=profile.impact_of_solution,
         solution_type=profile.solution_type,
+        technology_stack=profile.technology_stack,
+        apis_integrations=profile.apis_integrations,
+        product_domain=profile.product_domain,
+        interface_details=profile.interface_details,
+        customer_feedback=profile.customer_feedback,
+        demo_video_link=profile.demo_video_link,
+        supporting_links=profile.supporting_links,
         profile_completed=bool(profile_completed)
     )
 
@@ -126,7 +139,17 @@ def update_company_profile(
     profile.secondary_problems = payload.secondary_problems
     profile.solution_addressed_problems = payload.solution_addressed_problems
     profile.solution_brief = payload.solution_brief
+    profile.impact_of_solution = payload.impact_of_solution
     profile.solution_type = payload.solution_type
+
+    profile.technology_stack = payload.technology_stack
+    profile.apis_integrations = payload.apis_integrations
+    profile.product_domain = payload.product_domain
+    profile.interface_details = payload.interface_details
+
+    profile.customer_feedback = payload.customer_feedback
+    profile.demo_video_link = str(payload.demo_video_link) if payload.demo_video_link else None
+    profile.supporting_links = payload.supporting_links
 
     db.add(profile)
     db.commit()
