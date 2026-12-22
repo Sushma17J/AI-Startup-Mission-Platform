@@ -1,0 +1,154 @@
+.incubator-discovery-page {
+  width: min(100% - 48px, 1180px);
+  min-height: calc(100vh - 155px);
+  margin: 0 auto;
+  padding: 42px 0 64px;
+  color: #30495a;
+}
+.incubator-discovery-heading {
+  margin-bottom: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.incubator-discovery-heading h1 {
+  margin: 8px 0 5px;
+  color: #17344b;
+  font-size: clamp(30px, 3.4vw, 42px);
+  letter-spacing: -1.25px;
+}
+.incubator-discovery-heading p {
+  margin: 0;
+  color: #82939e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.incubator-discovery-notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #e7e9df;
+  border-radius: 9px;
+  color: #8b794b;
+  background: #fbfaf4;
+}
+.incubator-discovery-notice svg { flex: 0 0 auto; margin-top: 1px; }
+.incubator-discovery-notice p { margin: 0; font-size: 9px; line-height: 1.55; }
+.incubator-opportunity-form { margin-bottom: 18px; }
+.incubator-opportunity-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.incubator-opportunity-fields label { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.incubator-opportunity-fields label > span { color: #526c7b; font-size: 9px; font-weight: 750; }
+.incubator-opportunity-fields b { color: #c45d5d; }
+.incubator-opportunity-fields input,
+.incubator-opportunity-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  padding: 9px 10px;
+  border: 1px solid #dfe8ec;
+  border-radius: 7px;
+  outline: none;
+  color: #304b5c;
+  background: #fff;
+  font-family: inherit;
+  font-size: 10px;
+}
+.incubator-opportunity-fields input:focus,
+.incubator-opportunity-fields select:focus { border-color: #8abdb5; box-shadow: 0 0 0 3px rgba(39, 133, 122, .08); }
+.incubator-field-wide { grid-column: 1 / -1; }
+.incubator-opportunity-actions { margin-top: 16px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.incubator-discovery-search { width: min(100%, 440px); margin: 0 0 15px; min-height: 38px; }
+.incubator-opportunity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.incubator-opportunity-card {
+  min-width: 0;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid #e5ecef;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(19, 48, 68, .025);
+}
+.incubator-opportunity-icon {
+  width: 39px;
+  height: 39px;
+  margin-bottom: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #198077;
+  background: #eaf5f3;
+}
+.incubator-opportunity-type {
+  color: #168078;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+.incubator-opportunity-card h3 {
+  margin: 5px 0 3px;
+  color: #28485c;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.incubator-opportunity-organisation {
+  margin: 0 0 10px;
+  color: #81929b;
+  font-size: 10px;
+}
+.incubator-opportunity-meta {
+  margin: 3px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a9aa3;
+  font-size: 9px;
+}
+.incubator-opportunity-meta svg { color: #8ba6a9; }
+.incubator-opportunity-card .incubator-opportunity-actions {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: flex-start;
+}
+.incubator-opportunity-card .incubator-opportunity-actions .application-button:last-child { margin-left: auto; }
+.incubator-discovery-bottom-link {
+  justify-content: center;
+  margin-top: 18px;
+  color: #8b9ba3;
+  font-size: 9px;
+}
+.incubator-discovery-bottom-link button {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  color: #168078;
+  background: transparent;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .incubator-discovery-page { width: calc(100% - 32px); padding: 26px 0 42px; }
+  .incubator-discovery-heading { align-items: flex-start; flex-direction: column; }
+  .incubator-discovery-heading > .application-button { width: 100%; }
+  .incubator-opportunity-fields { grid-template-columns: 1fr; }
+  .incubator-field-wide { grid-column: auto; }
+  .incubator-opportunity-grid { grid-template-columns: 1fr; }
+  .incubator-discovery-bottom-link { align-items: flex-start; flex-direction: column; }
+}
