@@ -28,14 +28,31 @@ function emptyOpening() {
     experience_required: '',
     role_details: '',
     responsibilities: '',
+    experience_level: '',
+    employment_type: '',
+    required_skills: '',
+    salary_min: '',
+    salary_max: '',
+    salary_period: 'Monthly',
+    work_mode: '',
+    location: '',
+    application_deadline: '',
+    status: 'Open',
+    status_history: [],
   }
 }
 
 function openingsFromApi(payload) {
   return payload.openings?.length
     ? payload.openings.map((opening) => ({
+        ...emptyOpening(),
         ...opening,
         number_of_openings: String(opening.number_of_openings),
+        salary_min: opening.salary_min ?? '',
+        salary_max: opening.salary_max ?? '',
+        application_deadline: opening.application_deadline || '',
+        status: opening.status || 'Open',
+        status_history: opening.status_history || [],
       }))
     : [emptyOpening()]
 }
@@ -49,6 +66,7 @@ export default function JobOpeningsPage({ token }) {
   const [hasSavedOpenings, setHasSavedOpenings] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [activeFilter, setActiveFilter] = useState('Open')
 
   useEffect(() => {
     let cancelled = false
@@ -95,6 +113,21 @@ export default function JobOpeningsPage({ token }) {
     setSuccess('')
   }
 
+  function changeStatus(index, status) {
+    setOpenings((current) => current.map((opening, openingIndex) => {
+      if (openingIndex !== index || opening.status === status) return opening
+      return {
+        ...opening,
+        status,
+        status_history: [
+          ...(opening.status_history || []),
+          { status, changed_at: new Date().toISOString() },
+        ],
+      }
+    }))
+    setSuccess('')
+  }
+
   function validateOpenings() {
     if (!openings.length) return 'Add at least one job opening before saving.'
     const incompleteIndex = openings.findIndex((opening) =>
@@ -106,6 +139,13 @@ export default function JobOpeningsPage({ token }) {
       || !opening.experience_required.trim()
       || !opening.role_details.trim()
       || !opening.responsibilities.trim()
+      || !opening.experience_level
+      || !opening.employment_type
+      || !opening.required_skills.trim()
+      || opening.salary_min === '' || opening.salary_max === ''
+      || Number(opening.salary_min) < 0 || Number(opening.salary_max) < Number(opening.salary_min)
+      || !opening.salary_period || !opening.work_mode
+      || !opening.location.trim() || !opening.application_deadline
     )
     return incompleteIndex >= 0
       ? 'Complete all compulsory fields in Job Opening ' + (incompleteIndex + 1) + '.'
@@ -128,6 +168,8 @@ export default function JobOpeningsPage({ token }) {
         openings: openings.map((opening) => ({
           ...opening,
           number_of_openings: Number(opening.number_of_openings),
+          salary_min: Number(opening.salary_min),
+          salary_max: Number(opening.salary_max),
         })),
       }
       const response = await fetch(API_BASE_URL + '/api/job-openings/', {
@@ -159,6 +201,13 @@ export default function JobOpeningsPage({ token }) {
     setError('')
     setSuccess('')
   }
+
+  const openCount = openings.filter((opening) => (opening.status || 'Open') === 'Open').length
+  const filledCount = openings.filter((opening) => opening.status === 'Filled').length
+  const closedCount = openings.filter((opening) => opening.status === 'Closed').length
+  const displayedOpenings = openings
+    .map((opening, index) => ({ opening, index }))
+    .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? opening.status !== 'Open' : (opening.status || 'Open') === activeFilter))
 
   return (
     <main className="dashboard-page job-openings-page">
@@ -192,18 +241,35 @@ export default function JobOpeningsPage({ token }) {
             )}
           </div>
 
+          <div className="job-opening-summary-grid">
+            <div className="job-opening-summary-card"><strong>{openCount}</strong><span>Open</span></div>
+            <div className="job-opening-summary-card"><strong>{filledCount}</strong><span>Filled</span></div>
+            <div className="job-opening-summary-card"><strong>{closedCount}</strong><span>Closed</span></div>
+          </div>
+
+          <div className="job-opening-filter-row" role="tablist" aria-label="Filter job openings">
+            {['Open', 'History', 'All'].map((filter) => (
+              <button key={filter} type="button" className={activeFilter === filter ? 'active' : ''} onClick={() => setActiveFilter(filter)}>
+                {filter === 'History' ? 'Past openings' : filter === 'All' ? 'All openings' : 'Open roles'}
+              </button>
+            ))}
+          </div>
+
           <fieldset className="job-openings-fieldset" disabled={!editing}>
             <div className="job-openings-list">
-              {openings.map((opening, index) => (
+              {displayedOpenings.length === 0 ? (
+                <div className="job-opening-empty">No openings in this view yet.</div>
+              ) : displayedOpenings.map(({ opening, index }) => (
                 <article className="job-opening-card" key={'job-opening-' + index}>
                   <div className="job-opening-card-heading">
                     <div>
                       <span className="job-opening-kicker">POSITION DETAILS</span>
-                      <h3>Job Opening {index + 1}</h3>
+                      <h3>{opening.role_title || 'New job opening'}</h3>
+                      <span className={'job-opening-status status-' + (opening.status || 'Open').toLowerCase()}>{opening.status || 'Open'}</span>
                     </div>
                     {editing && openings.length > 1 && (
                       <button className="company-remove-button" type="button" onClick={() => removeOpening(index)}>
-                        <Trash2 size={15} /> Remove
+                        <Trash2 size={15} /> Delete
                       </button>
                     )}
                   </div>
@@ -212,9 +278,19 @@ export default function JobOpeningsPage({ token }) {
                     <div className="job-opening-field">
                       <label htmlFor={'job-type-' + index}>Opening type <span className="required-star">*</span></label>
                       <select id={'job-type-' + index} value={opening.opening_type} onChange={(event) => updateOpening(index, 'opening_type', event.target.value)} required>
-                        <option value="">Select opening type</option>
-                        <option value="Intern">Intern</option>
-                        <option value="Experienced">Experienced</option>
+                        <option value="">Select opening type</option><option value="Intern">Intern</option><option value="Experienced">Experienced</option>
+                      </select>
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-level-' + index}>Experience level <span className="required-star">*</span></label>
+                      <select id={'job-level-' + index} value={opening.experience_level || ''} onChange={(event) => updateOpening(index, 'experience_level', event.target.value)} required>
+                        <option value="">Select level</option><option value="Junior">Junior</option><option value="Intermediate">Intermediate</option><option value="Expert">Expert</option>
+                      </select>
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-employment-' + index}>Employment type <span className="required-star">*</span></label>
+                      <select id={'job-employment-' + index} value={opening.employment_type || ''} onChange={(event) => updateOpening(index, 'employment_type', event.target.value)} required>
+                        <option value="">Select employment type</option><option value="Full-time">Full-time</option><option value="Part-time">Part-time</option><option value="Internship">Internship</option><option value="Contract">Contract</option>
                       </select>
                     </div>
                     <div className="job-opening-field">
@@ -234,6 +310,40 @@ export default function JobOpeningsPage({ token }) {
                       <input id={'job-experience-' + index} value={opening.experience_required} onChange={(event) => updateOpening(index, 'experience_required', event.target.value)} placeholder="e.g. Fresher / 0–2 years" required />
                     </div>
                     <div className="job-opening-field job-opening-field-full">
+                      <label htmlFor={'job-skills-' + index}>Required skills <span className="required-star">*</span></label>
+                      <textarea id={'job-skills-' + index} value={opening.required_skills || ''} onChange={(event) => updateOpening(index, 'required_skills', event.target.value)} rows={2} placeholder="Enter skills separated by commas" required />
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-salary-min-' + index}>Minimum salary (INR) <span className="required-star">*</span></label>
+                      <input id={'job-salary-min-' + index} type="number" min="0" step="1000" value={opening.salary_min} onChange={(event) => updateOpening(index, 'salary_min', event.target.value)} required />
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-salary-max-' + index}>Maximum salary (INR) <span className="required-star">*</span></label>
+                      <input id={'job-salary-max-' + index} type="number" min="0" step="1000" value={opening.salary_max} onChange={(event) => updateOpening(index, 'salary_max', event.target.value)} required />
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-salary-period-' + index}>Salary period <span className="required-star">*</span></label>
+                      <select id={'job-salary-period-' + index} value={opening.salary_period || 'Monthly'} onChange={(event) => updateOpening(index, 'salary_period', event.target.value)} required><option value="Monthly">Monthly</option><option value="Annually">Annually</option></select>
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-mode-' + index}>Work mode <span className="required-star">*</span></label>
+                      <select id={'job-mode-' + index} value={opening.work_mode || ''} onChange={(event) => updateOpening(index, 'work_mode', event.target.value)} required><option value="">Select work mode</option><option value="On-site">On-site</option><option value="Hybrid">Hybrid</option><option value="Remote">Remote</option></select>
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-location-' + index}>Location <span className="required-star">*</span></label>
+                      <input id={'job-location-' + index} value={opening.location || ''} onChange={(event) => updateOpening(index, 'location', event.target.value)} required />
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-deadline-' + index}>Application deadline <span className="required-star">*</span></label>
+                      <input id={'job-deadline-' + index} type="date" value={opening.application_deadline || ''} onChange={(event) => updateOpening(index, 'application_deadline', event.target.value)} required />
+                    </div>
+                    <div className="job-opening-field">
+                      <label htmlFor={'job-status-' + index}>Opening status</label>
+                      <select id={'job-status-' + index} value={opening.status || 'Open'} onChange={(event) => changeStatus(index, event.target.value)}>
+                        <option value="Open">Open</option><option value="Filled">Filled</option><option value="Closed">Closed</option>
+                      </select>
+                    </div>
+                    <div className="job-opening-field job-opening-field-full">
                       <label htmlFor={'job-details-' + index}>Role details <span className="required-star">*</span></label>
                       <textarea id={'job-details-' + index} value={opening.role_details} onChange={(event) => updateOpening(index, 'role_details', event.target.value)} rows={3} required />
                     </div>
@@ -241,6 +351,16 @@ export default function JobOpeningsPage({ token }) {
                       <label htmlFor={'job-responsibilities-' + index}>Responsibilities <span className="required-star">*</span></label>
                       <textarea id={'job-responsibilities-' + index} value={opening.responsibilities} onChange={(event) => updateOpening(index, 'responsibilities', event.target.value)} rows={3} required />
                     </div>
+                    {!!opening.status_history?.length && (
+                      <div className="job-opening-field job-opening-field-full">
+                        <strong className="job-history-title">Status history</strong>
+                        <div className="job-history-list">
+                          {opening.status_history.map((entry, historyIndex) => (
+                            <span key={'history-' + historyIndex}>{entry.status} · {new Date(entry.changed_at).toLocaleString()}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}
