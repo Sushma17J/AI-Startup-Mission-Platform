@@ -509,6 +509,7 @@ function CompanyProfilePage({ user, token }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [activeProfileTab, setActiveProfileTab] = useState('company')
+  const [foundingTeamTabOpened, setFoundingTeamTabOpened] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -732,14 +733,13 @@ function CompanyProfilePage({ user, token }) {
         <button type="button" role="tab" aria-selected={activeProfileTab === 'company'} className={activeProfileTab === 'company' ? 'active' : ''} onClick={() => setActiveProfileTab('company')}>
           <Building2 size={17} /> Company Details
         </button>
-        <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => setActiveProfileTab('founding-team')}>
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true) }}>
           <UserRound size={17} /> Founding Team
         </button>
       </div>
 
-      {activeProfileTab === 'founding-team' ? (
-        <FoundingTeamTab token={token} />
-      ) : loading ? (
+      <div hidden={activeProfileTab !== 'company'}>
+      {loading ? (
         <section className="company-form-card">
           <div className="company-loading">Loading your company information…</div>
         </section>
@@ -1038,6 +1038,11 @@ function CompanyProfilePage({ user, token }) {
           </div>
         </form>
       )}
+      </div>
+
+      <div hidden={activeProfileTab !== 'founding-team'}>
+        {foundingTeamTabOpened && <FoundingTeamTab token={token} />}
+      </div>
 
       {activeProfileTab === 'company' && error && <div className="form-alert company-feedback" role="alert">{error}</div>}
       {activeProfileTab === 'company' && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
