@@ -762,3 +762,48 @@
     display: none !important;
   }
 }
+
+
+.pitch-fund-allocation-bar {
+  width: 100%;
+  height: 12px;
+  margin-top: 12px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e8eef1;
+}
+.pitch-fund-allocation-bar span {
+  min-width: 2px;
+}
+.pitch-fund-allocation-bar span:nth-child(6n + 1) { background: #1c7e78; }
+.pitch-fund-allocation-bar span:nth-child(6n + 2) { background: #3e87a7; }
+.pitch-fund-allocation-bar span:nth-child(6n + 3) { background: #9a83b4; }
+.pitch-fund-allocation-bar span:nth-child(6n + 4) { background: #d19a55; }
+.pitch-fund-allocation-bar span:nth-child(6n + 5) { background: #668d6c; }
+.pitch-fund-allocation-bar span:nth-child(6n + 6) { background: #b46f75; }
+.pitch-fund-allocation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  margin-top: 10px;
+}
+.pitch-fund-allocation-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #718591;
+  font-size: 9px;
+}
+.fund-legend-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+}
+.fund-legend-0 { background: #1c7e78; }
+.fund-legend-1 { background: #3e87a7; }
+.fund-legend-2 { background: #9a83b4; }
+.fund-legend-3 { background: #d19a55; }
+.fund-legend-4 { background: #668d6c; }
+.fund-legend-5 { background: #b46f75; }
