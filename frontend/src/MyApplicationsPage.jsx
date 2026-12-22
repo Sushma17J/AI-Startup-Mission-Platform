@@ -622,7 +622,7 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
                         if (!response.ok) throw new Error('This document is not available.')
                         const blob = await response.blob()
                         const url = URL.createObjectURL(blob)
-                        const anchor = document.createElement('a')
+                        const anchor = window.document.createElement('a')
                         anchor.href = url
                         anchor.download = document.original_filename || document.display_name || 'application-document'
                         anchor.click()
