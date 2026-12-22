@@ -453,7 +453,15 @@ function createEmptyCompanyForm(user) {
     secondary_problems: [''],
     solution_addressed_problems: [],
     solution_brief: '',
+    impact_of_solution: '',
     solution_type: '',
+    technology_stack: '',
+    apis_integrations: '',
+    product_domain: '',
+    interface_details: '',
+    customer_feedback: '',
+    demo_video_link: '',
+    supporting_links: '',
   }
 }
 
@@ -478,7 +486,15 @@ function companyFormFromApi(payload, user) {
     secondary_problems: payload.secondary_problems?.length ? payload.secondary_problems : [''],
     solution_addressed_problems: payload.solution_addressed_problems || [],
     solution_brief: payload.solution_brief || '',
+    impact_of_solution: payload.impact_of_solution || '',
     solution_type: payload.solution_type || '',
+    technology_stack: payload.technology_stack || '',
+    apis_integrations: payload.apis_integrations || '',
+    product_domain: payload.product_domain || '',
+    interface_details: payload.interface_details || '',
+    customer_feedback: payload.customer_feedback || '',
+    demo_video_link: payload.demo_video_link || '',
+    supporting_links: payload.supporting_links || '',
   }
 }
 
@@ -611,7 +627,10 @@ function CompanyProfilePage({ user, token }) {
       || !form.vision.trim() || !form.mission.trim()
       || !form.company_goals.trim() || !form.company_website.trim() || !form.linkedin_url.trim()
       || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
-      || !form.main_problem.trim() || !form.solution_brief.trim() || !form.solution_type
+      || !form.main_problem.trim() || !form.solution_brief.trim()
+      || !form.impact_of_solution.trim() || !form.solution_type
+      || !form.technology_stack.trim() || !form.apis_integrations.trim()
+      || !form.product_domain.trim() || !form.interface_details.trim()
       || secondaryProblems.length === 0) {
       setError('Please complete every compulsory field. Social media link is optional.')
       return
@@ -651,6 +670,14 @@ function CompanyProfilePage({ user, token }) {
         secondary_problems: secondaryProblems,
         solution_addressed_problems: form.solution_addressed_problems,
         solution_brief: form.solution_brief.trim(),
+        impact_of_solution: form.impact_of_solution.trim(),
+        technology_stack: form.technology_stack.trim(),
+        apis_integrations: form.apis_integrations.trim(),
+        product_domain: form.product_domain.trim(),
+        interface_details: form.interface_details.trim(),
+        customer_feedback: form.customer_feedback.trim() || null,
+        demo_video_link: form.demo_video_link.trim() || null,
+        supporting_links: form.supporting_links.trim() || null,
       }
 
       const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
@@ -805,7 +832,6 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">02</span>
                 <div>
                   <h2>Company Contact Details</h2>
                   <p>How incubators and partners can contact your company.</p>
@@ -832,7 +858,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">03</span>
+                <span className="company-section-number">02</span>
                 <div>
                   <h2>Problem Addressed</h2>
                   <p>Explain the problems your startup is working to solve.</p>
@@ -869,9 +895,9 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">04</span>
+                <span className="company-section-number">03</span>
                 <div>
-                  <h2>Solution for the Problem</h2>
+                  <h2>Solution Details</h2>
                   <p>Connect your solution to the problems listed above.</p>
                 </div>
               </div>
@@ -896,8 +922,13 @@ function CompanyProfilePage({ user, token }) {
 
               <div className="company-fields-grid solution-fields">
                 <div className="company-field company-field-full">
-                  <label htmlFor="solution_brief">Brief about solution <span className="required-star">*</span></label>
-                  <textarea id="solution_brief" value={form.solution_brief} onChange={(event) => updateField('solution_brief', event.target.value)} placeholder="Explain how your product or service solves the selected problem(s)." rows={4} maxLength={5000} required />
+                  <label htmlFor="solution_brief">Detailed solution <span className="required-star">*</span></label>
+                  <textarea id="solution_brief" value={form.solution_brief} onChange={(event) => updateField('solution_brief', event.target.value)} placeholder="Explain in detail how your product or service solves the selected problem(s)." rows={5} maxLength={5000} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="impact_of_solution">Impact of solution <span className="required-star">*</span></label>
+                  <textarea id="impact_of_solution" value={form.impact_of_solution} onChange={(event) => updateField('impact_of_solution', event.target.value)} placeholder="Describe the positive changes, benefits, outcomes or measurable impact your solution creates." rows={4} maxLength={5000} required />
                 </div>
 
                 <div className="company-field">
@@ -908,6 +939,66 @@ function CompanyProfilePage({ user, token }) {
                     <option value="Product">Product</option>
                     <option value="Both">Both (Service and Product)</option>
                   </select>
+                </div>
+              </div>
+            </section>
+
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">04</span>
+                <div>
+                  <h2>Technology &amp; Product Details</h2>
+                  <p>Describe the technologies, integrations and product experience behind your solution.</p>
+                </div>
+              </div>
+
+              <div className="company-fields-grid">
+                <div className="company-field company-field-full">
+                  <label htmlFor="technology_stack">Technology stack <span className="required-star">*</span></label>
+                  <textarea id="technology_stack" value={form.technology_stack} onChange={(event) => updateField('technology_stack', event.target.value)} placeholder="List programming languages, frameworks, databases, platforms and tools used." rows={3} maxLength={5000} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="apis_integrations">APIs / integrations <span className="required-star">*</span></label>
+                  <textarea id="apis_integrations" value={form.apis_integrations} onChange={(event) => updateField('apis_integrations', event.target.value)} placeholder="List APIs and external services used, or write Not applicable." rows={3} maxLength={5000} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="product_domain">Product / application domain <span className="required-star">*</span></label>
+                  <input id="product_domain" type="text" value={form.product_domain} onChange={(event) => updateField('product_domain', event.target.value)} placeholder="e.g. AI, Healthcare, Agriculture" maxLength={255} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="interface_details">Interface / product experience <span className="required-star">*</span></label>
+                  <textarea id="interface_details" value={form.interface_details} onChange={(event) => updateField('interface_details', event.target.value)} placeholder="Describe the user interface, main screens, workflow or current prototype status." rows={4} maxLength={5000} required />
+                </div>
+              </div>
+            </section>
+
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">05</span>
+                <div>
+                  <h2>References &amp; Customer Validation</h2>
+                  <p>Optional supporting evidence, feedback and product links.</p>
+                </div>
+                <span className="company-optional-section">OPTIONAL</span>
+              </div>
+
+              <div className="company-fields-grid">
+                <div className="company-field company-field-full">
+                  <label htmlFor="customer_feedback">Customer feedback <span className="optional-label">(Optional)</span></label>
+                  <textarea id="customer_feedback" value={form.customer_feedback} onChange={(event) => updateField('customer_feedback', event.target.value)} placeholder="Add feedback, testimonials, survey findings or validation notes, if available." rows={4} maxLength={5000} />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="demo_video_link">Demo / presentation video link <span className="optional-label">(Optional)</span></label>
+                  <input id="demo_video_link" type="url" value={form.demo_video_link} onChange={(event) => updateField('demo_video_link', event.target.value)} placeholder="https://youtube.com/..." />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="supporting_links">Google links / supporting references <span className="optional-label">(Optional)</span></label>
+                  <textarea id="supporting_links" value={form.supporting_links} onChange={(event) => updateField('supporting_links', event.target.value)} placeholder="Paste Google Drive, Google Docs, research or other supporting links. Add one link per line." rows={3} maxLength={5000} />
                 </div>
               </div>
             </section>
