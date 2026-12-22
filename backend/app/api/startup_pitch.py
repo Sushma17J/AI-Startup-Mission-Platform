@@ -44,7 +44,14 @@ def pitch_response(profile: StartupProfile) -> StartupPitchResponse:
     data = profile.startup_pitch or {}
     allowed = set(StartupPitchResponse.model_fields)
     response_data = {key: value for key, value in data.items() if key in allowed}
-    response_data["documents"] = data.get("documents", [])
+    response_data["documents"] = [
+        {
+            key: value
+            for key, value in item.items()
+            if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at"}
+        }
+        for item in data.get("documents", [])
+    ]
     response_data["documents_not_applicable"] = data.get("documents_not_applicable", [])
     response_data["pitch_completed"] = bool(data.get("pitch_completed", False))
     return StartupPitchResponse(**response_data)
@@ -167,6 +174,36 @@ async def upload_pitch_document(
         "original_filename": safe_name,
         "uploaded_at": metadata["uploaded_at"],
     }
+
+
+@router.get("/documents/registry")
+def list_reviewer_documents(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if (current_user.role or "").lower() not in {"government", "investor"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only authorised Government or Investor accounts can view the document registry."
+        )
+
+    registry = []
+    for profile in db.query(StartupProfile).all():
+        documents = [
+            {
+                key: value
+                for key, value in item.items()
+                if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at"}
+            }
+            for item in (profile.startup_pitch or {}).get("documents", [])
+        ]
+        if documents:
+            registry.append({
+                "startup_profile_id": str(profile.id),
+                "startup_name": profile.startup_name,
+                "documents": documents,
+            })
+    return registry
 
 
 @router.get("/documents/{document_id}")
