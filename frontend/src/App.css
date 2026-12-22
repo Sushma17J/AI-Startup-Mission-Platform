@@ -1097,3 +1097,52 @@ main { flex: 1; }
     padding: 7px 0;
   }
 }
+
+
+/* Increase dashboard navigation typography for comfortable reading */
+.workspace-nav-link {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 9px;
+  font-size: 12px;
+}
+
+.workspace-nav-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-logout {
+  font-size: 12px;
+}
+
+.dashboard-tabs a {
+  min-height: 42px;
+  padding: 0 15px;
+  font-size: 12px;
+}
+
+.dashboard-tabs a svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 700px) {
+  .workspace-nav-link {
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .workspace-nav-link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dashboard-tabs a {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+}
