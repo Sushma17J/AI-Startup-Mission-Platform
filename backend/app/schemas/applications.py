@@ -86,6 +86,10 @@ class ApplicationStatusUpdate(BaseModel):
         "Accepted", "Rejected", "Waitlisted"
     ]
     note: str | None = Field(default=None, max_length=3000)
+    interview_at: datetime | None = None
+    interview_mode: str | None = Field(default=None, max_length=100)
+    interview_notes: str | None = Field(default=None, max_length=5000)
+    feedback: str | None = Field(default=None, max_length=5000)
 
 
 class ApplicationFollowUpUpdate(BaseModel):
