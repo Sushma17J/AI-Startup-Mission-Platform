@@ -162,6 +162,7 @@ export default function StartupPitchPage({ token }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [showcase, setShowcase] = useState([])
+  const [pitchUnavailable, setPitchUnavailable] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -173,13 +174,22 @@ export default function StartupPitchPage({ token }) {
           headers: { Authorization: 'Bearer ' + token },
         })
         const payload = await response.json().catch(() => ({}))
-        if (!response.ok) throw new Error(getErrorMessage(payload))
-        const loaded = pitchFromApi(payload)
-        if (!cancelled) {
-          setForm(loaded)
-          setSavedForm(loaded)
-          setPitchCompleted(Boolean(payload.pitch_completed))
-          setEditing(!payload.pitch_completed)
+        if (response.status === 404) {
+          if (!cancelled) {
+            setPitchUnavailable(true)
+            setEditing(false)
+            setActiveTab('investor-materials')
+          }
+        } else {
+          if (!response.ok) throw new Error(getErrorMessage(payload))
+          const loaded = pitchFromApi(payload)
+          if (!cancelled) {
+            setPitchUnavailable(false)
+            setForm(loaded)
+            setSavedForm(loaded)
+            setPitchCompleted(Boolean(payload.pitch_completed))
+            setEditing(!payload.pitch_completed)
+          }
         }
         try {
           const showcaseResponse = await fetch(API_BASE_URL + '/api/startup-pitch/showcase', {
@@ -510,7 +520,7 @@ export default function StartupPitchPage({ token }) {
         </div>
         <div className="startup-pitch-heading-actions">
           <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
-            <CheckCircle2 size={15} /> {pitchCompleted ? 'Pitch completed' : 'Pitch required'}
+            <CheckCircle2 size={15} /> {pitchUnavailable ? 'Shared materials' : pitchCompleted ? 'Pitch completed' : 'Pitch required'}
           </span>
           {pitchCompleted && !editing && (
             <button type="button" className="button-primary company-edit-button" onClick={() => setEditing(true)}>
