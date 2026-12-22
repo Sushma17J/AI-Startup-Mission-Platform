@@ -27,7 +27,17 @@ class CompanyProfileUpdate(BaseModel):
 
     solution_addressed_problems: list[str] = Field(..., min_length=1, max_length=11)
     solution_brief: str = Field(..., min_length=5, max_length=5000)
+    impact_of_solution: str = Field(..., min_length=5, max_length=5000)
     solution_type: Literal["Service", "Product", "Both"]
+
+    technology_stack: str = Field(..., min_length=2, max_length=5000)
+    apis_integrations: str = Field(..., min_length=2, max_length=5000)
+    product_domain: str = Field(..., min_length=2, max_length=255)
+    interface_details: str = Field(..., min_length=5, max_length=5000)
+
+    customer_feedback: str | None = Field(default=None, max_length=5000)
+    demo_video_link: HttpUrl | None = None
+    supporting_links: str | None = Field(default=None, max_length=5000)
 
     @field_validator(
         "startup_name",
@@ -39,7 +49,12 @@ class CompanyProfileUpdate(BaseModel):
         "company_goals",
         "contact_person_name",
         "main_problem",
-        "solution_brief"
+        "solution_brief",
+        "impact_of_solution",
+        "technology_stack",
+        "apis_integrations",
+        "product_domain",
+        "interface_details"
     )
     @classmethod
     def trim_required_text(cls, value: str) -> str:
@@ -95,9 +110,16 @@ class CompanyProfileUpdate(BaseModel):
             raise ValueError("Selected problem descriptions cannot be empty")
         return cleaned
 
-    @field_validator("social_media_link", mode="before")
+    @field_validator("social_media_link", "demo_video_link", mode="before")
     @classmethod
-    def empty_social_link_to_none(cls, value):
+    def empty_optional_url_to_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("customer_feedback", "supporting_links", mode="before")
+    @classmethod
+    def empty_optional_text_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
             return None
         return value
@@ -134,5 +156,13 @@ class CompanyProfileResponse(BaseModel):
     secondary_problems: list[str] = Field(default_factory=list)
     solution_addressed_problems: list[str] = Field(default_factory=list)
     solution_brief: str | None = None
+    impact_of_solution: str | None = None
     solution_type: str | None = None
+    technology_stack: str | None = None
+    apis_integrations: str | None = None
+    product_domain: str | None = None
+    interface_details: str | None = None
+    customer_feedback: str | None = None
+    demo_video_link: str | None = None
+    supporting_links: str | None = None
     profile_completed: bool = False
