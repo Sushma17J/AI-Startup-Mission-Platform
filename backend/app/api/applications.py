@@ -15,6 +15,7 @@ from app.models.users import User
 from app.schemas.applications import (
     ApplicationCommunicationCreate,
     ApplicationCreate,
+    ApplicationFollowUpUpdate,
     ApplicationResponse,
     ApplicationStatusUpdate,
     ApplicationSubmitRequest,
@@ -239,8 +240,13 @@ def submit_application(
         raise HTTPException(status_code=422, detail="Confirm that you want to share your startup profile with this programme.")
 
     profile = get_profile(db, current_user)
-    application.documents_selected = payload.documents_selected
-    application.profile_snapshot = build_profile_snapshot(profile, payload.documents_selected)
+    selected_document_ids = list(payload.documents_selected)
+    logo_document = get_company_logo_document(profile)
+    # Company logo is automatically carried from the founder profile.
+    if logo_document and logo_document.get("document_id") not in selected_document_ids:
+        selected_document_ids.append(logo_document["document_id"])
+    application.documents_selected = selected_document_ids
+    application.profile_snapshot = build_profile_snapshot(profile, selected_document_ids)
     application.company_logo_document_id = application.profile_snapshot.get("company_logo_document_id")
     application.consent_to_share = True
     application.applied_at = now_utc()
@@ -282,6 +288,25 @@ def delete_saved_or_draft_application(
     db.delete(application)
     db.commit()
     return None
+
+
+@router.patch("/{application_id}/follow-up", response_model=ApplicationResponse)
+def update_application_follow_up(
+    application_id: uuid.UUID,
+    payload: ApplicationFollowUpUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    application = get_application(db, current_user, application_id)
+    if application.status in {"Rejected", "Withdrawn"}:
+        raise HTTPException(status_code=409, detail="Follow-up details cannot be changed for this application.")
+    updates = payload.model_dump(exclude_unset=True)
+    for key, value in updates.items():
+        setattr(application, key, value)
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    return application
 
 
 @router.post("/{application_id}/communications", response_model=ApplicationResponse)
