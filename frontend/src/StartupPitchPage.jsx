@@ -518,8 +518,11 @@ export default function StartupPitchPage({ token }) {
     }
   }
 
-  const activeIndex = PITCH_TABS.findIndex((tab) => tab.id === activeTab)
-  const activeTabInfo = PITCH_TABS[activeIndex]
+  const visiblePitchTabs = pitchUnavailable
+    ? PITCH_TABS.filter((tab) => tab.id === 'investor-materials')
+    : PITCH_TABS
+  const activeIndex = visiblePitchTabs.findIndex((tab) => tab.id === activeTab)
+  const activeTabInfo = visiblePitchTabs[activeIndex]
   const ActiveIcon = activeTabInfo.icon
   const fieldDisabled = !editing
 
@@ -544,7 +547,7 @@ export default function StartupPitchPage({ token }) {
       </div>
 
       <nav className="startup-pitch-tabs" aria-label="Startup Pitch sections">
-        {PITCH_TABS.map((tab) => {
+        {visiblePitchTabs.map((tab) => {
           const Icon = tab.icon
           return (
             <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}>
@@ -1174,12 +1177,12 @@ export default function StartupPitchPage({ token }) {
           </fieldset>
 
           <div className="startup-pitch-bottom-nav">
-            <button type="button" className="company-cancel-button" disabled={activeIndex === 0} onClick={() => setActiveTab(PITCH_TABS[Math.max(0, activeIndex - 1)].id)}>
+            <button type="button" className="company-cancel-button" disabled={activeIndex === 0} onClick={() => setActiveTab(visiblePitchTabs[Math.max(0, activeIndex - 1)].id)}>
               <ArrowLeft size={16} /> Previous
             </button>
-            <span>Section {activeIndex + 1} of {PITCH_TABS.length}</span>
-            {activeIndex < PITCH_TABS.length - 1 ? (
-              <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(PITCH_TABS[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>
+            <span>Section {activeIndex + 1} of {visiblePitchTabs.length}</span>
+            {activeIndex < visiblePitchTabs.length - 1 ? (
+              <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(visiblePitchTabs[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>
             ) : editing ? (
               <div className="startup-pitch-save-actions">
                 {pitchCompleted && <button type="button" className="company-cancel-button" onClick={handleCancel} disabled={saving}><X size={16} /> Cancel</button>}
