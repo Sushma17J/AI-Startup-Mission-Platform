@@ -7,6 +7,7 @@ from app.db.session import engine
 
 
 COMPANY_PROFILE_MIGRATIONS = [
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS year_of_registration INTEGER",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS industry_sector VARCHAR(150)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS business_model VARCHAR(120)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS vision TEXT",
