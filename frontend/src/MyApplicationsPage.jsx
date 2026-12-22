@@ -839,30 +839,28 @@ export default function MyApplicationsPage({ token }) {
   const formInitialValues = editingApplication || EMPTY_APPLICATION_FORM
 
   if (applicationId && selectedApplication) {
-    return (
+    return showForm ? (
       <main className="applications-page">
-        {showForm ? (
-          <ApplicationForm
-            initialValues={formInitialValues}
-            materials={materials}
-            loading={saving}
-            isEditing={Boolean(editingApplication?.id)}
-            onCancel={() => { setShowForm(false); setEditingApplication(null) }}
-            onSave={saveApplication}
-          />
-        ) : (
-          <ApplicationDetail
-            application={selectedApplication}
-            token={token}
-            materials={materials}
-            onBack={() => returnToList()}
-            onChanged={updateApplication}
-            onEdit={() => editApplication(selectedApplication)}
-            onDelete={removeApplication}
-            onSubmit={recordSubmission}
-          />
-        )}
+        <ApplicationForm
+          initialValues={formInitialValues}
+          materials={materials}
+          loading={saving}
+          isEditing={Boolean(editingApplication?.id)}
+          onCancel={() => { setShowForm(false); setEditingApplication(null) }}
+          onSave={saveApplication}
+        />
       </main>
+    ) : (
+      <ApplicationDetail
+        application={selectedApplication}
+        token={token}
+        materials={materials}
+        onBack={() => returnToList()}
+        onChanged={updateApplication}
+        onEdit={() => editApplication(selectedApplication)}
+        onDelete={removeApplication}
+        onSubmit={recordSubmission}
+      />
     )
   }
 
