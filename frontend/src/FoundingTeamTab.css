@@ -1,0 +1,289 @@
+/* Founding Team tab and profile forms */
+.founding-team-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.founding-team-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 4px 0 2px;
+}
+.founding-team-intro h2 {
+  margin: 8px 0 5px;
+  color: var(--navy);
+  font-size: 25px;
+  letter-spacing: -.6px;
+}
+.founding-team-intro p {
+  color: #7b8d98;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.founding-team-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.founding-team-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.founding-team-fieldset:disabled {
+  opacity: 1;
+}
+.founding-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.founding-section-heading .company-form-title {
+  flex: 1;
+}
+.founding-repeat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+.founding-member-card,
+.founding-entry-card {
+  padding: 19px;
+  border: 1px solid #e5ecef;
+  border-radius: 11px;
+  background: #fbfdfe;
+}
+.founding-member-heading,
+.founding-entry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.founding-member-heading h3 {
+  margin-top: 4px;
+  color: #29475b;
+  font-size: 15px;
+}
+.founding-card-kicker {
+  color: #8b9ba4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.founding-member-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.founding-photo-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+.founding-member-photo,
+.founding-photo-placeholder {
+  width: 148px;
+  height: 148px;
+  border: 1px solid #e0e8ec;
+  border-radius: 13px;
+  object-fit: cover;
+}
+.founding-photo-placeholder {
+  display: grid;
+  place-items: center;
+  color: #7a919e;
+  background: linear-gradient(145deg, #edf4f5, #e5eff0);
+}
+.founding-upload-label {
+  color: #405768;
+  font-size: 11px;
+  font-weight: 750;
+}
+.founding-photo-input {
+  max-width: 100%;
+  color: #647987;
+  font-family: inherit;
+  font-size: 10px;
+}
+.founding-photo-panel > small {
+  color: #91a0a8;
+  font-size: 9px;
+}
+.founding-upload-status {
+  color: #9b6b20;
+  font-size: 10px;
+  font-weight: 700;
+}
+.founding-upload-status.complete {
+  color: #24735f;
+}
+.founding-member-fields {
+  min-width: 0;
+}
+.team-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+.team-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.team-field-full {
+  grid-column: 1 / -1;
+}
+.team-field label {
+  color: #405768;
+  font-size: 11px;
+  font-weight: 750;
+}
+.team-field input,
+.team-field textarea,
+.team-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  outline: none;
+  color: #263f52;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.team-field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.team-field input:focus,
+.team-field textarea:focus,
+.team-field select:focus {
+  border-color: #65bcb3;
+  box-shadow: 0 0 0 3px rgba(15, 155, 142, .09);
+}
+.team-field small {
+  color: #8999a2;
+  font-size: 9px;
+}
+.founding-team-fieldset:disabled .team-field input,
+.founding-team-fieldset:disabled .team-field textarea,
+.founding-team-fieldset:disabled .team-field select {
+  color: #536a78;
+  background: #f7f9fa;
+  cursor: default;
+  opacity: 1;
+  -webkit-text-fill-color: #536a78;
+}
+.founding-team-fieldset:disabled .founding-photo-input {
+  display: none;
+}
+.founding-entry-heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eef1;
+}
+.founding-entry-heading strong {
+  color: #345267;
+  font-size: 12px;
+}
+.team-overview-grid {
+  padding-top: 22px;
+}
+.founding-ratio-summary {
+  margin-top: 20px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #e3ebef;
+  border-radius: 9px;
+  background: #f8fbfc;
+}
+.founding-ratio-summary strong {
+  color: #405768;
+  font-size: 11px;
+}
+.founding-ratio-summary > span {
+  color: #607887;
+  font-size: 10px;
+}
+.founding-ratio-summary small {
+  color: #84959f;
+  font-size: 10px;
+}
+.founding-ratio-bar {
+  width: 100%;
+  height: 9px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e8eef1;
+}
+.founding-ratio-bar span:first-child {
+  background: #3d718d;
+}
+.founding-ratio-bar span:last-child {
+  background: #d48b9b;
+}
+.founding-team-tab .company-form-actions {
+  margin-top: 2px;
+}
+@media (max-width: 850px) {
+  .founding-member-layout {
+    grid-template-columns: 155px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .founding-member-photo,
+  .founding-photo-placeholder {
+    width: 130px;
+    height: 130px;
+  }
+}
+@media (max-width: 650px) {
+  .founding-team-intro,
+  .founding-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .founding-team-intro {
+    gap: 12px;
+  }
+  .founding-member-layout {
+    grid-template-columns: 1fr;
+  }
+  .founding-member-card,
+  .founding-entry-card {
+    padding: 14px;
+  }
+  .team-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .team-field-full {
+    grid-column: auto;
+  }
+  .founding-section-heading .company-add-button {
+    width: 100%;
+  }
+  .founding-team-tab .company-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .founding-team-tab .company-form-actions button {
+    width: 100%;
+  }
+}
