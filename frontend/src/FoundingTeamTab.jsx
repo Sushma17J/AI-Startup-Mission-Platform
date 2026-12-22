@@ -47,14 +47,14 @@ function createEmptyFoundingTeamForm() {
     male_count: '',
     female_count: '',
     experience_cards: [{
-      experience_type: 'Intern',
+      experience_type: '',
       role_title: '',
       number_of_people: '',
       details: '',
       key_roles: '',
     }],
     openings: [{
-      opening_type: 'Intern',
+      opening_type: '',
       role_title: '',
       number_of_openings: '',
       qualification: '',
@@ -203,7 +203,7 @@ export default function FoundingTeamTab({ token }) {
     setForm((current) => current.experience_cards.length >= 30 ? current : ({
       ...current,
       experience_cards: [...current.experience_cards, {
-        experience_type: 'Intern',
+        experience_type: '',
         role_title: '',
         number_of_people: '',
         details: '',
@@ -223,7 +223,7 @@ export default function FoundingTeamTab({ token }) {
     setForm((current) => current.openings.length >= 30 ? current : ({
       ...current,
       openings: [...current.openings, {
-        opening_type: 'Intern',
+        opening_type: '',
         role_title: '',
         number_of_openings: '',
         qualification: '',
@@ -549,6 +549,7 @@ export default function FoundingTeamTab({ token }) {
                       <div className="team-field">
                         <label htmlFor={'experience-type-' + index}>Experience type <span className="required-star">*</span></label>
                         <select id={'experience-type-' + index} value={card.experience_type} onChange={(event) => updateListItem('experience_cards', index, 'experience_type', event.target.value)} required>
+                          <option value="">Select experience type</option>
                           <option value="Intern">Intern</option>
                           <option value="Recent Graduate">Recent Graduate</option>
                           <option value="Experienced">Experienced</option>
@@ -602,6 +603,7 @@ export default function FoundingTeamTab({ token }) {
                       <div className="team-field">
                         <label htmlFor={'opening-type-' + index}>Opening type <span className="required-star">*</span></label>
                         <select id={'opening-type-' + index} value={opening.opening_type} onChange={(event) => updateListItem('openings', index, 'opening_type', event.target.value)} required>
+                          <option value="">Select opening type</option>
                           <option value="Intern">Intern</option>
                           <option value="Experienced">Experienced</option>
                         </select>
