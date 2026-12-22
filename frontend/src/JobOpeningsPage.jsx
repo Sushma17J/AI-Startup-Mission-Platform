@@ -125,6 +125,7 @@ export default function JobOpeningsPage({ token }) {
         ],
       }
     }))
+    setActiveFilter(status === 'Open' ? 'Open' : 'History')
     setSuccess('')
   }
 
