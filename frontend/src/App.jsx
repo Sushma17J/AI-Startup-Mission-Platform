@@ -207,9 +207,6 @@ function AuthLayout({ mode, children }) {
     <main className="auth-page">
       <div className="auth-card">
         <section className="auth-form-panel">
-          <Link className="auth-brand-link" to="/" aria-label="Pragyan AI home">
-            <img className="auth-brand-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
-          </Link>
           <Link className="back-home" to="/">← Back to home</Link>
           <div className="auth-heading">
             <span className="auth-kicker">{isRegister ? 'GET STARTED' : 'WELCOME BACK'}</span>
