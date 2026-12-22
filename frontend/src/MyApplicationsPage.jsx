@@ -394,7 +394,7 @@ function ApplicationCard({ application, token, onOpen }) {
 
 function calendarDateKey(value) {
   if (!value) return ''
-  if (typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value
   const parsed = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(parsed.getTime())) return ''
   const year = parsed.getFullYear()
@@ -405,7 +405,7 @@ function calendarDateKey(value) {
 
 function calendarTimeValue(value) {
   if (!value) return ''
-  if (typeof value === 'string' && /^\\d{2}:\\d{2}/.test(value)) return value.slice(0, 5)
+  if (typeof value === 'string' && /^\d{2}:\d{2}/.test(value)) return value.slice(0, 5)
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return ''
   return String(parsed.getHours()).padStart(2, '0') + ':' + String(parsed.getMinutes()).padStart(2, '0')
