@@ -223,10 +223,10 @@ function RegisterPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <RequiredNote />
         <label htmlFor="founder_name">Founder name <span className="required-star">*</span></label>
-        <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} pattern=".*\\S.*" title="Please enter your name, not only spaces." required aria-required="true" /></div>
+        <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} pattern=".*\\S.*" required aria-required="true" /></div>
 
         <label htmlFor="startup_name">Startup name <span className="required-star">*</span></label>
-        <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} pattern=".*\\S.*" title="Please enter your startup name, not only spaces." required aria-required="true" /></div>
+        <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} pattern=".*\\S.*" required aria-required="true" /></div>
 
         <label htmlFor="register_email">Email address <span className="required-star">*</span></label>
         <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="register_email" name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required aria-required="true" /></div>
