@@ -13,6 +13,10 @@ import {
   Trash2,
   TrendingUp,
   Users,
+  Wallet,
+  PanelsTopLeft,
+  Video,
+  Image,
   X,
 } from 'lucide-react'
 import './StartupPitchPage.css'
@@ -24,6 +28,9 @@ const PITCH_TABS = [
   { id: 'mentors', label: 'Mentors & Stage', icon: Users },
   { id: 'innovation', label: 'Innovation & Competition', icon: Lightbulb },
   { id: 'finance', label: 'Achievements & Finance', icon: TrendingUp },
+  { id: 'investor-materials', label: 'Investor Materials', icon: Video },
+  { id: 'fundraising', label: 'Fundraising', icon: Wallet },
+  { id: 'business-canvas', label: 'Business Model Canvas', icon: PanelsTopLeft },
   { id: 'documents', label: 'Documents', icon: FileLock2 },
 ]
 
@@ -39,6 +46,26 @@ const DOCUMENT_TYPES = [
   { id: 'cancelled_cheque', label: 'Cancelled Cheque', hint: 'Company bank account proof.' },
   { id: 'founder_identity', label: 'Founder PAN / Aadhaar', hint: 'Founder identity documents.' },
 ]
+
+const INVESTOR_MATERIAL_TYPES = [
+  { id: 'pitch_deck', label: 'Investor Pitch Deck', hint: 'Upload a PDF version of your pitch deck.', accept: '.pdf' },
+  { id: 'company_one_pager', label: 'Company One-Pager', hint: 'A concise single-page company introduction in PDF.', accept: '.pdf' },
+  { id: 'team_profile_photo', label: 'Team Profile Photo', hint: 'Upload one or more team or leadership photos.', accept: '.png,.jpg,.jpeg', multiple: true },
+]
+
+const BUSINESS_CANVAS_BLOCKS = [
+  { id: 'key_partners', title: 'Key Partners', hint: 'Who are your key suppliers, partners and strategic collaborators?' },
+  { id: 'key_activities', title: 'Key Activities', hint: 'What important activities make your business model work?' },
+  { id: 'key_resources', title: 'Key Resources', hint: 'What people, technology, assets and resources do you need?' },
+  { id: 'value_propositions', title: 'Value Propositions', hint: 'What value do you deliver and what customer problem do you solve?' },
+  { id: 'customer_relationships', title: 'Customer Relationships', hint: 'How do you attract, support and retain customers?' },
+  { id: 'channels', title: 'Channels', hint: 'How do customers discover, buy and receive your product or service?' },
+  { id: 'customer_segments', title: 'Customer Segments', hint: 'Who are your most important customer groups?' },
+  { id: 'cost_structure', title: 'Cost Structure', hint: 'What are the major costs of operating your business?' },
+  { id: 'revenue_streams', title: 'Revenue Streams', hint: 'How does your startup earn money from each customer segment?' },
+]
+
+const EMPTY_CANVAS_TEXT = Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [block.id, '']))
 
 const EMPTY_PITCH = {
   startup_brief: '',
@@ -69,6 +96,23 @@ const EMPTY_PITCH = {
   revenues: [{ financial_year: '', amount: '', description: '' }],
   investors_not_applicable: false,
   investors: [{ name: '', invested_amount: '', investment_year: '' }],
+  company_pitch_video_url: '',
+  elevator_pitch_video_url: '',
+  quick_pitch_video_url: '',
+  team_profile_video_url: '',
+  product_name: '',
+  product_description: '',
+  product_demo_url: '',
+  product_demo_video_url: '',
+  funding_not_applicable: true,
+  funding_stage: '',
+  funding_amount: '',
+  company_valuation: '',
+  equity_offered_percent: '',
+  funding_timeline: '',
+  investment_types: [],
+  fund_utilisation: [],
+  business_model_canvas: { ...EMPTY_CANVAS_TEXT },
   documents_not_applicable: [],
   documents: [],
 }
@@ -89,6 +133,18 @@ function pitchFromApi(payload) {
     achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
     revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
     investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
+    funding_amount: payload.funding_amount ?? '',
+    company_valuation: payload.company_valuation ?? '',
+    equity_offered_percent: payload.equity_offered_percent ?? '',
+    fund_utilisation: (payload.fund_utilisation || []).map((item) => ({ ...item, percentage: String(item.percentage) })),
+    investment_types: payload.investment_types || [],
+    funding_not_applicable: payload.funding_not_applicable ?? true,
+    business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
+      block.id,
+      Array.isArray(payload.business_model_canvas?.[block.id])
+        ? payload.business_model_canvas[block.id].join('\\n')
+        : '',
+    ])),
     documents_not_applicable: payload.documents_not_applicable || [],
     documents: payload.documents || [],
   }
@@ -105,6 +161,7 @@ export default function StartupPitchPage({ token }) {
   const [uploading, setUploading] = useState({})
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [showcase, setShowcase] = useState([])
 
   useEffect(() => {
     let cancelled = false
