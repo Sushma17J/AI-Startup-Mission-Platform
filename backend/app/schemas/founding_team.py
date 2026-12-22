@@ -3,8 +3,12 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator
 
 
+GenderChoice = Literal["Male", "Female", "Other / Prefer not to say"]
+
+
 class TeamMemberDetails(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
+    gender: GenderChoice
     email: EmailStr
     phone: str = Field(..., min_length=7, max_length=30)
     linkedin_url: HttpUrl
@@ -17,12 +21,8 @@ class TeamMemberDetails(BaseModel):
     photo_url: str = Field(..., min_length=1, max_length=500)
 
     @field_validator(
-        "name",
-        "education",
-        "certifications",
-        "experience",
-        "company_work",
-        "key_roles"
+        "name", "education", "certifications", "experience",
+        "company_work", "key_roles"
     )
     @classmethod
     def trim_required_text(cls, value: str) -> str:
@@ -55,6 +55,24 @@ class TeamMemberDetails(BaseModel):
         return cleaned
 
 
+class TeamMemberResponse(TeamMemberDetails):
+    # Older saved profiles may not yet have a gender value.
+    gender: GenderChoice | None = None
+
+
+class AdditionalTeamMember(BaseModel):
+    name: str = Field(..., min_length=2, max_length=255)
+    gender: GenderChoice
+
+    @field_validator("name")
+    @classmethod
+    def trim_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Team member name is required")
+        return cleaned
+
+
 class TeamExperienceCard(BaseModel):
     experience_type: Literal["Intern", "Recent Graduate", "Experienced"]
     role_title: str = Field(..., min_length=2, max_length=255)
@@ -81,11 +99,8 @@ class TeamOpening(BaseModel):
     responsibilities: str = Field(..., min_length=5, max_length=4000)
 
     @field_validator(
-        "role_title",
-        "qualification",
-        "experience_required",
-        "role_details",
-        "responsibilities"
+        "role_title", "qualification", "experience_required",
+        "role_details", "responsibilities"
     )
     @classmethod
     def trim_required_text(cls, value: str) -> str:
@@ -98,19 +113,21 @@ class TeamOpening(BaseModel):
 class FoundingTeamUpdate(BaseModel):
     founder_details: TeamMemberDetails
     co_founders: list[TeamMemberDetails] = Field(..., min_length=1, max_length=20)
+    team_members: list[AdditionalTeamMember] = Field(default_factory=list, max_length=500)
     intern_total_count: int = Field(..., ge=0, le=100000)
-    male_count: int = Field(..., ge=0, le=100000)
-    female_count: int = Field(..., ge=0, le=100000)
     experience_cards: list[TeamExperienceCard] = Field(..., min_length=1, max_length=30)
     openings: list[TeamOpening] = Field(..., min_length=1, max_length=30)
 
 
 class FoundingTeamResponse(BaseModel):
-    founder_details: TeamMemberDetails | None = None
-    co_founders: list[TeamMemberDetails] = Field(default_factory=list)
+    founder_details: TeamMemberResponse | None = None
+    co_founders: list[TeamMemberResponse] = Field(default_factory=list)
+    team_members: list[AdditionalTeamMember] = Field(default_factory=list)
     intern_total_count: int | None = None
-    male_count: int | None = None
-    female_count: int | None = None
+    male_count: int = 0
+    female_count: int = 0
+    other_count: int = 0
+    total_team_members: int = 0
     experience_cards: list[TeamExperienceCard] = Field(default_factory=list)
     openings: list[TeamOpening] = Field(default_factory=list)
     profile_completed: bool = False
