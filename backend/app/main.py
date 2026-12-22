@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.auth import router as auth_router
 from app.api.company_profile import router as company_profile_router
 from app.api.founding_team import router as founding_team_router
+from app.api.startup_pitch import router as startup_pitch_router
 from app.db.session import engine
 
 
@@ -39,6 +40,11 @@ app.include_router(
     founding_team_router,
     prefix="/api/founding-team",
     tags=["Founding Team"]
+)
+app.include_router(
+    startup_pitch_router,
+    prefix="/api/startup-pitch",
+    tags=["Startup Pitch"]
 )
 
 UPLOAD_ROOT = Path(__file__).resolve().parents[1] / "uploads"
