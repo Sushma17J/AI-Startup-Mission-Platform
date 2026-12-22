@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, JSON, String, Text, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -24,7 +24,7 @@ class StartupApplication(Base):
     programme_type: Mapped[str] = mapped_column(String(100), nullable=False, default="Incubation")
     location: Mapped[str | None] = mapped_column(String(255), nullable=True)
     programme_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
-    application_deadline: Mapped[datetime.date | None] = mapped_column(Date, nullable=True)
+    application_deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     status: Mapped[str] = mapped_column(String(40), nullable=False, default="Saved", index=True)
     status_history: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
