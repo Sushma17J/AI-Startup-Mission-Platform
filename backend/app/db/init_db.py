@@ -42,7 +42,8 @@ COMPANY_PROFILE_MIGRATIONS = [
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS team_members JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS experience_cards JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS team_openings JSON NOT NULL DEFAULT '[]'::json",
-    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)"
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS startup_pitch JSON"
 ]
 
 
