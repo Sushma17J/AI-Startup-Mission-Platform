@@ -44,6 +44,8 @@ import pragyanAiLogoBase64 from './pragyan-ai-logo.webp.b64?raw'
 import FoundingTeamTab from './FoundingTeamTab.jsx'
 import StartupPitchPage from './StartupPitchPage.jsx'
 import JobOpeningsPage from './JobOpeningsPage.jsx'
+import MyApplicationsPage from './MyApplicationsPage.jsx'
+import IncubatorDiscoveryPage from './IncubatorDiscoveryPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -1268,8 +1270,9 @@ function AppContent() {
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} /></ProtectedRoute>} />
         <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><StartupPitchPage token={token} /></ProtectedRoute>} />
-        <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
-        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Incubator Discovery" description="Explore incubators and find support for your startup." icon={Compass} /></ProtectedRoute>} />
+        <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><MyApplicationsPage token={token} /></ProtectedRoute>} />
+        <Route path="/my-applications/:applicationId" element={<ProtectedRoute token={token} user={user} loading={authLoading}><MyApplicationsPage token={token} /></ProtectedRoute>} />
+        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
