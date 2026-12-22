@@ -11,6 +11,7 @@ from app.api.company_profile import router as company_profile_router
 from app.api.founding_team import router as founding_team_router
 from app.api.startup_pitch import router as startup_pitch_router
 from app.api.job_openings import router as job_openings_router
+from app.api.applications import router as applications_router
 from app.db.session import engine
 
 
@@ -51,6 +52,12 @@ app.include_router(
     job_openings_router,
     prefix="/api/job-openings",
     tags=["Job Openings"]
+)
+
+app.include_router(
+    applications_router,
+    prefix="/api/applications",
+    tags=["Startup Applications"]
 )
 
 UPLOAD_ROOT = Path(__file__).resolve().parents[1] / "uploads"
