@@ -5,10 +5,10 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class StartupRegisterRequest(BaseModel):
-    founder_name: str = Field(min_length=2, max_length=255)
-    startup_name: str = Field(min_length=2, max_length=255)
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
+    founder_name: str = Field(..., min_length=2, max_length=255)
+    startup_name: str = Field(..., min_length=2, max_length=255)
+    email: EmailStr = Field(...)
+    password: str = Field(..., min_length=8, max_length=128)
 
     @field_validator("founder_name", "startup_name")
     @classmethod
@@ -27,8 +27,8 @@ class StartupRegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=1, max_length=128)
+    email: EmailStr = Field(...)
+    password: str = Field(..., min_length=1, max_length=128)
 
     @field_validator("email", mode="before")
     @classmethod
