@@ -836,6 +836,8 @@ export default function MyApplicationsPage({ token }) {
     return searchMatch && tabMatch && statusMatch
   })
 
+  const formInitialValues = editingApplication || EMPTY_APPLICATION_FORM
+
   if (applicationId && selectedApplication) {
     return (
       <main className="applications-page">
@@ -863,8 +865,6 @@ export default function MyApplicationsPage({ token }) {
       </main>
     )
   }
-
-  const formInitialValues = editingApplication || EMPTY_APPLICATION_FORM
 
   return (
     <main className="applications-page">
