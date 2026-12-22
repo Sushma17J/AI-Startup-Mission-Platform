@@ -1237,7 +1237,7 @@ export default function MyApplicationsPage({ token }) {
               <h3 className="application-subheading">Recent applications</h3>
               {loading ? <div className="application-loading">Loading your applications…</div> : applications.length ? applications.slice(0, 4).map((application) => (
                 <ApplicationCard key={application.id} application={application} token={token} onOpen={openDetail} />
-              )) : <EmptyState icon={ClipboardList} title="No applications yet" description="Save an incubator programme or create your first application to get started." action="Add first programme" onAction={() => createNew()} />}
+              )) : <EmptyState icon={ClipboardList} title="No applications yet" description="Save an incubator programme or create your first application to get started." />}
             </div>
           )}
 
