@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy import String, DateTime, ForeignKey, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -7,7 +8,6 @@ from app.db.base import Base
 
 
 class StartupProfile(Base):
-
     __tablename__ = "startup_profiles"
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -33,7 +33,7 @@ class StartupProfile(Base):
         nullable=False
     )
 
-    created_at: Mapped[DateTime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
