@@ -1,7 +1,16 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, ForeignKey, Integer, Uuid, func
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    Integer,
+    JSON,
+    String,
+    Text,
+    Uuid,
+    func
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -23,21 +32,44 @@ class StartupProfile(Base):
         nullable=False
     )
 
-    startup_name: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False
-    )
-
-    founder_name: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False
-    )
-
+    # Basic startup identity
+    startup_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    founder_name: Mapped[str] = mapped_column(String(255), nullable=False)
     year_of_registration: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,
         default=None
     )
+    industry_sector: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    business_model: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    vision: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mission: Mapped[str | None] = mapped_column(Text, nullable=True)
+    company_goals: Mapped[str | None] = mapped_column(Text, nullable=True)
+    company_website: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    linkedin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    social_media_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    # Company contact details
+    contact_person_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+
+    # Problems addressed by the startup
+    main_problem: Mapped[str | None] = mapped_column(Text, nullable=True)
+    secondary_problems: Mapped[list[str]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+    # Solution details
+    solution_addressed_problems: Mapped[list[str]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+    solution_brief: Mapped[str | None] = mapped_column(Text, nullable=True)
+    solution_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
