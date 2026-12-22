@@ -8,6 +8,8 @@ import {
   Compass,
   FileText,
   CheckCircle2,
+  ChevronRight,
+  Search,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -42,29 +44,102 @@ function getErrorMessage(payload) {
 }
 
 function SiteHeader({ user, onLogout }) {
+  const navigate = useNavigate()
+  const [searchValue, setSearchValue] = useState('')
+
+  const matchingModules = dashboardModules.filter((module) =>
+    module.label.toLowerCase().includes(searchValue.trim().toLowerCase())
+  )
+
+  function openModule(module) {
+    navigate(module.to)
+    setSearchValue('')
+  }
+
+  function handleSearchKeyDown(event) {
+    if (event.key === 'Enter' && matchingModules.length > 0) {
+      event.preventDefault()
+      openModule(matchingModules[0])
+    }
+    if (event.key === 'Escape') {
+      setSearchValue('')
+    }
+  }
+
+  const initials = user?.founder_name
+    ? user.founder_name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+    : 'FO'
+
   return (
     <header className="site-header">
-      <Link className="brand" to="/" aria-label="AI Startup Mission Platform home">
-        <span className="brand-mark"><Rocket size={19} /></span>
-        <span className="brand-copy">
-          <strong>Startup Mission</strong>
-          <small>IDEAS INTO IMPACT</small>
-        </span>
-      </Link>
+      <div className="header-main">
+        <div className="header-brand-area">
+          <Link className="brand" to={user ? "/dashboard" : "/"} aria-label="AI Startup Mission Platform home">
+            <span className="brand-mark"><Rocket size={19} /></span>
+            <span className="brand-copy">
+              <strong>Startup Mission</strong>
+              <small>IDEAS INTO IMPACT</small>
+            </span>
+          </Link>
 
-      <nav className="top-nav" aria-label="Main navigation">
+          {user && (
+            <div className="header-breadcrumb">
+              <span>Founder</span>
+              <ChevronRight size={14} />
+              <strong>Workspace</strong>
+            </div>
+          )}
+        </div>
+
         {user ? (
-          <>
-            <DashboardNavigation inHeader />
-            <button className="nav-logout" type="button" onClick={onLogout}><LogOut size={16} /> Sign out</button>
-          </>
+          <div className="header-tools">
+            <div className="header-search-wrap">
+              <Search size={16} />
+              <input
+                type="search"
+                value={searchValue}
+                onChange={(event) => setSearchValue(event.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Search workspace..."
+                aria-label="Search dashboard sections"
+              />
+              {searchValue.trim() && (
+                <div className="header-search-results">
+                  {matchingModules.length > 0 ? matchingModules.map((module) => {
+                    const Icon = module.icon
+                    return (
+                      <button key={module.to} type="button" onClick={() => openModule(module)}>
+                        <Icon size={15} />
+                        <span>{module.label}</span>
+                      </button>
+                    )
+                  }) : <span className="no-search-results">No matching section</span>}
+                </div>
+              )}
+            </div>
+
+            <div className="header-user">
+              <span className="header-avatar">{initials}</span>
+              <span className="header-user-copy">
+                <strong>{user.founder_name}</strong>
+                <small>Startup Founder</small>
+              </span>
+            </div>
+
+            <button className="nav-logout" type="button" onClick={onLogout}>
+              <LogOut size={16} />
+              <span>Sign out</span>
+            </button>
+          </div>
         ) : (
-          <>
+          <nav className="top-nav auth-top-nav" aria-label="Account navigation">
             <Link className="nav-login" to="/login">Log in</Link>
             <Link className="nav-register" to="/register">Create account <ArrowUpRight size={15} /></Link>
-          </>
+          </nav>
         )}
-      </nav>
+      </div>
+
+      {user && <DashboardNavigation />}
     </header>
   )
 }
@@ -311,15 +386,15 @@ const dashboardModules = [
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
 ]
 
-function DashboardNavigation({ inHeader = false }) {
+function DashboardNavigation() {
   return (
-    <nav className={`dashboard-module-nav${inHeader ? " dashboard-module-nav-header" : ""}`} aria-label="Founder dashboard navigation">
+    <nav className="workspace-nav" aria-label="Founder workspace navigation">
       {dashboardModules.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === "/dashboard"}
-          className={({ isActive }) => `dashboard-module-link${inHeader ? " dashboard-module-link-header" : ""}${isActive ? " active" : ""}`}
+          className={({ isActive }) => `workspace-nav-link${isActive ? " active" : ""}`}
         >
           <Icon size={17} />
           <span>{label}</span>
@@ -351,28 +426,125 @@ function FeaturePage({ title, description, icon: Icon }) {
 
 function DashboardPage({ user }) {
   return (
-    <main className="dashboard-page">
-      <div className="dashboard-heading">
-        <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
-        <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
-        <p>Your startup journey starts with a strong foundation. Here’s your account overview.</p>
+    <main className="dashboard-page dashboard-home">
+      <div className="dashboard-titlebar">
+        <div className="dashboard-heading">
+          <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
+          <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
+          <p>Manage your startup journey, discover support and track your next steps.</p>
+        </div>
+        <Link className="button-primary dashboard-action" to="/company-profile">
+          <Building2 size={17} />
+          Complete Company Profile
+        </Link>
       </div>
-      <section className="dashboard-profile">
-        <div className="profile-avatar"><Building2 size={25} /></div>
-        <div className="profile-details">
-          <span className="profile-label">YOUR STARTUP</span>
-          <h2>{user?.startup_name || 'Startup profile'}</h2>
-          <p>{user?.email}</p>
+
+      <nav className="dashboard-tabs" aria-label="Dashboard sections">
+        <a className="active" href="#highlights"><Sparkles size={16} /> Founder Highlights</a>
+        <a href="#next-steps"><ArrowRight size={16} /> Next Steps</a>
+        <a href="#account-details"><UserRound size={16} /> Account Details</a>
+      </nav>
+
+      <section className="dashboard-highlights" id="highlights">
+        <div className="section-heading-row">
+          <div>
+            <span className="section-eyebrow">YOUR STARTUP AT A GLANCE</span>
+            <h2>Founder Highlights</h2>
+            <p>Your key startup activities in one place.</p>
+          </div>
+          <span className="section-side-note">Overview</span>
         </div>
-        <span className="account-status"><CheckCircle2 size={15} /> Account active</span>
+
+        <div className="highlight-grid">
+          <article className="highlight-card">
+            <div className="highlight-card-top">
+              <span className="highlight-icon teal"><Building2 size={19} /></span>
+              <span className="highlight-tag">COMPANY</span>
+            </div>
+            <h3>Company Profile</h3>
+            <strong className="highlight-value">{user?.startup_name || 'Your startup'}</strong>
+            <p>Basic founder and startup information is registered.</p>
+            <Link to="/company-profile" className="highlight-link">View company profile <ArrowUpRight size={15} /></Link>
+          </article>
+
+          <article className="highlight-card">
+            <div className="highlight-card-top">
+              <span className="highlight-icon blue"><FileText size={19} /></span>
+              <span className="highlight-tag">PITCH</span>
+            </div>
+            <h3>Startup Pitch</h3>
+            <strong className="highlight-value">Not created yet</strong>
+            <p>Present your problem, solution and business model.</p>
+            <Link to="/startup-pitch" className="highlight-link">Create startup pitch <ArrowUpRight size={15} /></Link>
+          </article>
+
+          <article className="highlight-card">
+            <div className="highlight-card-top">
+              <span className="highlight-icon violet"><ClipboardList size={19} /></span>
+              <span className="highlight-tag">APPLICATIONS</span>
+            </div>
+            <h3>My Applications</h3>
+            <strong className="highlight-value">No applications yet</strong>
+            <p>Keep track of the incubator applications you submit.</p>
+            <Link to="/my-applications" className="highlight-link">View applications <ArrowUpRight size={15} /></Link>
+          </article>
+
+          <article className="highlight-card">
+            <div className="highlight-card-top">
+              <span className="highlight-icon amber"><Compass size={19} /></span>
+              <span className="highlight-tag">DISCOVERY</span>
+            </div>
+            <h3>Incubator Discovery</h3>
+            <strong className="highlight-value">Find your match</strong>
+            <p>Explore incubators and startup support opportunities.</p>
+            <Link to="/incubator-discovery" className="highlight-link">Explore incubators <ArrowUpRight size={15} /></Link>
+          </article>
+        </div>
       </section>
-      <section className="dashboard-next">
-        <div>
-          <span className="next-icon"><Sparkles size={21} /></span>
-          <h2>Let’s build your startup profile</h2>
-          <p>Next, add your startup details, describe the problem you are solving and prepare your pitch.</p>
+
+      <section className="dashboard-bottom-grid">
+        <div className="next-steps-panel" id="next-steps">
+          <div className="section-heading-row compact">
+            <div>
+              <span className="section-eyebrow">KEEP MOVING FORWARD</span>
+              <h2>Your Next Steps</h2>
+            </div>
+            <Sparkles size={19} />
+          </div>
+          <Link to="/company-profile" className="next-step-item">
+            <span className="step-number">01</span>
+            <span className="step-copy"><strong>Complete your company profile</strong><small>Add your startup details and contact information.</small></span>
+            <ArrowUpRight size={17} />
+          </Link>
+          <Link to="/startup-pitch" className="next-step-item">
+            <span className="step-number">02</span>
+            <span className="step-copy"><strong>Prepare your startup pitch</strong><small>Explain your idea, solution and target market.</small></span>
+            <ArrowUpRight size={17} />
+          </Link>
+          <Link to="/incubator-discovery" className="next-step-item">
+            <span className="step-number">03</span>
+            <span className="step-copy"><strong>Discover incubators</strong><small>Find the right ecosystem to support your growth.</small></span>
+            <ArrowUpRight size={17} />
+          </Link>
         </div>
-        <span className="coming-soon">NEXT MODULE</span>
+
+        <aside className="account-summary-panel" id="account-details">
+          <span className="section-eyebrow">FOUNDER ACCOUNT</span>
+          <h2>Account Details</h2>
+          <div className="account-summary-row">
+            <span className="summary-avatar"><UserRound size={18} /></span>
+            <span><small>Founder name</small><strong>{user?.founder_name || 'Founder'}</strong></span>
+          </div>
+          <div className="account-summary-row">
+            <span className="summary-avatar"><Building2 size={18} /></span>
+            <span><small>Startup name</small><strong>{user?.startup_name || 'Not provided'}</strong></span>
+          </div>
+          <div className="account-summary-row">
+            <span className="summary-avatar"><Mail size={18} /></span>
+            <span><small>Email address</small><strong>{user?.email || 'Not provided'}</strong></span>
+          </div>
+          <div className="account-active-note"><CheckCircle2 size={15} /> Your founder account is active</div>
+        </aside>
       </section>
     </main>
   )
