@@ -1146,3 +1146,19 @@ main { flex: 1; }
     font-size: 11px;
   }
 }
+
+
+/* Center the full set of founder workspace buttons */
+.workspace-nav {
+  justify-content: center;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 700px) {
+  .workspace-nav {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
