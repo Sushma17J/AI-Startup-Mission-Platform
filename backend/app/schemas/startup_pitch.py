@@ -297,11 +297,11 @@ class StartupPitchResponse(BaseModel):
     funding_timeline: str = ""
     investment_types: list[str] = Field(default_factory=list)
     fund_utilisation: list[FundUtilisationRecord] = Field(default_factory=list)
-    business_model_canvas: BusinessModelCanvas = Field(default_factory=lambda: BusinessModelCanvas(
-        key_partners=[""], key_activities=[""], key_resources=[""],
-        value_propositions=[""], customer_relationships=[""], channels=[""],
-        customer_segments=[""], cost_structure=[""], revenue_streams=[""]
-    ))
+    business_model_canvas: dict = Field(default_factory=lambda: {
+        "key_partners": [], "key_activities": [], "key_resources": [],
+        "value_propositions": [], "customer_relationships": [], "channels": [],
+        "customer_segments": [], "cost_structure": [], "revenue_streams": []
+    })
     documents_not_applicable: list[str] = Field(default_factory=list)
     documents: list[dict] = Field(default_factory=list)
     pitch_completed: bool = False
