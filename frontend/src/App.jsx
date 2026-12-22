@@ -17,7 +17,6 @@ import {
   Pencil,
   X,
   Globe,
-  Linkedin,
   Phone,
   Eye,
   EyeOff,
@@ -725,7 +724,7 @@ function CompanyProfilePage({ user, token }) {
 
                 <div className="company-field">
                   <label htmlFor="company_linkedin">LinkedIn URL <span className="required-star">*</span></label>
-                  <div className="company-icon-input"><Linkedin size={17} /><input id="company_linkedin" type="url" value={form.linkedin_url} onChange={(event) => updateField('linkedin_url', event.target.value)} placeholder="https://linkedin.com/company/..." required /></div>
+                  <div className="company-icon-input"><Globe size={17} /><input id="company_linkedin" type="url" value={form.linkedin_url} onChange={(event) => updateField('linkedin_url', event.target.value)} placeholder="https://linkedin.com/company/..." required /></div>
                 </div>
 
                 <div className="company-field company-field-full">
