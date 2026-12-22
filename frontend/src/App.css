@@ -1952,3 +1952,38 @@ main { flex: 1; }
     max-height: 78px;
   }
 }
+
+
+/* Pragyan AI platform branding */
+.brand {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.brand-pragyan-logo {
+  width: 178px;
+  max-height: 55px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  object-position: left center;
+}
+.dashboard-pragyan-logo {
+  width: 148px;
+  max-height: 46px;
+  height: auto;
+  display: block;
+  margin-bottom: 13px;
+  object-fit: contain;
+  object-position: left center;
+}
+@media (max-width: 700px) {
+  .brand-pragyan-logo {
+    width: 148px;
+    max-height: 46px;
+  }
+  .dashboard-pragyan-logo {
+    width: 138px;
+    max-height: 42px;
+    margin-bottom: 10px;
+  }
+}
