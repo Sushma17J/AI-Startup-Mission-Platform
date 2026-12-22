@@ -412,15 +412,37 @@ function DashboardNavigation() {
   )
 }
 
+const SUSTAINABLE_DEVELOPMENT_GOALS = [
+  { id: 1, name: 'No Poverty', color: '#E5243B' },
+  { id: 2, name: 'Zero Hunger', color: '#DDA63A' },
+  { id: 3, name: 'Good Health and Well-being', color: '#4C9F38' },
+  { id: 4, name: 'Quality Education', color: '#C5192D' },
+  { id: 5, name: 'Gender Equality', color: '#FF3A21' },
+  { id: 6, name: 'Clean Water and Sanitation', color: '#26BDE2' },
+  { id: 7, name: 'Affordable and Clean Energy', color: '#FCC30B' },
+  { id: 8, name: 'Decent Work and Economic Growth', color: '#A21942' },
+  { id: 9, name: 'Industry, Innovation and Infrastructure', color: '#FD6925' },
+  { id: 10, name: 'Reduced Inequalities', color: '#DD1367' },
+  { id: 11, name: 'Sustainable Cities and Communities', color: '#FD9D24' },
+  { id: 12, name: 'Responsible Consumption and Production', color: '#BF8B2E' },
+  { id: 13, name: 'Climate Action', color: '#3F7E44' },
+  { id: 14, name: 'Life Below Water', color: '#0A97D9' },
+  { id: 15, name: 'Life on Land', color: '#56C02B' },
+  { id: 16, name: 'Peace, Justice and Strong Institutions', color: '#00689D' },
+  { id: 17, name: 'Partnerships for the Goals', color: '#19486A' },
+]
+
 function createEmptyCompanyForm(user) {
   return {
     startup_name: user?.startup_name || '',
     year_of_registration: '',
+    about_company: '',
     industry_sector: '',
     business_model: '',
     vision: '',
     mission: '',
     company_goals: '',
+    sdg_goals: [],
     company_website: '',
     linkedin_url: '',
     social_media_link: '',
@@ -439,11 +461,13 @@ function companyFormFromApi(payload, user) {
   return {
     startup_name: payload.startup_name || user?.startup_name || '',
     year_of_registration: payload.year_of_registration ?? '',
+    about_company: payload.about_company || '',
     industry_sector: payload.industry_sector || '',
     business_model: payload.business_model || '',
     vision: payload.vision || '',
     mission: payload.mission || '',
     company_goals: payload.company_goals || '',
+    sdg_goals: payload.sdg_goals || [],
     company_website: payload.company_website || '',
     linkedin_url: payload.linkedin_url || '',
     social_media_link: payload.social_media_link || '',
@@ -559,6 +583,16 @@ function CompanyProfilePage({ user, token }) {
     setSuccess('')
   }
 
+  function toggleSdgGoal(goalId, checked) {
+    setForm((current) => ({
+      ...current,
+      sdg_goals: checked
+        ? [...current.sdg_goals, goalId]
+        : current.sdg_goals.filter((goal) => goal !== goalId),
+    }))
+    setSuccess('')
+  }
+
   function handleCancelEdit() {
     setForm(savedForm)
     setEditing(false)
@@ -573,7 +607,8 @@ function CompanyProfilePage({ user, token }) {
 
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
     if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
-      || !form.year_of_registration || !form.vision.trim() || !form.mission.trim()
+      || !form.year_of_registration || !form.about_company.trim()
+      || !form.vision.trim() || !form.mission.trim()
       || !form.company_goals.trim() || !form.company_website.trim() || !form.linkedin_url.trim()
       || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
       || !form.main_problem.trim() || !form.solution_brief.trim() || !form.solution_type
@@ -599,11 +634,13 @@ function CompanyProfilePage({ user, token }) {
         ...form,
         startup_name: form.startup_name.trim(),
         year_of_registration: Number(form.year_of_registration),
+        about_company: form.about_company.trim(),
         industry_sector: form.industry_sector.trim(),
         business_model: form.business_model.trim(),
         vision: form.vision.trim(),
         mission: form.mission.trim(),
         company_goals: form.company_goals.trim(),
+        sdg_goals: form.sdg_goals,
         company_website: form.company_website.trim(),
         linkedin_url: form.linkedin_url.trim(),
         social_media_link: form.social_media_link.trim() || null,
@@ -692,6 +729,11 @@ function CompanyProfilePage({ user, token }) {
                   </div>
                 </div>
 
+                <div className="company-field company-field-full">
+                  <label htmlFor="company_about">Brief about company <span className="required-star">*</span></label>
+                  <textarea id="company_about" value={form.about_company} onChange={(event) => updateField('about_company', event.target.value)} placeholder="Briefly describe what your company does, who it serves, and the value it provides." rows={4} minLength={5} maxLength={5000} required />
+                </div>
+
                 <div className="company-field">
                   <label htmlFor="company_industry">Industry / sector <span className="required-star">*</span></label>
                   <input id="company_industry" type="text" value={form.industry_sector} onChange={(event) => updateField('industry_sector', event.target.value)} placeholder="e.g. HealthTech, EdTech, Agriculture" maxLength={150} required />
@@ -715,6 +757,33 @@ function CompanyProfilePage({ user, token }) {
                 <div className="company-field company-field-full">
                   <label htmlFor="company_goals">Company goals <span className="required-star">*</span></label>
                   <textarea id="company_goals" value={form.company_goals} onChange={(event) => updateField('company_goals', event.target.value)} placeholder="Describe the key goals your company wants to achieve." rows={3} maxLength={5000} required />
+                </div>
+
+                <div className="company-sdg-section company-field-full">
+                  <div className="company-sdg-heading">
+                    <div>
+                      <label>UN Sustainable Development Goals (SDGs)</label>
+                      <p>Select the goals that your company contributes to. You can select more than one.</p>
+                    </div>
+                    <span>{form.sdg_goals.length} of 17 selected</span>
+                  </div>
+                  <div className="company-sdg-grid">
+                    {SUSTAINABLE_DEVELOPMENT_GOALS.map((goal) => (
+                      <label
+                        className={`company-sdg-option${form.sdg_goals.includes(goal.id) ? ' selected' : ''}`}
+                        key={goal.id}
+                        style={{ '--sdg-color': goal.color }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.sdg_goals.includes(goal.id)}
+                          onChange={(event) => toggleSdgGoal(goal.id, event.target.checked)}
+                        />
+                        <span className="company-sdg-number">{goal.id}</span>
+                        <strong>{goal.name}</strong>
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="company-field">
