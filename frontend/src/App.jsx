@@ -660,11 +660,6 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
-          {!loading && !editing && (
-            <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setSuccess('') }}>
-              <Pencil size={16} /> Edit Profile
-            </button>
-          )}
         </div>
       </div>
 
