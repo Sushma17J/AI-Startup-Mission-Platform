@@ -454,7 +454,8 @@ export default function FoundingTeamTab({ token }) {
   const maleCount = allTeamMembers.filter((member) => member.gender === 'Male').length
   const femaleCount = allTeamMembers.filter((member) => member.gender === 'Female').length
   const otherCount = allTeamMembers.filter((member) => member.gender === 'Other / Prefer not to say').length
-  const genderTotal = allTeamMembers.length
+  const genderTotal = maleCount + femaleCount + otherCount
+  const totalTeamMemberCount = allTeamMembers.length
   const malePercentage = genderTotal ? Math.round((maleCount / genderTotal) * 100) : 0
   const femalePercentage = genderTotal ? Math.round((femaleCount / genderTotal) * 100) : 0
   const otherPercentage = Math.max(0, 100 - malePercentage - femalePercentage)
@@ -574,7 +575,7 @@ export default function FoundingTeamTab({ token }) {
                       <span style={{ width: femalePercentage + '%' }} />
                       <span style={{ width: otherPercentage + '%' }} />
                     </div>
-                    <small>{malePercentage}% male · {femalePercentage}% female · {otherPercentage}% other / not specified · {genderTotal} team members</small>
+                    <small>{malePercentage}% male · {femalePercentage}% female · {otherPercentage}% other / not specified · {genderTotal} of {totalTeamMemberCount} team members have selected a gender</small>
                   </>
                 ) : <small>Add team member names and select gender to calculate the distribution.</small>}
               </div>
