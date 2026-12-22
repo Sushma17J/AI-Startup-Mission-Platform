@@ -141,7 +141,7 @@
   .job-openings-heading {
     gap: 12px;
   }
-  .job-openings-fields {
+  .job-opening-fields {
     grid-template-columns: 1fr;
   }
   .job-opening-field-full {
