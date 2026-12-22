@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
 from app.schemas.founding_team import TeamOpening
 
@@ -17,12 +17,6 @@ class JobOpeningUpdate(TeamOpening):
     work_mode: Literal["On-site", "Hybrid", "Remote"]
     location: str = Field(..., min_length=2, max_length=255)
     application_deadline: date
-
-    @model_validator(mode="after")
-    def validate_salary_range(self):
-        if self.salary_max < self.salary_min:
-            raise ValueError("Maximum salary must be greater than or equal to minimum salary")
-        return self
 
 
 class JobOpeningsUpdate(BaseModel):
