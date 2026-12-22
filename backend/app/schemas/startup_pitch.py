@@ -152,6 +152,7 @@ class StartupPitchUpdate(BaseModel):
     product_description: str = Field(default="", max_length=4000)
     product_demo_url: str = Field(default="", max_length=1000)
     product_demo_video_url: str = Field(default="", max_length=1000)
+    fundraising_video_url: str = Field(default="", max_length=1000)
 
     # Funding ask and utilisation.
     funding_not_applicable: bool = True
@@ -189,7 +190,8 @@ class StartupPitchUpdate(BaseModel):
 
     @field_validator(
         "company_pitch_video_url", "elevator_pitch_video_url", "quick_pitch_video_url",
-        "team_profile_video_url", "product_demo_url", "product_demo_video_url"
+        "team_profile_video_url", "product_demo_url", "product_demo_video_url",
+        "fundraising_video_url"
     )
     @classmethod
     def validate_optional_urls(cls, value: str) -> str:
@@ -294,6 +296,7 @@ class StartupPitchResponse(BaseModel):
     product_description: str = ""
     product_demo_url: str = ""
     product_demo_video_url: str = ""
+    fundraising_video_url: str = ""
     funding_not_applicable: bool = True
     funding_stage: str = ""
     funding_amount: Decimal | None = None
