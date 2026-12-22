@@ -5,13 +5,11 @@ import {
   Award,
   Building2,
   CheckCircle2,
-  ChevronRight,
   FileLock2,
   FileText,
   Lightbulb,
   Plus,
   Save,
-  ShieldCheck,
   Trash2,
   TrendingUp,
   Users,
@@ -373,13 +371,12 @@ export default function StartupPitchPage({ token }) {
       </div>
 
       <nav className="startup-pitch-tabs" aria-label="Startup Pitch sections">
-        {PITCH_TABS.map((tab, index) => {
+        {PITCH_TABS.map((tab) => {
           const Icon = tab.icon
           return (
             <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}>
               <Icon size={16} />
               <span>{tab.label}</span>
-              {activeTab === tab.id && <span className="pitch-tab-current">{index + 1}</span>}
             </button>
           )
         })}
@@ -652,10 +649,6 @@ export default function StartupPitchPage({ token }) {
                 <div className="company-form-title">
                   <span className="company-section-icon"><FileLock2 size={18} /></span>
                   <div><h2>Documents & Verification</h2><p>Upload supporting certificates and company documents for authorised review.</p></div>
-                </div>
-                <div className="pitch-document-security">
-                  <ShieldCheck size={20} />
-                  <div><strong>Private document storage</strong><p>Documents are not placed in public uploads or GitHub. The startup owner can access their own files; Government and Investor roles can access them only when those roles are assigned to their accounts.</p></div>
                 </div>
                 <div className="pitch-document-list">
                   {DOCUMENT_TYPES.map((document) => {
