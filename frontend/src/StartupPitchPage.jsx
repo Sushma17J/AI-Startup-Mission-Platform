@@ -340,9 +340,16 @@ export default function StartupPitchPage({ token }) {
           <h1>Startup Pitch</h1>
           <p>Present your market, innovation, traction and supporting documents to the startup ecosystem.</p>
         </div>
-        <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
-          <CheckCircle2 size={15} /> {pitchCompleted ? 'Pitch completed' : 'Pitch required'}
-        </span>
+        <div className="startup-pitch-heading-actions">
+          <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
+            <CheckCircle2 size={15} /> {pitchCompleted ? 'Pitch completed' : 'Pitch required'}
+          </span>
+          {pitchCompleted && !editing && (
+            <button type="button" className="button-primary company-edit-button" onClick={() => setEditing(true)}>
+              Edit Pitch
+            </button>
+          )}
+        </div>
       </div>
 
       <nav className="startup-pitch-tabs" aria-label="Startup Pitch sections">
@@ -672,7 +679,7 @@ export default function StartupPitchPage({ token }) {
                 <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? 'Saving pitch…' : 'Save Startup Pitch'}</button>
               </div>
             ) : (
-              <button type="button" className="button-primary company-edit-button" onClick={() => setEditing(true)}>Edit Startup Pitch</button>
+              <span className="startup-pitch-readonly-note">Your saved pitch is up to date.</span>
             )}
           </div>
         </form>
