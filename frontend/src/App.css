@@ -323,3 +323,21 @@ main { flex: 1; }
   .dashboard-next { align-items: flex-start; flex-direction: column; padding: 21px; }
   .site-footer { padding: 19px; flex-direction: column; gap: 7px; }
 }
+
+
+.required-note {
+  margin: -3px 0 2px;
+  color: #7b8d98;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.required-note span,
+.required-star {
+  color: #c2413b;
+  font-weight: 800;
+}
+
+.required-star {
+  margin-left: 2px;
+}
