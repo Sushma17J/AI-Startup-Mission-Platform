@@ -794,6 +794,292 @@ export default function StartupPitchPage({ token }) {
               </>
             )}
 
+            {activeTab === 'investor-materials' && (
+              <>
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Video size={18} /></span>
+                    <div>
+                      <h2>Investor Presentation Materials</h2>
+                      <p>Share your pitch deck, company overview, team profile and short presentations with signed-in platform users.</p>
+                    </div>
+                  </div>
+                  <div className="pitch-material-sharing-note">
+                    <Users size={17} />
+                    <span>Presentation materials are available to signed-in platform users.</span>
+                  </div>
+                  <div className="pitch-document-list">
+                    {INVESTOR_MATERIAL_TYPES.map((material) => {
+                      const existingFiles = form.documents.filter((item) => item.document_type === material.id)
+                      const busy = Boolean(uploading[material.id])
+                      return (
+                        <article className="pitch-document-row" key={material.id}>
+                          <div className="pitch-document-copy">
+                            <strong>{material.label}</strong>
+                            <small>{material.hint}</small>
+                            {existingFiles.map((file) => (
+                              <span className="pitch-document-uploaded" key={file.document_id}>
+                                <CheckCircle2 size={13} /> {file.original_filename || 'Uploaded'}
+                                <button type="button" className="pitch-inline-link" onClick={() => openDocument(file.document_id, file.original_filename)}>View / Download</button>
+                              </span>
+                            ))}
+                          </div>
+                          <div className="pitch-document-actions">
+                            <label className="pitch-upload-button">
+                              {busy ? 'Uploading…' : existingFiles.length ? (material.multiple ? 'Add photos' : 'Replace file') : 'Upload'}
+                              <input
+                                type="file"
+                                accept={material.accept}
+                                multiple={Boolean(material.multiple)}
+                                disabled={!editing || busy}
+                                onChange={(event) => uploadDocument(material.id, material.multiple ? event.target.files : event.target.files?.[0])}
+                              />
+                            </label>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Video size={18} /></span>
+                    <div><h2>Company Pitch Videos</h2><p>Add video links hosted on YouTube, Vimeo or another accessible platform.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="company-pitch-video">Company Pitch Video</label>
+                      <input id="company-pitch-video" type="url" value={form.company_pitch_video_url} onChange={(event) => updateField('company_pitch_video_url', event.target.value)} placeholder="https://..." />
+                      <small>Suggested duration: 8–10 minutes.</small>
+                    </div>
+                    <div className="pitch-field">
+                      <label htmlFor="elevator-pitch-video">Elevator Pitch Video</label>
+                      <input id="elevator-pitch-video" type="url" value={form.elevator_pitch_video_url} onChange={(event) => updateField('elevator_pitch_video_url', event.target.value)} placeholder="https://..." />
+                      <small>Suggested duration: 2–5 minutes.</small>
+                    </div>
+                    <div className="pitch-field">
+                      <label htmlFor="quick-pitch-video">30-Second Quick Pitch</label>
+                      <input id="quick-pitch-video" type="url" value={form.quick_pitch_video_url} onChange={(event) => updateField('quick_pitch_video_url', event.target.value)} placeholder="https://..." />
+                      <small>Suggested duration: approximately 30 seconds.</small>
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="team-profile-video">Team Profile Video</label>
+                      <input id="team-profile-video" type="url" value={form.team_profile_video_url} onChange={(event) => updateField('team_profile_video_url', event.target.value)} placeholder="https://..." />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Image size={18} /></span>
+                    <div><h2>Product Demonstration</h2><p>Show investors what your product does and how they can experience it.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field">
+                      <label htmlFor="pitch-product-name">Product name</label>
+                      <input id="pitch-product-name" value={form.product_name} onChange={(event) => updateField('product_name', event.target.value)} />
+                    </div>
+                    <div className="pitch-field">
+                      <label htmlFor="pitch-product-demo-url">Product / live demo link</label>
+                      <input id="pitch-product-demo-url" type="url" value={form.product_demo_url} onChange={(event) => updateField('product_demo_url', event.target.value)} placeholder="https://..." />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-product-description">Product description</label>
+                      <textarea id="pitch-product-description" value={form.product_description} onChange={(event) => updateField('product_description', event.target.value)} rows={3} placeholder="Explain what the product does and how it is used." />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-product-demo-video">Product demonstration video</label>
+                      <input id="pitch-product-demo-video" type="url" value={form.product_demo_video_url} onChange={(event) => updateField('product_demo_video_url', event.target.value)} placeholder="https://..." />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Users size={18} /></span>
+                    <div><h2>Published Investor Materials</h2><p>Browse presentation materials shared by startups on this platform.</p></div>
+                  </div>
+                  {showcase.length ? (
+                    <div className="pitch-showcase-list">
+                      {showcase.map((startup) => (
+                        <article className="pitch-showcase-card" key={startup.startup_profile_id}>
+                          <strong>{startup.startup_name}</strong>
+                          {startup.links?.product_name && <span>{startup.links.product_name}</span>}
+                          {startup.links?.product_description && <p>{startup.links.product_description}</p>}
+                          <div className="pitch-showcase-links">
+                            {Object.entries(startup.links || {}).filter(([key]) => key.toLowerCase().includes('url')).map(([key, url]) => (
+                              <a href={url} target="_blank" rel="noreferrer" key={key}>{key.replaceAll('_', ' ')}</a>
+                            ))}
+                            {(startup.documents || []).map((documentItem) => (
+                              <button type="button" key={documentItem.document_id} onClick={() => openDocument(documentItem.document_id, documentItem.original_filename)}>
+                                {documentItem.display_name} · Download
+                              </button>
+                            ))}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="pitch-empty-showcase">No investor presentation materials have been shared yet.</p>
+                  )}
+                </section>
+              </>
+            )}
+
+            {activeTab === 'fundraising' && (
+              <>
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Wallet size={18} /></span>
+                    <div><h2>Funding Ask & Investment Details</h2><p>Describe the funding round your startup is currently seeking.</p></div>
+                  </div>
+                  <label className="pitch-na-toggle">
+                    <input
+                      type="checkbox"
+                      checked={form.funding_not_applicable}
+                      onChange={(event) => setForm((current) => ({
+                        ...current,
+                        funding_not_applicable: event.target.checked,
+                        ...(event.target.checked ? {
+                          funding_stage: '',
+                          funding_amount: '',
+                          company_valuation: '',
+                          equity_offered_percent: '',
+                          funding_timeline: '',
+                          investment_types: [],
+                          fund_utilisation: [],
+                        } : {
+                          fund_utilisation: current.fund_utilisation.length ? current.fund_utilisation : [{ category: '', percentage: '', details: '' }],
+                        }),
+                      }))}
+                    />
+                    <span>We are not raising funds at present.</span>
+                  </label>
+
+                  {!form.funding_not_applicable && (
+                    <>
+                      <div className="pitch-fields-grid">
+                        <div className="pitch-field">
+                          <label htmlFor="funding-stage">Funding stage <span className="required-star">*</span></label>
+                          <select id="funding-stage" value={form.funding_stage} onChange={(event) => updateField('funding_stage', event.target.value)} required>
+                            <option value="">Select funding stage</option>
+                            <option value="Pre-Seed">Pre-Seed</option>
+                            <option value="Seed">Seed</option>
+                            <option value="Series A">Series A</option>
+                            <option value="Series B or later">Series B or later</option>
+                            <option value="Bridge">Bridge</option>
+                            <option value="Grant / Scheme">Grant / Scheme</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                        <div className="pitch-field">
+                          <label htmlFor="funding-amount">Funding ask (INR) <span className="required-star">*</span></label>
+                          <input id="funding-amount" type="number" min="1" step="1000" value={form.funding_amount} onChange={(event) => updateField('funding_amount', event.target.value)} required />
+                        </div>
+                        <div className="pitch-field">
+                          <label htmlFor="company-valuation">Company valuation (INR) <span className="required-star">*</span></label>
+                          <input id="company-valuation" type="number" min="1" step="1000" value={form.company_valuation} onChange={(event) => updateField('company_valuation', event.target.value)} required />
+                        </div>
+                        <div className="pitch-field">
+                          <label htmlFor="equity-offered">Proposed equity offered (%) <span className="required-star">*</span></label>
+                          <input id="equity-offered" type="number" min="0" max="100" step="0.01" value={form.equity_offered_percent} onChange={(event) => updateField('equity_offered_percent', event.target.value)} required />
+                        </div>
+                        <div className="pitch-field">
+                          <label htmlFor="funding-timeline">Expected funding timeline <span className="required-star">*</span></label>
+                          <input id="funding-timeline" value={form.funding_timeline} onChange={(event) => updateField('funding_timeline', event.target.value)} placeholder="e.g. Within 6 months" required />
+                        </div>
+                      </div>
+
+                      <div className="pitch-investment-types">
+                        <strong>Investment type(s) <span className="required-star">*</span></strong>
+                        <div className="pitch-investment-options">
+                          {['Equity', 'Debt', 'Convertible', 'Grant', 'Other'].map((type) => (
+                            <label key={type}>
+                              <input type="checkbox" checked={form.investment_types.includes(type)} onChange={(event) => toggleInvestmentType(type, event.target.checked)} />
+                              <span>{type}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </section>
+
+                {!form.funding_not_applicable && (
+                  <section className="company-form-card">
+                    <div className="pitch-section-heading">
+                      <div className="company-form-title">
+                        <span className="company-section-icon"><TrendingUp size={18} /></span>
+                        <div><h2>Fund Utilisation</h2><p>Allocate the requested funds across your planned business activities. Percentages must total 100%.</p></div>
+                      </div>
+                      <button className="company-add-button" type="button" onClick={() => addRow('fund_utilisation', { category: '', percentage: '', details: '' })}><Plus size={16} /> Add Allocation</button>
+                    </div>
+                    <div className="pitch-repeat-list">
+                      {form.fund_utilisation.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'fund-use-' + index}>
+                          <div className="pitch-repeat-title">
+                            <strong>Allocation {index + 1}</strong>
+                            {form.fund_utilisation.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('fund_utilisation', index, { category: '', percentage: '', details: '' })}><Trash2 size={15} /> Remove</button>}
+                          </div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field">
+                              <label>Expense category <span className="required-star">*</span></label>
+                              <input value={item.category} onChange={(event) => updateRow('fund_utilisation', index, 'category', event.target.value)} placeholder="e.g. Product development" required />
+                            </div>
+                            <div className="pitch-field">
+                              <label>Allocation (%) <span className="required-star">*</span></label>
+                              <input type="number" min="0.01" max="100" step="0.01" value={item.percentage} onChange={(event) => updateRow('fund_utilisation', index, 'percentage', event.target.value)} required />
+                              <small>Estimated amount: ₹{(Number(form.funding_amount || 0) * Number(item.percentage || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</small>
+                            </div>
+                            <div className="pitch-field pitch-field-full">
+                              <label>How will this allocation be used? <span className="required-star">*</span></label>
+                              <textarea value={item.details} onChange={(event) => updateRow('fund_utilisation', index, 'details', event.target.value)} rows={2} required />
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                    <div className="pitch-fund-total">
+                      <span>Total allocated</span>
+                      <strong>{form.fund_utilisation.reduce((total, item) => total + Number(item.percentage || 0), 0).toFixed(2)}%</strong>
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+
+            {activeTab === 'business-canvas' && (
+              <section className="company-form-card" id="startup-business-canvas-print">
+                <div className="pitch-section-heading">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><PanelsTopLeft size={18} /></span>
+                    <div><h2>Business Model Canvas</h2><p>Complete the nine building blocks. Enter one item per line; add more lines for additional points.</p></div>
+                  </div>
+                  <button type="button" className="pitch-canvas-print-button" onClick={() => window.print()}>Print / Save as PDF</button>
+                </div>
+                <div className="pitch-business-canvas-grid">
+                  {BUSINESS_CANVAS_BLOCKS.map((block, index) => (
+                    <article className="pitch-canvas-block" key={block.id}>
+                      <div className="pitch-canvas-block-heading">
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        <strong>{block.title}</strong>
+                      </div>
+                      <p>{block.hint}</p>
+                      <textarea
+                        value={form.business_model_canvas[block.id] || ''}
+                        onChange={(event) => updateCanvasBlock(block.id, event.target.value)}
+                        rows={5}
+                        placeholder="Enter one point per line…"
+                        required
+                      />
+                    </article>
+                  ))}
+                </div>
+                <p className="pitch-canvas-footnote">Your completed canvas is saved with your Startup Pitch and can be printed or saved as a PDF from your browser.</p>
+              </section>
+            )}
+
             {activeTab === 'documents' && (
               <section className="company-form-card">
                 <div className="company-form-title">
