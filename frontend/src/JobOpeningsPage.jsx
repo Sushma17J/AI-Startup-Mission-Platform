@@ -203,9 +203,10 @@ export default function JobOpeningsPage({ token }) {
     setSuccess('')
   }
 
-  const openCount = openings.filter((opening) => (opening.status || 'Open') === 'Open').length
-  const filledCount = openings.filter((opening) => opening.status === 'Filled').length
-  const closedCount = openings.filter((opening) => opening.status === 'Closed').length
+  const namedOpenings = openings.filter((opening) => opening.role_title.trim())
+  const openCount = namedOpenings.filter((opening) => (opening.status || 'Open') === 'Open').length
+  const filledCount = namedOpenings.filter((opening) => opening.status === 'Filled').length
+  const closedCount = namedOpenings.filter((opening) => opening.status === 'Closed').length
 
   const displayedOpenings = openings
     .map((opening, index) => ({ opening, index }))
@@ -243,7 +244,7 @@ export default function JobOpeningsPage({ token }) {
             )}
           </div>
 
-          {openings.length > 0 && (
+          {namedOpenings.length > 0 && (
             <div className="job-opening-count-summary" aria-live="polite">
               <span><strong>{openCount}</strong> Open</span>
               <span><strong>{filledCount}</strong> Filled</span>
