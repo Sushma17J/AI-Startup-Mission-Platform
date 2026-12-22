@@ -147,7 +147,7 @@ function AuthLayout({ mode, children }) {
   )
 }
 
-function PasswordField({ value, onChange, placeholder = 'Enter your password', autoComplete }) {
+function PasswordField({ value, onChange, placeholder = 'Enter your password', autoComplete, minLength = 8 }) {
   const [visible, setVisible] = useState(false)
   return (
     <div className="password-wrap">
@@ -159,13 +159,18 @@ function PasswordField({ value, onChange, placeholder = 'Enter your password', a
         placeholder={placeholder}
         autoComplete={autoComplete}
         required
-        minLength={8}
+        aria-required="true"
+        minLength={minLength}
       />
       <button className="password-toggle" type="button" onClick={() => setVisible((current) => !current)} aria-label={visible ? 'Hide password' : 'Show password'}>
         {visible ? <EyeOff size={17} /> : <Eye size={17} />}
       </button>
     </div>
   )
+}
+
+function RequiredNote() {
+  return <p className="required-note"><span>*</span> All fields are compulsory.</p>
 }
 
 function RegisterPage() {
@@ -181,6 +186,16 @@ function RegisterPage() {
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+
+    if (!form.founder_name.trim() || !form.startup_name.trim() || !form.email.trim() || !form.password) {
+      setError('Please complete every required field.')
+      return
+    }
+    if (form.founder_name.trim().length < 2 || form.startup_name.trim().length < 2) {
+      setError('Founder name and startup name must each contain at least 2 characters.')
+      return
+    }
+
     setLoading(true)
     try {
       const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
@@ -206,17 +221,18 @@ function RegisterPage() {
   return (
     <AuthLayout mode="register">
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="founder_name">Founder name</label>
-        <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} required /></div>
+        <RequiredNote />
+        <label htmlFor="founder_name">Founder name <span className="required-star">*</span></label>
+        <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} pattern=".*\\S.*" title="Please enter your name, not only spaces." required aria-required="true" /></div>
 
-        <label htmlFor="startup_name">Startup name</label>
-        <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} required /></div>
+        <label htmlFor="startup_name">Startup name <span className="required-star">*</span></label>
+        <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} pattern=".*\\S.*" title="Please enter your startup name, not only spaces." required aria-required="true" /></div>
 
-        <label htmlFor="register_email">Email address</label>
-        <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="register_email" name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required /></div>
+        <label htmlFor="register_email">Email address <span className="required-star">*</span></label>
+        <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="register_email" name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required aria-required="true" /></div>
 
-        <label htmlFor="register_password">Password</label>
-        <PasswordField value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} autoComplete="new-password" />
+        <label htmlFor="register_password">Password <span className="required-star">*</span></label>
+        <PasswordField value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} autoComplete="new-password" minLength={8} />
         <small className="field-hint">Use at least 8 characters.</small>
 
         {error && <div className="form-alert" role="alert">{error}</div>}
@@ -240,6 +256,10 @@ function LoginPage({ onLogin }) {
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    if (!email.trim() || !password) {
+      setError('Please enter both your email address and password.')
+      return
+    }
     setLoading(true)
     try {
       const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
@@ -262,11 +282,12 @@ function LoginPage({ onLogin }) {
     <AuthLayout mode="login">
       {location.state?.registered && <div className="success-alert" role="status"><CheckCircle2 size={18} /> Account created. Please log in.</div>}
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="login_email">Email address</label>
-        <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="login_email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" required /></div>
+        <RequiredNote />
+        <label htmlFor="login_email">Email address <span className="required-star">*</span></label>
+        <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="login_email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" required aria-required="true" /></div>
 
-        <div className="password-label-row"><label htmlFor="login_password">Password</label></div>
-        <PasswordField value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" />
+        <div className="password-label-row"><label htmlFor="login_password">Password <span className="required-star">*</span></label></div>
+        <PasswordField value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" minLength={1} />
 
         {error && <div className="form-alert" role="alert">{error}</div>}
         <button className="button-primary auth-submit" type="submit" disabled={loading}>
