@@ -42,6 +42,7 @@ import {
 import './App.css'
 import FoundingTeamTab from './FoundingTeamTab.jsx'
 import StartupPitchPage from './StartupPitchPage.jsx'
+import JobOpeningsPage from './JobOpeningsPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -1266,7 +1267,7 @@ function AppContent() {
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><StartupPitchPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
         <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Incubator Discovery" description="Explore incubators and find support for your startup." icon={Compass} /></ProtectedRoute>} />
-        <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Job Openings" description="Discover roles and opportunities relevant to your startup journey." icon={Briefcase} /></ProtectedRoute>} />
+        <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <footer className="site-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Empowering founders to build what’s next.</span></footer>
