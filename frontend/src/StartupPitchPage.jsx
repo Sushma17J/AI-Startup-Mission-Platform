@@ -1,0 +1,685 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  FileLock2,
+  FileText,
+  Lightbulb,
+  Plus,
+  Save,
+  ShieldCheck,
+  Trash2,
+  TrendingUp,
+  Users,
+  X,
+} from 'lucide-react'
+import './StartupPitchPage.css'
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+const PITCH_TABS = [
+  { id: 'overview', label: 'Overview & Market', icon: Building2 },
+  { id: 'mentors', label: 'Mentors & Stage', icon: Users },
+  { id: 'innovation', label: 'Innovation & Competition', icon: Lightbulb },
+  { id: 'finance', label: 'Achievements & Finance', icon: TrendingUp },
+  { id: 'documents', label: 'Documents', icon: FileLock2 },
+]
+
+const DOCUMENT_TYPES = [
+  { id: 'incubation_certificate', label: 'Incubation Certificate', hint: 'Certificate issued by an incubator.' },
+  { id: 'dpiit_certificate', label: 'DPIIT Certificate', hint: 'Startup India recognition certificate.' },
+  { id: 'startup_karnataka_certificate', label: 'Startup Karnataka Certificate', hint: 'Karnataka startup registration or recognition.' },
+  { id: 'pan', label: 'Company PAN', hint: 'Company PAN document.' },
+  { id: 'gst', label: 'GST Certificate', hint: 'GST registration certificate.' },
+  { id: 'udyam', label: 'Udyam Registration', hint: 'Udyam / MSME registration certificate.' },
+  { id: 'company_logo', label: 'Company Logo (PNG)', hint: 'PNG image only.' },
+  { id: 'aoa_moa', label: 'AOA and MOA', hint: 'Articles and Memorandum of Association.' },
+  { id: 'cancelled_cheque', label: 'Cancelled Cheque', hint: 'Company bank account proof.' },
+  { id: 'founder_identity', label: 'Founder PAN / Aadhaar', hint: 'Founder identity documents.' },
+]
+
+const EMPTY_PITCH = {
+  startup_brief: '',
+  tam_market_size: '',
+  tam_brief: '',
+  sam_market_size: '',
+  sam_brief: '',
+  som_market_size: '',
+  som_brief: '',
+  market_segment: '',
+  ideal_customer_profile: '',
+  customer_details: '',
+  scaling_strategy: '',
+  mentors_not_applicable: false,
+  mentors: [{ name: '', designation: '', association: '' }],
+  current_stage: '',
+  gtm_strategy: '',
+  solution_description: '',
+  novelty: '',
+  innovation_details: '',
+  usp: '',
+  key_benefits: '',
+  no_direct_competitors: false,
+  competitors: [{ name: '', difference: '' }],
+  no_achievements_yet: false,
+  achievements: [{ category: 'Incubation', name: '', details: '', year: '' }],
+  revenue_not_applicable: false,
+  revenues: [{ financial_year: '', amount: '', description: '' }],
+  investors_not_applicable: false,
+  investors: [{ name: '', invested_amount: '', investment_year: '' }],
+  documents_not_applicable: [],
+  documents: [],
+}
+
+function getErrorMessage(payload) {
+  if (Array.isArray(payload?.detail)) {
+    return payload.detail.map((item) => item.msg || 'Invalid input').join(', ')
+  }
+  return payload?.detail || payload?.message || 'Something went wrong. Please try again.'
+}
+
+function pitchFromApi(payload) {
+  return {
+    ...EMPTY_PITCH,
+    ...payload,
+    mentors: payload.mentors?.length ? payload.mentors : EMPTY_PITCH.mentors,
+    competitors: payload.competitors?.length ? payload.competitors : EMPTY_PITCH.competitors,
+    achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
+    revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
+    investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
+    documents_not_applicable: payload.documents_not_applicable || [],
+    documents: payload.documents || [],
+  }
+}
+
+export default function StartupPitchPage({ token }) {
+  const [form, setForm] = useState(() => ({ ...EMPTY_PITCH }))
+  const [savedForm, setSavedForm] = useState(() => ({ ...EMPTY_PITCH }))
+  const [activeTab, setActiveTab] = useState('overview')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [editing, setEditing] = useState(true)
+  const [pitchCompleted, setPitchCompleted] = useState(false)
+  const [uploading, setUploading] = useState({})
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadPitch() {
+      setLoading(true)
+      setError('')
+      try {
+        const response = await fetch(API_BASE_URL + '/api/startup-pitch/', {
+          headers: { Authorization: 'Bearer ' + token },
+        })
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(getErrorMessage(payload))
+        const loaded = pitchFromApi(payload)
+        if (!cancelled) {
+          setForm(loaded)
+          setSavedForm(loaded)
+          setPitchCompleted(Boolean(payload.pitch_completed))
+          setEditing(!payload.pitch_completed)
+        }
+      } catch (loadError) {
+        if (!cancelled) setError(loadError.message || 'Unable to load your Startup Pitch.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    loadPitch()
+    return () => { cancelled = true }
+  }, [token])
+
+  const uploadedDocumentTypes = useMemo(
+    () => new Set(form.documents.map((document) => document.document_type)),
+    [form.documents]
+  )
+
+  function updateField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }))
+    setSuccess('')
+  }
+
+  function updateRow(listName, index, field, value) {
+    setForm((current) => ({
+      ...current,
+      [listName]: current[listName].map((row, rowIndex) =>
+        rowIndex === index ? { ...row, [field]: value } : row
+      ),
+    }))
+    setSuccess('')
+  }
+
+  function addRow(listName, emptyRow, maximum = 30) {
+    setForm((current) => current[listName].length >= maximum
+      ? current
+      : { ...current, [listName]: [...current[listName], { ...emptyRow }] })
+  }
+
+  function removeRow(listName, index, emptyRow) {
+    setForm((current) => {
+      const rows = current[listName].filter((_, rowIndex) => rowIndex !== index)
+      return { ...current, [listName]: rows.length ? rows : [{ ...emptyRow }] }
+    })
+  }
+
+  function toggleNotApplicable(flagName, listName, checked, emptyRow) {
+    setForm((current) => ({
+      ...current,
+      [flagName]: checked,
+      [listName]: checked ? [] : (current[listName].length ? current[listName] : [{ ...emptyRow }]),
+    }))
+    setSuccess('')
+  }
+
+  async function uploadDocument(documentType, file) {
+    if (!file) return
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png']
+    if (!allowed.includes(file.type)) {
+      setError('Upload a PDF, JPG or PNG document.')
+      return
+    }
+    if (documentType === 'company_logo' && file.type !== 'image/png') {
+      setError('Company Logo must be a PNG image.')
+      return
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setError('Each document must be 15 MB or smaller.')
+      return
+    }
+
+    setError('')
+    setUploading((current) => ({ ...current, [documentType]: true }))
+    try {
+      const body = new FormData()
+      body.append('document_type', documentType)
+      body.append('file', file)
+      const response = await fetch(API_BASE_URL + '/api/startup-pitch/documents', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        body,
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(getErrorMessage(payload))
+      setForm((current) => ({
+        ...current,
+        documents: [
+          ...current.documents.filter((item) => item.document_type !== documentType),
+          payload,
+        ],
+        documents_not_applicable: current.documents_not_applicable.filter((item) => item !== documentType),
+      }))
+      setSuccess(payload.display_name + ' uploaded privately.')
+    } catch (uploadError) {
+      setError(uploadError.message || 'Unable to upload the document.')
+    } finally {
+      setUploading((current) => ({ ...current, [documentType]: false }))
+    }
+  }
+
+  function toggleDocumentNotApplicable(documentType, checked) {
+    setForm((current) => ({
+      ...current,
+      documents_not_applicable: checked
+        ? [...current.documents_not_applicable.filter((item) => item !== documentType), documentType]
+        : current.documents_not_applicable.filter((item) => item !== documentType),
+    }))
+    setSuccess('')
+  }
+
+  function validatePitch() {
+    const requiredText = [
+      'startup_brief', 'tam_market_size', 'tam_brief',
+      'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief',
+      'market_segment', 'ideal_customer_profile', 'customer_details',
+      'scaling_strategy', 'current_stage', 'gtm_strategy',
+      'solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits',
+    ]
+    if (requiredText.some((field) => !String(form[field] || '').trim())) {
+      return 'Complete all compulsory fields in Overview, Market, Current Stage and Innovation.'
+    }
+    if (!form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim()))) {
+      return 'Add mentor details or select Not applicable yet.'
+    }
+    if (!form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.difference.trim()))) {
+      return 'Add competitor details or select No direct competitors.'
+    }
+    if (!form.no_achievements_yet && (!form.achievements.length || form.achievements.some((item) => !item.name.trim() || !item.details.trim() || !item.year))) {
+      return 'Add achievement details or select No achievements yet.'
+    }
+    if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) {
+      return 'Add year-wise revenue or select Not applicable yet.'
+    }
+    if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) {
+      return 'Add investor details or select Not applicable yet.'
+    }
+    const missingDocuments = DOCUMENT_TYPES.filter((item) =>
+      !uploadedDocumentTypes.has(item.id) && !form.documents_not_applicable.includes(item.id)
+    )
+    if (missingDocuments.length) {
+      return 'For each document, upload a file or mark it Not applicable: ' + missingDocuments.map((item) => item.label).join(', ')
+    }
+    return ''
+  }
+
+  async function handleSave(event) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+    const validationMessage = validatePitch()
+    if (validationMessage) {
+      setError(validationMessage)
+      const firstProblemTab =
+        !form.startup_brief.trim() || !form.tam_market_size.trim() || !form.market_segment.trim()
+          ? 'overview'
+          : (!form.current_stage || !form.gtm_strategy.trim() || (!form.mentors_not_applicable && !form.mentors.length))
+            ? 'mentors'
+            : (!form.solution_description.trim() || !form.usp.trim())
+              ? 'innovation'
+              : (!form.revenue_not_applicable && !form.revenues.length)
+                ? 'finance'
+                : 'documents'
+      setActiveTab(firstProblemTab)
+      return
+    }
+
+    setSaving(true)
+    try {
+      const payload = { ...form }
+      delete payload.documents
+      const response = await fetch(API_BASE_URL + '/api/startup-pitch/', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(getErrorMessage(result))
+      const updated = pitchFromApi(result)
+      setForm(updated)
+      setSavedForm(updated)
+      setPitchCompleted(Boolean(result.pitch_completed))
+      setEditing(false)
+      setSuccess('Startup Pitch saved successfully.')
+    } catch (saveError) {
+      setError(saveError.message || 'Unable to save the Startup Pitch.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function handleCancel() {
+    setForm(savedForm)
+    setEditing(false)
+    setError('')
+    setSuccess('')
+  }
+
+  function openDocument(documentId) {
+    window.open(API_BASE_URL + '/api/startup-pitch/documents/' + documentId, '_blank', 'noopener,noreferrer')
+  }
+
+  const activeIndex = PITCH_TABS.findIndex((tab) => tab.id === activeTab)
+  const activeTabInfo = PITCH_TABS[activeIndex]
+  const ActiveIcon = activeTabInfo.icon
+  const fieldDisabled = !editing
+
+  return (
+    <main className="dashboard-page startup-pitch-page">
+      <div className="startup-pitch-heading">
+        <div>
+          <span className="eyebrow"><FileText size={15} /> FOUNDER WORKSPACE / STARTUP PITCH</span>
+          <h1>Startup Pitch</h1>
+          <p>Present your market, innovation, traction and supporting documents to the startup ecosystem.</p>
+        </div>
+        <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
+          <CheckCircle2 size={15} /> {pitchCompleted ? 'Pitch completed' : 'Pitch required'}
+        </span>
+      </div>
+
+      <nav className="startup-pitch-tabs" aria-label="Startup Pitch sections">
+        {PITCH_TABS.map((tab, index) => {
+          const Icon = tab.icon
+          return (
+            <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}>
+              <Icon size={16} />
+              <span>{tab.label}</span>
+              {activeTab === tab.id && <span className="pitch-tab-current">{index + 1}</span>}
+            </button>
+          )
+        })}
+      </nav>
+
+      {loading ? (
+        <section className="company-form-card"><div className="company-loading">Loading your Startup Pitch…</div></section>
+      ) : (
+        <form className="startup-pitch-form" onSubmit={handleSave}>
+          <fieldset className="startup-pitch-fieldset" disabled={fieldDisabled}>
+            {activeTab === 'overview' && (
+              <>
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Building2 size={18} /></span>
+                    <div><h2>Startup Brief</h2><p>Introduce your startup, the opportunity and the value you create.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-startup-brief">Brief about the startup <span className="required-star">*</span></label>
+                      <textarea id="pitch-startup-brief" value={form.startup_brief} onChange={(event) => updateField('startup_brief', event.target.value)} rows={4} minLength={20} maxLength={5000} placeholder="Summarise your startup, target users, problem and solution." required />
+                    </div>
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><TrendingUp size={18} /></span>
+                    <div><h2>Market Size</h2><p>Estimate the market opportunity using TAM, SAM and SOM.</p></div>
+                  </div>
+                  <div className="pitch-market-grid">
+                    {[
+                      { key: 'tam', title: 'TAM', sub: 'Total Addressable Market', hint: 'Total market demand if your solution served the entire market.' },
+                      { key: 'sam', title: 'SAM', sub: 'Serviceable Available Market', hint: 'The portion of the market your business model can target.' },
+                      { key: 'som', title: 'SOM', sub: 'Serviceable Obtainable Market', hint: 'The realistic share you can capture in the near term.' },
+                    ].map((item) => (
+                      <article className="pitch-market-card" key={item.key}>
+                        <div className="pitch-market-title"><strong>{item.title}</strong><span>{item.sub}</span></div>
+                        <label htmlFor={'pitch-' + item.key + '-size'}>Estimated size <span className="required-star">*</span></label>
+                        <input id={'pitch-' + item.key + '-size'} value={form[item.key + '_market_size']} onChange={(event) => updateField(item.key + '_market_size', event.target.value)} placeholder="e.g. ₹500 crore" required />
+                        <label htmlFor={'pitch-' + item.key + '-brief'}>Brief explanation <span className="required-star">*</span></label>
+                        <textarea id={'pitch-' + item.key + '-brief'} value={form[item.key + '_brief']} onChange={(event) => updateField(item.key + '_brief', event.target.value)} rows={3} required placeholder={item.hint} />
+                      </article>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Users size={18} /></span>
+                    <div><h2>Market Segment & Ideal Customer Profile</h2><p>Describe the customers and market segment your startup serves.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-market-segment">Market segment <span className="required-star">*</span></label>
+                      <textarea id="pitch-market-segment" value={form.market_segment} onChange={(event) => updateField('market_segment', event.target.value)} rows={3} required />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-icp">Ideal customer profile (ICP) <span className="required-star">*</span></label>
+                      <textarea id="pitch-icp" value={form.ideal_customer_profile} onChange={(event) => updateField('ideal_customer_profile', event.target.value)} rows={3} required placeholder="Describe the customer type most likely to benefit from your solution." />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-customer-details">Customer / customer details <span className="required-star">*</span></label>
+                      <textarea id="pitch-customer-details" value={form.customer_details} onChange={(event) => updateField('customer_details', event.target.value)} rows={3} required />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-scaling">Scaling strategy <span className="required-star">*</span></label>
+                      <textarea id="pitch-scaling" value={form.scaling_strategy} onChange={(event) => updateField('scaling_strategy', event.target.value)} rows={3} required placeholder="How will you expand your market reach, operations and customer base?" />
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === 'mentors' && (
+              <>
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title">
+                      <span className="company-section-icon"><Users size={18} /></span>
+                      <div><h2>Mentors & Advisors</h2><p>Add mentors, advisors and their associations.</p></div>
+                    </div>
+                    {!form.mentors_not_applicable && editing && (
+                      <button className="company-add-button" type="button" onClick={() => addRow('mentors', { name: '', designation: '', association: '' })}><Plus size={16} /> Add Mentor</button>
+                    )}
+                  </div>
+                  <label className="pitch-na-toggle">
+                    <input type="checkbox" checked={form.mentors_not_applicable} onChange={(event) => toggleNotApplicable('mentors_not_applicable', 'mentors', event.target.checked, { name: '', designation: '', association: '' })} />
+                    <span>Not applicable yet — we do not have mentors or advisors.</span>
+                  </label>
+                  {!form.mentors_not_applicable && (
+                    <div className="pitch-repeat-list">
+                      {form.mentors.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'mentor-' + index}>
+                          <div className="pitch-repeat-title"><strong>Mentor / Advisor {index + 1}</strong>{editing && form.mentors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('mentors', index, { name: '', designation: '', association: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field"><label>Name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('mentors', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Designation <span className="required-star">*</span></label><input value={item.designation} onChange={(event) => updateRow('mentors', index, 'designation', event.target.value)} required /></div>
+                            <div className="pitch-field pitch-field-full"><label>Association / Organisation <span className="required-star">*</span></label><input value={item.association} onChange={(event) => updateRow('mentors', index, 'association', event.target.value)} required /></div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><TrendingUp size={18} /></span>
+                    <div><h2>Current Startup Stage</h2><p>Select your current stage and describe your go-to-market plan.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field">
+                      <label htmlFor="pitch-current-stage">Current stage <span className="required-star">*</span></label>
+                      <select id="pitch-current-stage" value={form.current_stage} onChange={(event) => updateField('current_stage', event.target.value)} required>
+                        <option value="">Select current stage</option>
+                        <option value="Idea">Idea</option>
+                        <option value="Proof of Concept (PoC)">Proof of Concept (PoC)</option>
+                        <option value="MVP">MVP</option>
+                        <option value="Revenue Generating">Revenue Generating</option>
+                        <option value="Product Launched">Product Launched</option>
+                      </select>
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label htmlFor="pitch-gtm">Go-to-market (GTM) strategy <span className="required-star">*</span></label>
+                      <textarea id="pitch-gtm" value={form.gtm_strategy} onChange={(event) => updateField('gtm_strategy', event.target.value)} rows={5} required placeholder="Explain how you will reach customers, launch the product, price it and grow adoption." />
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTab === 'innovation' && (
+              <>
+                <section className="company-form-card">
+                  <div className="company-form-title">
+                    <span className="company-section-icon"><Lightbulb size={18} /></span>
+                    <div><h2>Novelty & Innovation</h2><p>Explain what is new about your approach and how it works.</p></div>
+                  </div>
+                  <div className="pitch-fields-grid">
+                    <div className="pitch-field pitch-field-full"><label>Solution overview <span className="required-star">*</span></label><textarea value={form.solution_description} onChange={(event) => updateField('solution_description', event.target.value)} rows={4} required /></div>
+                    <div className="pitch-field pitch-field-full"><label>Novelty <span className="required-star">*</span></label><textarea value={form.novelty} onChange={(event) => updateField('novelty', event.target.value)} rows={3} required placeholder="What makes this idea or solution new?" /></div>
+                    <div className="pitch-field pitch-field-full"><label>Innovation details <span className="required-star">*</span></label><textarea value={form.innovation_details} onChange={(event) => updateField('innovation_details', event.target.value)} rows={3} required /></div>
+                    <div className="pitch-field pitch-field-full"><label>Unique Selling Proposition (USP) <span className="required-star">*</span></label><textarea value={form.usp} onChange={(event) => updateField('usp', event.target.value)} rows={3} required /></div>
+                    <div className="pitch-field pitch-field-full"><label>Key benefits / customer value <span className="required-star">*</span></label><textarea value={form.key_benefits} onChange={(event) => updateField('key_benefits', event.target.value)} rows={3} required /></div>
+                  </div>
+                </section>
+
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title">
+                      <span className="company-section-icon"><Building2 size={18} /></span>
+                      <div><h2>Competitor Analysis</h2><p>Show how your solution is different from existing alternatives.</p></div>
+                    </div>
+                    {!form.no_direct_competitors && editing && (
+                      <button className="company-add-button" type="button" onClick={() => addRow('competitors', { name: '', difference: '' })}><Plus size={16} /> Add Competitor</button>
+                    )}
+                  </div>
+                  <label className="pitch-na-toggle">
+                    <input type="checkbox" checked={form.no_direct_competitors} onChange={(event) => toggleNotApplicable('no_direct_competitors', 'competitors', event.target.checked, { name: '', difference: '' })} />
+                    <span>There are no direct competitors for this solution.</span>
+                  </label>
+                  {!form.no_direct_competitors && (
+                    <div className="pitch-repeat-list">
+                      {form.competitors.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'competitor-' + index}>
+                          <div className="pitch-repeat-title"><strong>Competitor {index + 1}</strong>{editing && form.competitors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('competitors', index, { name: '', difference: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field"><label>Competitor name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('competitors', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field pitch-field-full"><label>How is your solution different? <span className="required-star">*</span></label><textarea value={item.difference} onChange={(event) => updateRow('competitors', index, 'difference', event.target.value)} rows={3} required /></div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+
+            {activeTab === 'finance' && (
+              <>
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title">
+                      <span className="company-section-icon"><Award size={18} /></span>
+                      <div><h2>Incubation, Awards & Recognition</h2><p>Add incubation programmes, awards and recognition received by your startup.</p></div>
+                    </div>
+                    {!form.no_achievements_yet && editing && <button className="company-add-button" type="button" onClick={() => addRow('achievements', { category: 'Incubation', name: '', details: '', year: '' })}><Plus size={16} /> Add Record</button>}
+                  </div>
+                  <label className="pitch-na-toggle">
+                    <input type="checkbox" checked={form.no_achievements_yet} onChange={(event) => toggleNotApplicable('no_achievements_yet', 'achievements', event.target.checked, { category: 'Incubation', name: '', details: '', year: '' })} />
+                    <span>No incubation, awards or recognition yet.</span>
+                  </label>
+                  {!form.no_achievements_yet && (
+                    <div className="pitch-repeat-list">
+                      {form.achievements.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'achievement-' + index}>
+                          <div className="pitch-repeat-title"><strong>Achievement {index + 1}</strong>{editing && form.achievements.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('achievements', index, { category: 'Incubation', name: '', details: '', year: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field"><label>Category <span className="required-star">*</span></label><select value={item.category} onChange={(event) => updateRow('achievements', index, 'category', event.target.value)} required><option value="Incubation">Incubation</option><option value="Award">Award</option><option value="Recognition">Recognition</option><option value="Other">Other</option></select></div>
+                            <div className="pitch-field"><label>Name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('achievements', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Year <span className="required-star">*</span></label><input type="number" min="1950" max={new Date().getFullYear()} value={item.year} onChange={(event) => updateRow('achievements', index, 'year', event.target.value)} required /></div>
+                            <div className="pitch-field pitch-field-full"><label>Details <span className="required-star">*</span></label><textarea value={item.details} onChange={(event) => updateRow('achievements', index, 'details', event.target.value)} rows={3} required /></div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title"><span className="company-section-icon"><TrendingUp size={18} /></span><div><h2>Year-wise Revenue</h2><p>Enter revenue by financial year. The chart updates from these entries.</p></div></div>
+                    {!form.revenue_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('revenues', { financial_year: '', amount: '', description: '' })}><Plus size={16} /> Add Revenue</button>}
+                  </div>
+                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.revenue_not_applicable} onChange={(event) => toggleNotApplicable('revenue_not_applicable', 'revenues', event.target.checked, { financial_year: '', amount: '', description: '' })} /><span>Not applicable yet — no revenue generated.</span></label>
+                  {!form.revenue_not_applicable && (
+                    <div className="pitch-repeat-list">
+                      {form.revenues.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'revenue-' + index}>
+                          <div className="pitch-repeat-title"><strong>Revenue record {index + 1}</strong>{editing && form.revenues.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('revenues', index, { financial_year: '', amount: '', description: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field"><label>Financial year <span className="required-star">*</span></label><input value={item.financial_year} onChange={(event) => updateRow('revenues', index, 'financial_year', event.target.value)} placeholder="2025–26" required /></div>
+                            <div className="pitch-field"><label>Revenue (INR) <span className="required-star">*</span></label><input type="number" min="0" step="0.01" value={item.amount} onChange={(event) => updateRow('revenues', index, 'amount', event.target.value)} required /></div>
+                            <div className="pitch-field pitch-field-full"><label>Brief details <span className="required-star">*</span></label><input value={item.description} onChange={(event) => updateRow('revenues', index, 'description', event.target.value)} required /></div>
+                          </div>
+                        </article>
+                      ))}
+                      <div className="pitch-revenue-chart">
+                        <div className="pitch-revenue-chart-heading"><strong>Revenue overview</strong><small>Based on entered yearly revenue · INR</small></div>
+                        {form.revenues.every((item) => item.amount === '') ? <p>Enter revenue figures to preview the chart.</p> : (
+                          <div className="pitch-revenue-bars">
+                            {form.revenues.filter((item) => item.financial_year && Number(item.amount) >= 0 && item.amount !== '').map((item, index) => {
+                              const max = Math.max(...form.revenues.map((row) => Number(row.amount) || 0), 1)
+                              return <div className="pitch-revenue-bar-item" key={'bar-' + index}><strong>{Number(item.amount).toLocaleString('en-IN')}</strong><span className="pitch-revenue-bar-track"><i style={{ height: Math.max(5, Number(item.amount) / max * 100) + '%' }} /></span><small>{item.financial_year}</small></div>
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title"><span className="company-section-icon"><Users size={18} /></span><div><h2>Current Investors</h2><p>List investors and their invested amounts.</p></div></div>
+                    {!form.investors_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('investors', { name: '', invested_amount: '', investment_year: '' })}><Plus size={16} /> Add Investor</button>}
+                  </div>
+                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.investors_not_applicable} onChange={(event) => toggleNotApplicable('investors_not_applicable', 'investors', event.target.checked, { name: '', invested_amount: '', investment_year: '' })} /><span>Not applicable yet — no current investors.</span></label>
+                  {!form.investors_not_applicable && (
+                    <div className="pitch-repeat-list">
+                      {form.investors.map((item, index) => (
+                        <article className="pitch-repeat-card" key={'investor-' + index}>
+                          <div className="pitch-repeat-title"><strong>Investor {index + 1}</strong>{editing && form.investors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('investors', index, { name: '', invested_amount: '', investment_year: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-fields-grid">
+                            <div className="pitch-field"><label>Investor name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('investors', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Invested amount (INR) <span className="required-star">*</span></label><input type="number" min="0.01" step="0.01" value={item.invested_amount} onChange={(event) => updateRow('investors', index, 'invested_amount', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Investment year <span className="required-star">*</span></label><input type="number" min="1950" max={new Date().getFullYear()} value={item.investment_year} onChange={(event) => updateRow('investors', index, 'investment_year', event.target.value)} required /></div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+
+            {activeTab === 'documents' && (
+              <section className="company-form-card">
+                <div className="company-form-title">
+                  <span className="company-section-icon"><FileLock2 size={18} /></span>
+                  <div><h2>Documents & Verification</h2><p>Upload supporting certificates and company documents for authorised review.</p></div>
+                </div>
+                <div className="pitch-document-security">
+                  <ShieldCheck size={20} />
+                  <div><strong>Private document storage</strong><p>Documents are not placed in public uploads or GitHub. The startup owner can access their own files; Government and Investor roles can access them only when those roles are assigned to their accounts.</p></div>
+                </div>
+                <div className="pitch-document-list">
+                  {DOCUMENT_TYPES.map((document) => {
+                    const existing = form.documents.find((item) => item.document_type === document.id)
+                    const notApplicable = form.documents_not_applicable.includes(document.id)
+                    const busy = Boolean(uploading[document.id])
+                    return (
+                      <article className="pitch-document-row" key={document.id}>
+                        <div className="pitch-document-copy">
+                          <strong>{document.label} <span className="required-star">*</span></strong>
+                          <small>{document.hint}</small>
+                          {existing && <span className="pitch-document-uploaded"><CheckCircle2 size={13} /> {existing.original_filename || 'Uploaded'}</span>}
+                        </div>
+                        <div className="pitch-document-actions">
+                          {existing && <button type="button" className="pitch-document-view" onClick={() => openDocument(existing.document_id)}>View file</button>}
+                          <label className="pitch-upload-button">
+                            {busy ? 'Uploading…' : existing ? 'Replace file' : 'Upload file'}
+                            <input type="file" accept={document.id === 'company_logo' ? 'image/png' : '.pdf,.png,.jpg,.jpeg'} disabled={!editing || busy} onChange={(event) => uploadDocument(document.id, event.target.files?.[0])} />
+                          </label>
+                          <label className="pitch-na-checkbox"><input type="checkbox" checked={notApplicable} disabled={!editing || Boolean(existing)} onChange={(event) => toggleDocumentNotApplicable(document.id, event.target.checked)} /> Not applicable</label>
+                        </div>
+                        {notApplicable && <span className="pitch-document-na-note">Marked as not applicable for this startup.</span>}
+                      </article>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+          </fieldset>
+
+          <div className="startup-pitch-bottom-nav">
+            <button type="button" className="company-cancel-button" disabled={activeIndex === 0} onClick={() => setActiveTab(PITCH_TABS[Math.max(0, activeIndex - 1)].id)}>
+              <ArrowLeft size={16} /> Previous
+            </button>
+            <span>Section {activeIndex + 1} of {PITCH_TABS.length}</span>
+            {activeIndex < PITCH_TABS.length - 1 ? (
+              <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(PITCH_TABS[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>
+            ) : editing ? (
+              <div className="startup-pitch-save-actions">
+                {pitchCompleted && <button type="button" className="company-cancel-button" onClick={handleCancel} disabled={saving}><X size={16} /> Cancel</button>}
+                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? 'Saving pitch…' : 'Save Startup Pitch'}</button>
+              </div>
+            ) : (
+              <button type="button" className="button-primary company-edit-button" onClick={() => setEditing(true)}>Edit Startup Pitch</button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
+    </main>
+  )
+}
