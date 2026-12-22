@@ -111,6 +111,7 @@ const EMPTY_PITCH = {
   equity_offered_percent: '',
   funding_timeline: '',
   investment_types: [],
+  investor_types: [],
   fund_utilisation: [],
   business_model_canvas: { ...EMPTY_CANVAS_TEXT },
   documents_not_applicable: [],
@@ -138,6 +139,7 @@ function pitchFromApi(payload) {
     equity_offered_percent: payload.equity_offered_percent ?? '',
     fund_utilisation: (payload.fund_utilisation || []).map((item) => ({ ...item, percentage: String(item.percentage) })),
     investment_types: payload.investment_types || [],
+    investor_types: payload.investor_types || [],
     funding_not_applicable: payload.funding_not_applicable ?? true,
     business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
       block.id,
@@ -239,6 +241,16 @@ export default function StartupPitchPage({ token }) {
       investment_types: checked
         ? [...current.investment_types, investmentType]
         : current.investment_types.filter((item) => item !== investmentType),
+    }))
+    setSuccess('')
+  }
+
+  function toggleInvestorType(investorType, checked) {
+    setForm((current) => ({
+      ...current,
+      investor_types: checked
+        ? [...current.investor_types, investorType]
+        : current.investor_types.filter((item) => item !== investorType),
     }))
     setSuccess('')
   }
@@ -386,7 +398,7 @@ export default function StartupPitchPage({ token }) {
         || !form.company_valuation || Number(form.company_valuation) <= 0
         || form.equity_offered_percent === '' || Number(form.equity_offered_percent) < 0
         || Number(form.equity_offered_percent) > 100 || !form.funding_timeline
-        || !form.investment_types.length || !form.fund_utilisation.length
+        || !form.investment_types.length || !form.investor_types.length || !form.fund_utilisation.length
         || form.fund_utilisation.some((item) => !item.category.trim() || !item.details.trim() || !item.percentage || Number(item.percentage) <= 0)
       ) {
         return 'Complete the funding ask and every fund utilisation entry, or select Not raising funds currently.'
@@ -438,6 +450,7 @@ export default function StartupPitchPage({ token }) {
         company_valuation: form.funding_not_applicable ? null : Number(form.company_valuation),
         equity_offered_percent: form.funding_not_applicable ? null : Number(form.equity_offered_percent),
         investment_types: form.funding_not_applicable ? [] : form.investment_types,
+        investor_types: form.funding_not_applicable ? [] : form.investor_types,
         fund_utilisation: form.funding_not_applicable ? [] : form.fund_utilisation.map((item) => ({
           ...item,
           percentage: Number(item.percentage),
@@ -958,6 +971,7 @@ export default function StartupPitchPage({ token }) {
                           equity_offered_percent: '',
                           funding_timeline: '',
                           investment_types: [],
+                          investor_types: [],
                           fund_utilisation: [],
                         } : {
                           fund_utilisation: current.fund_utilisation.length ? current.fund_utilisation : [{ category: '', percentage: '', details: '' }],
@@ -1007,6 +1021,27 @@ export default function StartupPitchPage({ token }) {
                           {['Equity', 'Debt', 'Convertible', 'Grant', 'Other'].map((type) => (
                             <label key={type}>
                               <input type="checkbox" checked={form.investment_types.includes(type)} onChange={(event) => toggleInvestmentType(type, event.target.checked)} />
+                              <span>{type}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="pitch-investment-types">
+                        <strong>Target investor type(s) <span className="required-star">*</span></strong>
+                        <div className="pitch-investment-options">
+                          {[
+                            'Angel Investor',
+                            'Venture Capital',
+                            'Corporate / Strategic',
+                            'Impact Investor',
+                            'Family Office',
+                            'Government Scheme',
+                            'Incubator / Accelerator',
+                            'Bank / NBFC',
+                          ].map((type) => (
+                            <label key={type}>
+                              <input type="checkbox" checked={form.investor_types.includes(type)} onChange={(event) => toggleInvestorType(type, event.target.checked)} />
                               <span>{type}</span>
                             </label>
                           ))}
