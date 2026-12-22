@@ -1,6 +1,8 @@
+from datetime import date
+from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator
+from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model_validator
 
 
 GenderChoice = Literal["Male", "Female", "Other / Prefer not to say"]
@@ -98,6 +100,19 @@ class TeamOpening(BaseModel):
     role_details: str = Field(..., min_length=5, max_length=4000)
     responsibilities: str = Field(..., min_length=5, max_length=4000)
 
+    # Additional fields for searchable career opportunities.
+    experience_level: Literal["Junior", "Intermediate", "Expert"] | None = None
+    employment_type: Literal["Full-time", "Part-time", "Internship", "Contract"] | None = None
+    required_skills: str = Field(default="", max_length=3000)
+    salary_min: Decimal | None = Field(default=None, ge=0, le=999999999999)
+    salary_max: Decimal | None = Field(default=None, ge=0, le=999999999999)
+    salary_period: Literal["Monthly", "Annually"] | None = None
+    work_mode: Literal["On-site", "Hybrid", "Remote"] | None = None
+    location: str = Field(default="", max_length=255)
+    application_deadline: date | None = None
+    status: Literal["Open", "Filled", "Closed"] = "Open"
+    status_history: list[dict] = Field(default_factory=list, max_length=100)
+
     @field_validator(
         "role_title", "qualification", "experience_required",
         "role_details", "responsibilities"
@@ -108,6 +123,12 @@ class TeamOpening(BaseModel):
         if not cleaned:
             raise ValueError("This field is required")
         return cleaned
+
+    @model_validator(mode="after")
+    def validate_salary_range(self):
+        if self.salary_min is not None and self.salary_max is not None and self.salary_max < self.salary_min:
+            raise ValueError("Maximum salary must be greater than or equal to minimum salary")
+        return self
 
 
 class FoundingTeamUpdate(BaseModel):
