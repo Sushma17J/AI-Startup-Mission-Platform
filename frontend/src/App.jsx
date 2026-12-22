@@ -331,8 +331,8 @@ function DashboardNavigation({ inHeader = false }) {
 
 function FeaturePage({ title, description, icon: Icon }) {
   return (
-    <main className="dashboard-page">
-      <div className="dashboard-heading">
+    <main className="dashboard-page feature-page">
+      <div className="dashboard-heading feature-heading">
         <span className="eyebrow"><Icon size={15} /> FOUNDER WORKSPACE</span>
         <h1>{title}</h1>
         <p>{description}</p>
