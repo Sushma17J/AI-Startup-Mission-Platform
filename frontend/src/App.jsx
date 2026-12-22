@@ -12,6 +12,15 @@ import {
   ChevronRight,
   Search,
   Save,
+  Plus,
+  Trash2,
+  Pencil,
+  X,
+  Target,
+  Lightbulb,
+  Globe,
+  Linkedin,
+  Phone,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -406,13 +415,59 @@ function DashboardNavigation() {
   )
 }
 
-function CompanyProfilePage({ user, token }) {
-  const [form, setForm] = useState({
+function createEmptyCompanyForm(user) {
+  return {
     startup_name: user?.startup_name || '',
     year_of_registration: '',
-  })
+    industry_sector: '',
+    business_model: '',
+    vision: '',
+    mission: '',
+    company_goals: '',
+    company_website: '',
+    linkedin_url: '',
+    social_media_link: '',
+    contact_person_name: user?.founder_name || '',
+    contact_email: user?.email || '',
+    contact_phone: '',
+    main_problem: '',
+    secondary_problems: [''],
+    solution_addressed_problems: [],
+    solution_brief: '',
+    solution_type: '',
+  }
+}
+
+function companyFormFromApi(payload, user) {
+  return {
+    startup_name: payload.startup_name || user?.startup_name || '',
+    year_of_registration: payload.year_of_registration ?? '',
+    industry_sector: payload.industry_sector || '',
+    business_model: payload.business_model || '',
+    vision: payload.vision || '',
+    mission: payload.mission || '',
+    company_goals: payload.company_goals || '',
+    company_website: payload.company_website || '',
+    linkedin_url: payload.linkedin_url || '',
+    social_media_link: payload.social_media_link || '',
+    contact_person_name: payload.contact_person_name || user?.founder_name || '',
+    contact_email: payload.contact_email || user?.email || '',
+    contact_phone: payload.contact_phone || '',
+    main_problem: payload.main_problem || '',
+    secondary_problems: payload.secondary_problems?.length ? payload.secondary_problems : [''],
+    solution_addressed_problems: payload.solution_addressed_problems || [],
+    solution_brief: payload.solution_brief || '',
+    solution_type: payload.solution_type || '',
+  }
+}
+
+function CompanyProfilePage({ user, token }) {
+  const [form, setForm] = useState(() => createEmptyCompanyForm(user))
+  const [savedForm, setSavedForm] = useState(() => createEmptyCompanyForm(user))
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [editing, setEditing] = useState(true)
+  const [profileCompleted, setProfileCompleted] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -429,11 +484,12 @@ function CompanyProfilePage({ user, token }) {
         const payload = await response.json().catch(() => ({}))
         if (!response.ok) throw new Error(getErrorMessage(payload))
 
+        const loadedForm = companyFormFromApi(payload, user)
         if (!cancelled) {
-          setForm({
-            startup_name: payload.startup_name || '',
-            year_of_registration: payload.year_of_registration ?? '',
-          })
+          setForm(loadedForm)
+          setSavedForm(loadedForm)
+          setProfileCompleted(Boolean(payload.profile_completed))
+          setEditing(!payload.profile_completed)
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -446,116 +502,367 @@ function CompanyProfilePage({ user, token }) {
 
     loadCompanyProfile()
     return () => { cancelled = true }
-  }, [token])
+  }, [token, user])
+
+  function updateField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }))
+    setSuccess('')
+  }
+
+  function updateSecondaryProblem(index, value) {
+    setForm((current) => ({
+      ...current,
+      secondary_problems: current.secondary_problems.map((problem, problemIndex) =>
+        problemIndex === index ? value : problem
+      ),
+    }))
+    setSuccess('')
+  }
+
+  function addSecondaryProblem() {
+    setForm((current) => {
+      if (current.secondary_problems.length >= 10) return current
+      return { ...current, secondary_problems: [...current.secondary_problems, ''] }
+    })
+  }
+
+  function removeSecondaryProblem(index) {
+    setForm((current) => {
+      const removedProblem = current.secondary_problems[index]
+      const remainingProblems = current.secondary_problems.filter((_, problemIndex) => problemIndex !== index)
+      return {
+        ...current,
+        secondary_problems: remainingProblems.length ? remainingProblems : [''],
+        solution_addressed_problems: current.solution_addressed_problems.filter(
+          (problem) => problem !== removedProblem
+        ),
+      }
+    })
+  }
+
+  function toggleSolutionProblem(problem, checked) {
+    setForm((current) => ({
+      ...current,
+      solution_addressed_problems: checked
+        ? [...current.solution_addressed_problems, problem]
+        : current.solution_addressed_problems.filter((item) => item !== problem),
+    }))
+    setSuccess('')
+  }
+
+  function handleCancelEdit() {
+    setForm(savedForm)
+    setEditing(false)
+    setError('')
+    setSuccess('')
+  }
 
   async function handleSave(event) {
     event.preventDefault()
     setError('')
     setSuccess('')
 
-    if (!form.startup_name.trim()) {
-      setError('Please enter your startup name.')
+    const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
+    if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
+      || !form.year_of_registration || !form.vision.trim() || !form.mission.trim()
+      || !form.company_goals.trim() || !form.company_website.trim() || !form.linkedin_url.trim()
+      || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
+      || !form.main_problem.trim() || !form.solution_brief.trim() || !form.solution_type
+      || secondaryProblems.length === 0) {
+      setError('Please complete every compulsory field. Social media link is optional.')
+      return
+    }
+
+    if (form.solution_addressed_problems.length === 0) {
+      setError('Select at least one problem that your solution addresses.')
+      return
+    }
+
+    const allowedProblems = [form.main_problem.trim(), ...secondaryProblems]
+    if (form.solution_addressed_problems.some((problem) => !allowedProblems.includes(problem))) {
+      setError('Please review the selected problems addressed by your solution.')
       return
     }
 
     setSaving(true)
     try {
+      const requestBody = {
+        ...form,
+        startup_name: form.startup_name.trim(),
+        year_of_registration: Number(form.year_of_registration),
+        industry_sector: form.industry_sector.trim(),
+        business_model: form.business_model.trim(),
+        vision: form.vision.trim(),
+        mission: form.mission.trim(),
+        company_goals: form.company_goals.trim(),
+        company_website: form.company_website.trim(),
+        linkedin_url: form.linkedin_url.trim(),
+        social_media_link: form.social_media_link.trim() || null,
+        contact_person_name: form.contact_person_name.trim(),
+        contact_email: form.contact_email.trim().toLowerCase(),
+        contact_phone: form.contact_phone.trim(),
+        main_problem: form.main_problem.trim(),
+        secondary_problems: secondaryProblems,
+        solution_addressed_problems: form.solution_addressed_problems,
+        solution_brief: form.solution_brief.trim(),
+      }
+
       const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          startup_name: form.startup_name.trim(),
-          year_of_registration: form.year_of_registration === ''
-            ? null
-            : Number(form.year_of_registration),
-        }),
+        body: JSON.stringify(requestBody),
       })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(getErrorMessage(payload))
 
-      setForm({
-        startup_name: payload.startup_name,
-        year_of_registration: payload.year_of_registration ?? '',
-      })
-      setSuccess('Company identity saved successfully.')
+      const updatedForm = companyFormFromApi(payload, user)
+      setForm(updatedForm)
+      setSavedForm(updatedForm)
+      setProfileCompleted(Boolean(payload.profile_completed))
+      setEditing(false)
+      setSuccess('Your complete company profile has been saved successfully.')
     } catch (requestError) {
-      setError(requestError.message || 'Unable to save your company identity.')
+      setError(requestError.message || 'Unable to save your company profile.')
     } finally {
       setSaving(false)
     }
   }
 
+  const problemOptions = [
+    ...(form.main_problem.trim() ? [form.main_problem.trim()] : []),
+    ...form.secondary_problems.map((problem) => problem.trim()).filter(Boolean),
+  ].filter((problem, index, all) => all.indexOf(problem) === index)
+
+  const fieldDisabled = !editing
+
   return (
     <main className="dashboard-page company-profile-page">
-      <div className="company-page-heading">
-        <span className="eyebrow"><Building2 size={15} /> COMPANY PROFILE</span>
-        <h1>Company Profile</h1>
-        <p>Add your startup’s official identity details. You can update them whenever needed.</p>
+      <div className="company-profile-topline">
+        <div className="company-page-heading">
+          <span className="eyebrow"><Building2 size={15} /> FOUNDER WORKSPACE / COMPANY PROFILE</span>
+          <h1>Company Profile</h1>
+          <p>Complete your startup information so incubators and partners can understand your company.</p>
+        </div>
+        <div className="company-profile-actions">
+          <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
+            <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
+          </span>
+          {!loading && !editing && (
+            <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setSuccess('') }}>
+              <Pencil size={16} /> Edit Profile
+            </button>
+          )}
+        </div>
       </div>
 
-      <section className="company-form-card">
-        <div className="company-form-title">
-          <span className="company-section-number">01</span>
-          <div>
-            <h2>Company Identity</h2>
-            <p>Basic information that identifies your startup.</p>
-          </div>
-        </div>
-
-        {loading ? (
+      {loading ? (
+        <section className="company-form-card">
           <div className="company-loading">Loading your company information…</div>
-        ) : (
-          <form className="company-identity-form" onSubmit={handleSave}>
-            <div className="company-field">
-              <label htmlFor="company_startup_name">Startup name <span className="required-star">*</span></label>
-              <input
-                id="company_startup_name"
-                type="text"
-                value={form.startup_name}
-                onChange={(event) => setForm((current) => ({ ...current, startup_name: event.target.value }))}
-                placeholder="Enter your startup name"
-                minLength={2}
-                maxLength={255}
-                required
-                aria-required="true"
-              />
-              <small>Use the name your startup is known by.</small>
-            </div>
-
-            <div className="company-field">
-              <label htmlFor="company_registration_year">Year of registration</label>
-              <div className="company-year-input">
-                <CalendarDays size={17} />
-                <input
-                  id="company_registration_year"
-                  type="number"
-                  inputMode="numeric"
-                  min="1800"
-                  max={new Date().getFullYear()}
-                  value={form.year_of_registration}
-                  onChange={(event) => setForm((current) => ({ ...current, year_of_registration: event.target.value }))}
-                  placeholder="e.g. 2024"
-                />
+        </section>
+      ) : (
+        <form className="company-profile-form" onSubmit={handleSave}>
+          <fieldset className="company-profile-fieldset" disabled={fieldDisabled}>
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">01</span>
+                <div>
+                  <h2>Company Identity</h2>
+                  <p>Official information, business direction and online presence.</p>
+                </div>
               </div>
-              <small>Leave this blank if your startup is not registered yet.</small>
-            </div>
 
-            <div className="company-form-footer">
-              <span className="company-required-note"><span className="required-star">*</span> Required field</span>
-              <button className="button-primary company-save-button" type="submit" disabled={saving}>
-                <Save size={17} />
-                {saving ? 'Saving…' : 'Save Company Identity'}
+              <div className="company-fields-grid">
+                <div className="company-field">
+                  <label htmlFor="company_startup_name">Startup name <span className="required-star">*</span></label>
+                  <input id="company_startup_name" type="text" value={form.startup_name} onChange={(event) => updateField('startup_name', event.target.value)} placeholder="Enter your startup name" minLength={2} maxLength={255} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_registration_year">Year of registration <span className="required-star">*</span></label>
+                  <div className="company-year-input">
+                    <CalendarDays size={17} />
+                    <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateField('year_of_registration', event.target.value)} placeholder="e.g. 2024" required />
+                  </div>
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_industry">Industry / sector <span className="required-star">*</span></label>
+                  <input id="company_industry" type="text" value={form.industry_sector} onChange={(event) => updateField('industry_sector', event.target.value)} placeholder="e.g. HealthTech, EdTech, Agriculture" maxLength={150} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_business_model">Business model <span className="required-star">*</span></label>
+                  <input id="company_business_model" type="text" value={form.business_model} onChange={(event) => updateField('business_model', event.target.value)} placeholder="e.g. B2B, B2C, SaaS, Marketplace" maxLength={120} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="company_vision">Vision <span className="required-star">*</span></label>
+                  <textarea id="company_vision" value={form.vision} onChange={(event) => updateField('vision', event.target.value)} placeholder="What long-term change does your company want to create?" rows={3} maxLength={3000} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="company_mission">Mission <span className="required-star">*</span></label>
+                  <textarea id="company_mission" value={form.mission} onChange={(event) => updateField('mission', event.target.value)} placeholder="What does your company do and why?" rows={3} maxLength={3000} required />
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="company_goals">Company goals <span className="required-star">*</span></label>
+                  <textarea id="company_goals" value={form.company_goals} onChange={(event) => updateField('company_goals', event.target.value)} placeholder="Describe the key goals your company wants to achieve." rows={3} maxLength={5000} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_website">Company website <span className="required-star">*</span></label>
+                  <div className="company-icon-input"><Globe size={17} /><input id="company_website" type="url" value={form.company_website} onChange={(event) => updateField('company_website', event.target.value)} placeholder="https://yourcompany.com" required /></div>
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_linkedin">LinkedIn URL <span className="required-star">*</span></label>
+                  <div className="company-icon-input"><Linkedin size={17} /><input id="company_linkedin" type="url" value={form.linkedin_url} onChange={(event) => updateField('linkedin_url', event.target.value)} placeholder="https://linkedin.com/company/..." required /></div>
+                </div>
+
+                <div className="company-field company-field-full">
+                  <label htmlFor="company_social">Social media link <span className="optional-label">(Optional)</span></label>
+                  <input id="company_social" type="url" value={form.social_media_link} onChange={(event) => updateField('social_media_link', event.target.value)} placeholder="https://instagram.com/yourcompany" />
+                </div>
+              </div>
+            </section>
+
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">02</span>
+                <div>
+                  <h2>Company Contact Details</h2>
+                  <p>How incubators and partners can contact your company.</p>
+                </div>
+              </div>
+
+              <div className="company-fields-grid">
+                <div className="company-field">
+                  <label htmlFor="contact_person">Contact person name <span className="required-star">*</span></label>
+                  <input id="contact_person" type="text" value={form.contact_person_name} onChange={(event) => updateField('contact_person_name', event.target.value)} placeholder="Enter contact person's name" minLength={2} maxLength={255} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="contact_email">Contact email <span className="required-star">*</span></label>
+                  <div className="company-icon-input"><Mail size={17} /><input id="contact_email" type="email" value={form.contact_email} onChange={(event) => updateField('contact_email', event.target.value)} placeholder="contact@yourcompany.com" required /></div>
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="contact_phone">Phone number <span className="required-star">*</span></label>
+                  <div className="company-icon-input"><Phone size={17} /><input id="contact_phone" type="tel" value={form.contact_phone} onChange={(event) => updateField('contact_phone', event.target.value)} placeholder="+91 98765 43210" minLength={7} maxLength={30} required /></div>
+                </div>
+              </div>
+            </section>
+
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">03</span>
+                <div>
+                  <h2>Problem Addressed</h2>
+                  <p>Explain the problems your startup is working to solve.</p>
+                </div>
+              </div>
+
+              <div className="company-field company-field-full company-problem-main">
+                <label htmlFor="main_problem">Main problem <span className="required-star">*</span></label>
+                <textarea id="main_problem" value={form.main_problem} onChange={(event) => updateField('main_problem', event.target.value)} placeholder="Describe the main problem your target users or customers face." rows={4} maxLength={5000} required />
+              </div>
+
+              <div className="company-secondary-heading">
+                <div>
+                  <label>Secondary problems <span className="required-star">*</span></label>
+                  <small>Add at least one secondary problem. You can add more when needed.</small>
+                </div>
+                {editing && form.secondary_problems.length < 10 && (
+                  <button className="company-add-button" type="button" onClick={addSecondaryProblem}><Plus size={16} /> Add another</button>
+                )}
+              </div>
+
+              <div className="company-secondary-list">
+                {form.secondary_problems.map((problem, index) => (
+                  <div className="company-secondary-row" key={index}>
+                    <span className="secondary-index">{String(index + 1).padStart(2, '0')}</span>
+                    <input type="text" value={problem} onChange={(event) => updateSecondaryProblem(index, event.target.value)} placeholder={`Enter secondary problem ${index + 1}`} minLength={5} maxLength={5000} required />
+                    {editing && form.secondary_problems.length > 1 && (
+                      <button className="company-remove-button" type="button" onClick={() => removeSecondaryProblem(index)} aria-label={`Remove secondary problem ${index + 1}`}><Trash2 size={16} /></button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="company-form-card">
+              <div className="company-form-title">
+                <span className="company-section-number">04</span>
+                <div>
+                  <h2>Solution for the Problem</h2>
+                  <p>Connect your solution to the problems listed above.</p>
+                </div>
+              </div>
+
+              <div className="company-field company-field-full">
+                <label>Which problem does your solution address? <span className="required-star">*</span></label>
+                <small className="company-helper-text">Select at least one problem. You can select more than one.</small>
+                {problemOptions.length ? (
+                  <div className="company-problem-options">
+                    {problemOptions.map((problem, index) => (
+                      <label className="company-problem-option" key={`${index}-${problem}`}>
+                        <input type="checkbox" checked={form.solution_addressed_problems.includes(problem)} onChange={(event) => toggleSolutionProblem(problem, event.target.checked)} />
+                        <span>{index === 0 && problem === form.main_problem.trim() ? 'Main problem' : `Secondary problem ${form.secondary_problems.map((item) => item.trim()).filter(Boolean).indexOf(problem) + 1}`}</span>
+                        <strong>{problem}</strong>
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="company-empty-problems">Add your main and secondary problems first. They will appear here.</div>
+                )}
+              </div>
+
+              <div className="company-fields-grid solution-fields">
+                <div className="company-field company-field-full">
+                  <label htmlFor="solution_brief">Brief about solution <span className="required-star">*</span></label>
+                  <textarea id="solution_brief" value={form.solution_brief} onChange={(event) => updateField('solution_brief', event.target.value)} placeholder="Explain how your product or service solves the selected problem(s)." rows={4} maxLength={5000} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="solution_type">Type of solution <span className="required-star">*</span></label>
+                  <select id="solution_type" value={form.solution_type} onChange={(event) => updateField('solution_type', event.target.value)} required>
+                    <option value="">Select solution type</option>
+                    <option value="Service">Service</option>
+                    <option value="Product">Product</option>
+                    <option value="Both">Both (Service and Product)</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+          </fieldset>
+
+          <div className="company-form-actions">
+            {!editing ? (
+              <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
+                <Pencil size={16} /> Edit Profile
               </button>
-            </div>
-          </form>
-        )}
+            ) : (
+              <>
+                {profileCompleted && (
+                  <button className="company-cancel-button" type="button" onClick={handleCancelEdit} disabled={saving}>
+                    <X size={16} /> Cancel
+                  </button>
+                )}
+                <button className="button-primary company-save-button" type="submit" disabled={saving}>
+                  <Save size={17} /> {saving ? 'Saving profile…' : 'Save Company Profile'}
+                </button>
+              </>
+            )}
+          </div>
+        </form>
+      )}
 
-        {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
-        {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
-      </section>
+      {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
 }
