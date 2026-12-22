@@ -16,8 +16,6 @@ import {
   Trash2,
   Pencil,
   X,
-  Target,
-  Lightbulb,
   Globe,
   Linkedin,
   Phone,
@@ -505,17 +503,29 @@ function CompanyProfilePage({ user, token }) {
   }, [token, user])
 
   function updateField(field, value) {
-    setForm((current) => ({ ...current, [field]: value }))
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+      ...(field === 'main_problem' && current.main_problem !== value
+        ? { solution_addressed_problems: current.solution_addressed_problems.filter((problem) => problem !== current.main_problem) }
+        : {}),
+    }))
     setSuccess('')
   }
 
   function updateSecondaryProblem(index, value) {
-    setForm((current) => ({
-      ...current,
-      secondary_problems: current.secondary_problems.map((problem, problemIndex) =>
-        problemIndex === index ? value : problem
-      ),
-    }))
+    setForm((current) => {
+      const previousProblem = current.secondary_problems[index]
+      return {
+        ...current,
+        secondary_problems: current.secondary_problems.map((problem, problemIndex) =>
+          problemIndex === index ? value : problem
+        ),
+        solution_addressed_problems: previousProblem === value
+          ? current.solution_addressed_problems
+          : current.solution_addressed_problems.filter((problem) => problem !== previousProblem),
+      }
+    })
     setSuccess('')
   }
 
