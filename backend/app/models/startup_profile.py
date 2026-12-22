@@ -80,6 +80,15 @@ class StartupProfile(Base):
     product_domain: Mapped[str | None] = mapped_column(String(255), nullable=True)
     interface_details: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    # Founding team profiles and team information
+    founder_details: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    co_founders: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    intern_total_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    male_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    female_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    experience_cards: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    team_openings: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+
     # Optional references and customer validation
     customer_feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
     demo_video_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
