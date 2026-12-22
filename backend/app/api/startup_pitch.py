@@ -32,6 +32,13 @@ DOCUMENT_TYPES = {
     "founder_identity": "Founder PAN / Aadhaar",
 }
 
+# These investor presentation files are available to all authenticated users.
+INVESTOR_MATERIAL_TYPES = {
+    "pitch_deck": "Investor Pitch Deck",
+    "company_one_pager": "Company One-Pager",
+    "team_profile_photo": "Team Profile Photo",
+}
+
 
 def get_startup_profile(db: Session, user: User) -> StartupProfile:
     profile = db.query(StartupProfile).filter(StartupProfile.user_id == user.id).first()
@@ -48,7 +55,7 @@ def pitch_response(profile: StartupProfile) -> StartupPitchResponse:
         {
             key: value
             for key, value in item.items()
-            if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at"}
+            if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at", "access_scope"}
         }
         for item in data.get("documents", [])
     ]
@@ -104,7 +111,7 @@ async def upload_pitch_document(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    if document_type not in DOCUMENT_TYPES:
+    if document_type not in DOCUMENT_TYPES and document_type not in INVESTOR_MATERIAL_TYPES:
         raise HTTPException(status_code=400, detail="Unknown document type")
     content_type = (file.content_type or "").lower()
     allowed_types = {"application/pdf", "image/jpeg", "image/png"}
@@ -112,6 +119,12 @@ async def upload_pitch_document(
         raise HTTPException(status_code=415, detail="Upload a PDF, JPG or PNG file.")
     if document_type == "company_logo" and content_type != "image/png":
         raise HTTPException(status_code=415, detail="Company logo must be a PNG image.")
+    if document_type == "pitch_deck" and content_type != "application/pdf":
+        raise HTTPException(status_code=415, detail="Pitch Deck must be a PDF.")
+    if document_type == "company_one_pager" and content_type != "application/pdf":
+        raise HTTPException(status_code=415, detail="Company One-Pager must be a PDF.")
+    if document_type == "team_profile_photo" and content_type not in {"image/jpeg", "image/png"}:
+        raise HTTPException(status_code=415, detail="Team Profile Photo must be a JPG or PNG image.")
 
     contents = await file.read(MAX_DOCUMENT_SIZE + 1)
     if not contents:
@@ -130,7 +143,11 @@ async def upload_pitch_document(
     profile = get_startup_profile(db, current_user)
     current_data = profile.startup_pitch or {}
     documents = list(current_data.get("documents", []))
-    old_document = next((item for item in documents if item.get("document_type") == document_type), None)
+    is_multiple_material = document_type == "team_profile_photo"
+    old_document = None if is_multiple_material else next(
+        (item for item in documents if item.get("document_type") == document_type),
+        None
+    )
 
     extension = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}[content_type]
     owner_directory = PRIVATE_UPLOAD_ROOT / str(current_user.id)
@@ -144,13 +161,15 @@ async def upload_pitch_document(
     metadata = {
         "document_id": document_id,
         "document_type": document_type,
-        "display_name": DOCUMENT_TYPES[document_type],
+        "display_name": (DOCUMENT_TYPES | INVESTOR_MATERIAL_TYPES)[document_type],
         "original_filename": safe_name,
         "content_type": content_type,
+        "access_scope": "signed_in" if document_type in INVESTOR_MATERIAL_TYPES else "restricted",
         "stored_name": stored_name,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
     }
-    documents = [item for item in documents if item.get("document_type") != document_type]
+    if not is_multiple_material:
+        documents = [item for item in documents if item.get("document_type") != document_type]
     documents.append(metadata)
     updated = dict(current_data)
     updated["documents"] = documents
@@ -170,10 +189,53 @@ async def upload_pitch_document(
     return {
         "document_id": document_id,
         "document_type": document_type,
-        "display_name": DOCUMENT_TYPES[document_type],
+        "display_name": (DOCUMENT_TYPES | INVESTOR_MATERIAL_TYPES)[document_type],
         "original_filename": safe_name,
+        "access_scope": metadata["access_scope"],
         "uploaded_at": metadata["uploaded_at"],
     }
+
+
+@router.get("/showcase")
+def list_investor_materials_showcase(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """List only presentation materials shared with signed-in platform users."""
+    results = []
+    for profile in db.query(StartupProfile).all():
+        data = profile.startup_pitch or {}
+        shared_documents = [
+            {
+                key: value
+                for key, value in item.items()
+                if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at"}
+            }
+            for item in data.get("documents", [])
+            if item.get("access_scope") == "signed_in"
+        ]
+        links = {
+            key: data.get(key, "")
+            for key in [
+                "company_pitch_video_url",
+                "elevator_pitch_video_url",
+                "quick_pitch_video_url",
+                "team_profile_video_url",
+                "product_name",
+                "product_description",
+                "product_demo_url",
+                "product_demo_video_url",
+            ]
+            if data.get(key)
+        }
+        if shared_documents or links:
+            results.append({
+                "startup_profile_id": str(profile.id),
+                "startup_name": profile.startup_name or "Startup",
+                "documents": shared_documents,
+                "links": links,
+            })
+    return results
 
 
 @router.get("/documents/registry")
@@ -193,7 +255,7 @@ def list_reviewer_documents(
             {
                 key: value
                 for key, value in item.items()
-                if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at"}
+                if key in {"document_id", "document_type", "display_name", "original_filename", "uploaded_at", "access_scope"}
             }
             for item in (profile.startup_pitch or {}).get("documents", [])
         ]
@@ -218,16 +280,18 @@ def download_pitch_document(
     # A startup owner may access their own file. Government and investor
     # accounts may access startup files after their role is assigned.
     is_reviewer = (current_user.role or "").lower() in {"government", "investor"}
-    profiles = db.query(StartupProfile).all() if is_reviewer else [
-        get_startup_profile(db, current_user)
-    ]
+    # Search all startups so signed-in users can retrieve published presentation
+    # materials. Confidential registration files remain role-restricted.
+    profiles = db.query(StartupProfile).all()
 
     for profile in profiles:
         data = profile.startup_pitch or {}
         for document in data.get("documents", []):
             if document.get("document_id") != document_id:
                 continue
-            if profile.user_id != current_user.id and not is_reviewer:
+            is_owner = profile.user_id == current_user.id
+            is_shared_material = document.get("access_scope") == "signed_in"
+            if not (is_owner or is_reviewer or is_shared_material):
                 raise HTTPException(status_code=403, detail="You do not have access to this document.")
             stored_name = Path(document.get("stored_name", "")).name
             owner_directory = PRIVATE_UPLOAD_ROOT / str(profile.user_id)
