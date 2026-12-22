@@ -726,9 +726,16 @@ export default function MyApplicationsPage({ token }) {
     setEditingApplication({
       ...record,
       id: record.id,
+      incubator_name: record.incubator_name || '',
+      programme_name: record.programme_name || '',
+      programme_type: record.programme_type || 'Incubation',
+      location: record.location || '',
+      programme_url: record.programme_url || '',
       application_deadline: record.application_deadline || '',
+      founder_notes: record.founder_notes || '',
+      next_action: record.next_action || '',
       reminder_at: toDateTimeInput(record.reminder_at),
-      source: record.source,
+      source: record.source || 'manual',
     })
     setShowForm(true)
   }
