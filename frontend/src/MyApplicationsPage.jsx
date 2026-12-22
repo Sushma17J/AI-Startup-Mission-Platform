@@ -278,11 +278,13 @@ function ApplicationForm({ initialValues, materials, loading, onSave, onCancel, 
       {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       <div className="application-form-actions">
         <button type="button" className="application-button secondary" onClick={onCancel}>Cancel</button>
-        <button type="button" className="application-button secondary" disabled={Boolean(savingAs) || loading} onClick={() => submitAs('Saved')}>
-          <Bookmark size={15} /> {savingAs === 'Saved' ? 'Saving…' : 'Save programme'}
-        </button>
-        <button type="button" className="application-button primary" disabled={Boolean(savingAs) || loading} onClick={() => submitAs('Draft')}>
-          <Save size={15} /> {savingAs === 'Draft' ? 'Saving…' : isEditing ? 'Save changes' : 'Create application draft'}
+        {!isEditing && (
+          <button type="button" className="application-button secondary" disabled={Boolean(savingAs) || loading} onClick={() => submitAs('Saved')}>
+            <Bookmark size={15} /> {savingAs === 'Saved' ? 'Saving…' : 'Save programme'}
+          </button>
+        )}
+        <button type="button" className="application-button primary" disabled={Boolean(savingAs) || loading} onClick={() => submitAs(isEditing ? (form.status || 'Draft') : 'Draft')}>
+          <Save size={15} /> {savingAs ? 'Saving…' : isEditing ? 'Save changes' : 'Create application draft'}
         </button>
       </div>
     </section>
@@ -836,16 +838,29 @@ export default function MyApplicationsPage({ token }) {
 
   if (applicationId && selectedApplication) {
     return (
-      <ApplicationDetail
-        application={selectedApplication}
-        token={token}
-        materials={materials}
-        onBack={() => returnToList()}
-        onChanged={updateApplication}
-        onEdit={() => editApplication(selectedApplication)}
-        onDelete={removeApplication}
-        onSubmit={recordSubmission}
-      />
+      <main className="applications-page">
+        {showForm ? (
+          <ApplicationForm
+            initialValues={formInitialValues}
+            materials={materials}
+            loading={saving}
+            isEditing={Boolean(editingApplication?.id)}
+            onCancel={() => { setShowForm(false); setEditingApplication(null) }}
+            onSave={saveApplication}
+          />
+        ) : (
+          <ApplicationDetail
+            application={selectedApplication}
+            token={token}
+            materials={materials}
+            onBack={() => returnToList()}
+            onChanged={updateApplication}
+            onEdit={() => editApplication(selectedApplication)}
+            onDelete={removeApplication}
+            onSubmit={recordSubmission}
+          />
+        )}
+      </main>
     )
   }
 
