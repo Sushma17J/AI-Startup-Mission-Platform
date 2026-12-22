@@ -76,6 +76,15 @@ def validate_required_documents(data: dict) -> None:
         )
 
 
+def validate_required_investor_materials(data: dict) -> None:
+    uploaded = {item.get("document_type") for item in data.get("documents", [])}
+    if not {"pitch_deck", "company_one_pager"}.intersection(uploaded):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Upload an Investor Pitch Deck or a Company One-Pager before completing Startup Pitch."
+        )
+
+
 @router.get("/", response_model=StartupPitchResponse)
 def get_startup_pitch(
     current_user: User = Depends(get_current_user),
@@ -96,6 +105,7 @@ def update_startup_pitch(
     updated = payload.model_dump(mode="json")
     updated["documents"] = existing.get("documents", [])
     validate_required_documents(updated)
+    validate_required_investor_materials(updated)
     updated["pitch_completed"] = True
     profile.startup_pitch = updated
     db.add(profile)
