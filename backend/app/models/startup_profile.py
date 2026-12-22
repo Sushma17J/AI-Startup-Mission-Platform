@@ -86,6 +86,8 @@ class StartupProfile(Base):
     intern_total_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     male_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     female_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    other_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    team_members: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
     experience_cards: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
     team_openings: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
 
