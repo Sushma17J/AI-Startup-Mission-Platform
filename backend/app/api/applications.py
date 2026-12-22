@@ -226,6 +226,22 @@ def update_application(
     return application
 
 
+@router.post("/{application_id}/start-application", response_model=ApplicationResponse)
+def start_saved_programme(
+    application_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    application = get_application(db, current_user, application_id)
+    if application.status != "Saved":
+        raise HTTPException(status_code=409, detail="Only a saved programme can be moved into a draft application.")
+    append_status_event(application, "Draft", "Founder", "Founder started preparing an application.")
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    return application
+
+
 @router.post("/{application_id}/submit", response_model=ApplicationResponse)
 def submit_application(
     application_id: uuid.UUID,
