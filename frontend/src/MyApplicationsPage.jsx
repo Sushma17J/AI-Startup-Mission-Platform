@@ -392,6 +392,293 @@ function ApplicationCard({ application, token, onOpen }) {
   )
 }
 
+function calendarDateKey(value) {
+  if (!value) return ''
+  if (typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value
+  const parsed = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  const year = parsed.getFullYear()
+  const month = String(parsed.getMonth() + 1).padStart(2, '0')
+  const day = String(parsed.getDate()).padStart(2, '0')
+  return year + '-' + month + '-' + day
+}
+
+function calendarTimeValue(value) {
+  if (!value) return ''
+  if (typeof value === 'string' && /^\\d{2}:\\d{2}/.test(value)) return value.slice(0, 5)
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  return String(parsed.getHours()).padStart(2, '0') + ':' + String(parsed.getMinutes()).padStart(2, '0')
+}
+
+function CalendarView({ applications, savedEvents, loading, onSaveEvent, onDeleteEvent, onOpenApplication }) {
+  const [monthDate, setMonthDate] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+  const [selectedDate, setSelectedDate] = useState(() => calendarDateKey(new Date()))
+  const [selectedEventId, setSelectedEventId] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState('')
+  const [form, setForm] = useState({
+    title: '',
+    event_type: 'Reminder',
+    event_date: calendarDateKey(new Date()),
+    event_time: '',
+    application_id: '',
+    description: '',
+  })
+
+  const todayKey = calendarDateKey(new Date())
+  const allEvents = useMemo(() => {
+    const manual = (savedEvents || []).map((event) => ({
+      ...event,
+      calendarId: 'manual-' + event.id,
+      dateKey: calendarDateKey(event.event_date),
+      timeValue: calendarTimeValue(event.event_time),
+      isAutomatic: false,
+    }))
+    const automatic = (applications || []).filter((item) => item.status !== 'Withdrawn').flatMap((item) => {
+      const events = []
+      if (item.application_deadline) {
+        events.push({
+          calendarId: 'deadline-' + item.id,
+          title: 'Deadline · ' + item.programme_name,
+          event_type: 'Deadline',
+          dateKey: calendarDateKey(item.application_deadline),
+          timeValue: '',
+          application_id: item.id,
+          applicationName: item.programme_name,
+          isAutomatic: true,
+        })
+      }
+      if (item.reminder_at) {
+        events.push({
+          calendarId: 'reminder-' + item.id,
+          title: 'Reminder · ' + item.programme_name,
+          event_type: 'Reminder',
+          dateKey: calendarDateKey(item.reminder_at),
+          timeValue: calendarTimeValue(item.reminder_at),
+          application_id: item.id,
+          applicationName: item.programme_name,
+          isAutomatic: true,
+        })
+      }
+      if (item.interview_at) {
+        events.push({
+          calendarId: 'interview-' + item.id,
+          title: 'Interview · ' + item.programme_name,
+          event_type: 'Interview',
+          dateKey: calendarDateKey(item.interview_at),
+          timeValue: calendarTimeValue(item.interview_at),
+          application_id: item.id,
+          applicationName: item.programme_name,
+          isAutomatic: true,
+        })
+      }
+      return events.filter((event) => event.dateKey)
+    })
+    return [...manual, ...automatic].sort((a, b) => {
+      const byDate = a.dateKey.localeCompare(b.dateKey)
+      return byDate || (a.timeValue || '00:00').localeCompare(b.timeValue || '00:00')
+    })
+  }, [applications, savedEvents])
+
+  const firstWeekday = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1).getDay()
+  const calendarDays = Array.from({ length: 42 }, (_, index) =>
+    new Date(monthDate.getFullYear(), monthDate.getMonth(), 1 - firstWeekday + index)
+  )
+  const monthTitle = monthDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+  const dayEvents = allEvents.filter((event) => event.dateKey === selectedDate)
+  const selectedEvent = allEvents.find((event) => event.calendarId === selectedEventId)
+
+  function moveMonth(amount) {
+    setMonthDate((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1))
+  }
+
+  function startNewEvent() {
+    setForm({
+      title: '',
+      event_type: 'Reminder',
+      event_date: selectedDate || todayKey,
+      event_time: '',
+      application_id: '',
+      description: '',
+    })
+    setFormError('')
+    setShowForm(true)
+  }
+
+  async function submitEvent(event) {
+    event.preventDefault()
+    if (!form.title.trim() || !form.event_date) {
+      setFormError('Enter an event title and date.')
+      return
+    }
+    setSaving(true)
+    setFormError('')
+    try {
+      await onSaveEvent({
+        ...form,
+        title: form.title.trim(),
+        event_time: form.event_time || null,
+        application_id: form.application_id || null,
+        description: form.description.trim() || null,
+      })
+      setSelectedDate(form.event_date)
+      setSelectedEventId('')
+      setShowForm(false)
+    } catch (error) {
+      setFormError(error.message || 'Unable to save this event.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function deleteSelectedEvent() {
+    if (!selectedEvent || selectedEvent.isAutomatic) return
+    if (!window.confirm('Delete this calendar event?')) return
+    try {
+      await onDeleteEvent(selectedEvent.id)
+      setSelectedEventId('')
+    } catch (error) {
+      setFormError(error.message || 'Unable to delete this event.')
+    }
+  }
+
+  return (
+    <div className="application-calendar">
+      <div className="application-calendar-heading">
+        <div>
+          <span className="application-eyebrow"><CalendarDays size={14} /> YOUR SCHEDULE</span>
+          <h2>Calendar</h2>
+          <p>Plan your startup tasks and keep application dates in one place.</p>
+        </div>
+        <button type="button" className="application-button primary" onClick={startNewEvent}><Plus size={15} /> Add Event</button>
+      </div>
+
+      {showForm && (
+        <form className="application-calendar-form" onSubmit={submitEvent}>
+          <div className="application-panel-heading">
+            <div><span className="application-eyebrow">NEW CALENDAR ENTRY</span><h3>Add Event</h3></div>
+            <button type="button" className="application-icon-button" onClick={() => setShowForm(false)} aria-label="Close event form"><X size={17} /></button>
+          </div>
+          <div className="application-form-grid">
+            <label className="application-field">
+              <span>Event title <b>*</b></span>
+              <input required maxLength={255} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Prepare pitch deck" />
+            </label>
+            <label className="application-field">
+              <span>Event type</span>
+              <select value={form.event_type} onChange={(event) => setForm((current) => ({ ...current, event_type: event.target.value }))}>
+                {['Deadline', 'Interview', 'Meeting', 'Task', 'Reminder', 'Other'].map((type) => <option key={type}>{type}</option>)}
+              </select>
+            </label>
+            <label className="application-field">
+              <span>Date <b>*</b></span>
+              <input required type="date" value={form.event_date} onChange={(event) => setForm((current) => ({ ...current, event_date: event.target.value }))} />
+            </label>
+            <label className="application-field">
+              <span>Time (optional)</span>
+              <input type="time" value={form.event_time} onChange={(event) => setForm((current) => ({ ...current, event_time: event.target.value }))} />
+            </label>
+            <label className="application-field application-field-wide">
+              <span>Related programme (optional)</span>
+              <select value={form.application_id} onChange={(event) => setForm((current) => ({ ...current, application_id: event.target.value }))}>
+                <option value="">No linked application</option>
+                {applications.map((application) => <option key={application.id} value={application.id}>{application.programme_name} — {application.incubator_name}</option>)}
+              </select>
+            </label>
+            <label className="application-field application-field-wide">
+              <span>Description</span>
+              <textarea rows={3} maxLength={5000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Add details or preparation notes…" />
+            </label>
+          </div>
+          {formError && <div className="application-error" role="alert"><AlertCircle size={15} /> {formError}</div>}
+          <div className="application-form-actions">
+            <button type="button" className="application-button secondary" onClick={() => setShowForm(false)}>Cancel</button>
+            <button type="submit" className="application-button primary" disabled={saving}><CheckCircle2 size={14} /> {saving ? 'Saving…' : 'Save Event'}</button>
+          </div>
+        </form>
+      )}
+
+      <div className="application-calendar-toolbar">
+        <div><h3>{monthTitle}</h3><span>{allEvents.length} events and application dates</span></div>
+        <div className="application-calendar-nav">
+          <button type="button" className="application-icon-button" onClick={() => moveMonth(-1)} aria-label="Previous month"><ArrowLeft size={16} /></button>
+          <button type="button" className="application-button secondary" onClick={() => { const now = new Date(); setMonthDate(new Date(now.getFullYear(), now.getMonth(), 1)); setSelectedDate(todayKey) }}>Today</button>
+          <button type="button" className="application-icon-button" onClick={() => moveMonth(1)} aria-label="Next month"><ArrowRight size={16} /></button>
+        </div>
+      </div>
+
+      <div className="application-calendar-weekdays">
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <span key={day}>{day}</span>)}
+      </div>
+      <div className="application-calendar-grid">
+        {calendarDays.map((day) => {
+          const dateKey = calendarDateKey(day)
+          const events = allEvents.filter((event) => event.dateKey === dateKey)
+          const outsideMonth = day.getMonth() !== monthDate.getMonth()
+          return (
+            <button
+              type="button"
+              key={dateKey}
+              className={'application-calendar-day' + (outsideMonth ? ' outside' : '') + (dateKey === todayKey ? ' today' : '') + (dateKey === selectedDate ? ' selected' : '')}
+              onClick={() => { setSelectedDate(dateKey); setSelectedEventId(''); if (outsideMonth) setMonthDate(new Date(day.getFullYear(), day.getMonth(), 1)) }}
+            >
+              <span className="application-calendar-day-number">{day.getDate()}</span>
+              <span className="application-calendar-day-events">
+                {events.slice(0, 2).map((item) => <span key={item.calendarId} className={'calendar-event-chip type-' + item.event_type.toLowerCase().replaceAll(' ', '-')} title={item.title}>{item.title}</span>)}
+                {events.length > 2 && <small>+{events.length - 2} more</small>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <section className="application-calendar-agenda">
+        <div className="application-panel-heading">
+          <div><span className="application-eyebrow">DAY AGENDA</span><h3>{formatDate(selectedDate)}</h3></div>
+          <span className="application-count">{dayEvents.length} items</span>
+        </div>
+        {loading ? <div className="application-loading">Loading calendar…</div> : dayEvents.length ? (
+          <div className="application-calendar-event-list">
+            {dayEvents.map((item) => (
+              <button type="button" key={item.calendarId} className={'application-calendar-event-row' + (selectedEventId === item.calendarId ? ' active' : '')} onClick={() => setSelectedEventId(item.calendarId)}>
+                <span className={'application-calendar-event-marker type-' + item.event_type.toLowerCase().replaceAll(' ', '-')}></span>
+                <span className="application-calendar-event-copy"><strong>{item.title}</strong><small>{item.event_type}{item.timeValue ? ' · ' + formatCalendarTime(item.timeValue) : ' · All day'}{item.isAutomatic ? ' · From application' : ''}</small></span>
+                <ArrowRight size={15} />
+              </button>
+            ))}
+          </div>
+        ) : <p className="application-muted">No events on this day. Select another date or add a new event.</p>}
+      </section>
+
+      {selectedEvent && (
+        <section className="application-calendar-selected-event">
+          <div className="application-panel-heading">
+            <div><span className="application-eyebrow">EVENT DETAILS</span><h3>{selectedEvent.title}</h3></div>
+            <span className={'application-event-type type-' + selectedEvent.event_type.toLowerCase().replaceAll(' ', '-')}>{selectedEvent.event_type}</span>
+          </div>
+          <p><CalendarDays size={14} /> {formatDate(selectedEvent.dateKey)}{selectedEvent.timeValue ? ' · ' + formatCalendarTime(selectedEvent.timeValue) : ' · All day'}</p>
+          {selectedEvent.description && <p className="application-calendar-description">{selectedEvent.description}</p>}
+          {selectedEvent.isAutomatic && <small>This date is taken from the linked application. Update it in the application details to change the calendar entry.</small>}
+          <div className="application-form-actions">
+            {selectedEvent.application_id && <button type="button" className="application-button secondary" onClick={() => onOpenApplication(selectedEvent.application_id)}>Open application <ArrowRight size={14} /></button>}
+            {!selectedEvent.isAutomatic && <button type="button" className="application-button danger-outline" onClick={deleteSelectedEvent}><Trash2 size={14} /> Delete event</button>}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function formatCalendarTime(value) {
+  if (!value) return ''
+  const [hours, minutes] = value.split(':').map(Number)
+  const date = new Date()
+  date.setHours(hours || 0, minutes || 0, 0, 0)
+  return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+}
+
 function ApplicationDetail({ application, token, materials, onBack, onChanged, onEdit, onDelete, onSubmit }) {
   const [communication, setCommunication] = useState('')
   const [communicationType, setCommunicationType] = useState('Note')
@@ -654,6 +941,7 @@ export default function MyApplicationsPage({ token }) {
   const location = useLocation()
   const { applicationId } = useParams()
   const [applications, setApplications] = useState([])
+  const [calendarEvents, setCalendarEvents] = useState([])
   const [materials, setMaterials] = useState({ startup_name: '', company_logo_document_id: null, documents: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -669,12 +957,14 @@ export default function MyApplicationsPage({ token }) {
     setLoading(true)
     setError('')
     try {
-      const [applicationData, materialData] = await Promise.all([
+      const [applicationData, materialData, eventData] = await Promise.all([
         apiRequest(token, '/api/applications/'),
         apiRequest(token, '/api/applications/profile-materials'),
+        apiRequest(token, '/api/calendar-events/'),
       ])
       setApplications(applicationData)
       setMaterials(materialData)
+      setCalendarEvents(eventData)
     } catch (loadError) {
       setError(loadError.message || 'Unable to load your applications.')
     } finally {
@@ -790,6 +1080,22 @@ export default function MyApplicationsPage({ token }) {
     setApplications((current) => current.map((item) => item.id === id ? updated : item))
     setSuccess('Submission recorded. The selected startup information is saved in your application record.')
   }
+
+  async function saveCalendarEvent(payload) {
+    const created = await apiRequest(token, '/api/calendar-events/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    setCalendarEvents((current) => [...current, created])
+    setSuccess('Calendar event added.')
+  }
+
+  async function deleteCalendarEvent(eventId) {
+    await apiRequest(token, '/api/calendar-events/' + eventId, { method: 'DELETE' })
+    setCalendarEvents((current) => current.filter((item) => item.id !== eventId))
+    setSuccess('Calendar event deleted.')
+  }
+
 
   function updateApplication(record) {
     setApplications((current) => current.map((item) => item.id === record.id ? record : item))
@@ -909,7 +1215,7 @@ export default function MyApplicationsPage({ token }) {
           </div>
 
           <nav className="applications-tabs" aria-label="Application views">
-            {['Overview', 'All Applications', 'Drafts', 'Saved Programmes', 'Application History'].map((tab) => (
+            {['Overview', 'All Applications', 'Drafts', 'Saved Programmes', 'Application History', 'Calendar'].map((tab) => (
               <button key={tab} type="button" className={activeTab === tab ? 'active' : ''} onClick={() => setActiveTab(tab)}>
                 {tab}
                 {tab === 'Saved Programmes' && statusCounts.saved > 0 && <span>{statusCounts.saved}</span>}
@@ -935,7 +1241,18 @@ export default function MyApplicationsPage({ token }) {
             </div>
           )}
 
-          {activeTab !== 'Overview' && (
+          {activeTab === 'Calendar' && (
+            <CalendarView
+              applications={applications}
+              savedEvents={calendarEvents}
+              loading={loading}
+              onSaveEvent={saveCalendarEvent}
+              onDeleteEvent={deleteCalendarEvent}
+              onOpenApplication={openDetail}
+            />
+          )}
+
+          {activeTab !== 'Overview' && activeTab !== 'Calendar' && (
             <>
               <div className="application-filter-row">
                 <label className="application-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search incubator, programme or ID" /></label>
