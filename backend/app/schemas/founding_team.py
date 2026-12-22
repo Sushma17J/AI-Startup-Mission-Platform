@@ -116,7 +116,6 @@ class FoundingTeamUpdate(BaseModel):
     team_members: list[AdditionalTeamMember] = Field(default_factory=list, max_length=500)
     intern_total_count: int = Field(..., ge=0, le=100000)
     experience_cards: list[TeamExperienceCard] = Field(..., min_length=1, max_length=30)
-    openings: list[TeamOpening] = Field(..., min_length=1, max_length=30)
 
 
 class FoundingTeamResponse(BaseModel):
