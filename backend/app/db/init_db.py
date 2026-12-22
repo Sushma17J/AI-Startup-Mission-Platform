@@ -33,6 +33,13 @@ COMPANY_PROFILE_MIGRATIONS = [
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS customer_feedback TEXT",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS demo_video_link VARCHAR(500)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS supporting_links TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS founder_details JSON",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS co_founders JSON NOT NULL DEFAULT '[]'::json",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS intern_total_count INTEGER",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS male_count INTEGER",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS female_count INTEGER",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS experience_cards JSON NOT NULL DEFAULT '[]'::json",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS team_openings JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)"
 ]
 
