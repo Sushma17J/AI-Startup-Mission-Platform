@@ -163,32 +163,6 @@
 }
 
 
-/* Job opening dashboard summary and archived history */
-.job-opening-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 2px 0 16px;
-}
-.job-opening-summary-card {
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border: 1px solid #e3ebef;
-  border-radius: 10px;
-  background: #ffffff;
-}
-.job-opening-summary-card strong {
-  color: #26485d;
-  font-size: 22px;
-  font-weight: 800;
-}
-.job-opening-summary-card span {
-  color: #82939d;
-  font-size: 10px;
-  font-weight: 700;
-}
 .job-opening-filter-row {
   display: flex;
   flex-wrap: wrap;
