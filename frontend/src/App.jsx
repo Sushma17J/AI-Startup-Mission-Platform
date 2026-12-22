@@ -4,12 +4,14 @@ import {
   ArrowUpRight,
   Briefcase,
   Building2,
+  CalendarDays,
   ClipboardList,
   Compass,
   FileText,
   CheckCircle2,
   ChevronRight,
   Search,
+  Save,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -404,6 +406,160 @@ function DashboardNavigation() {
   )
 }
 
+function CompanyProfilePage({ user, token }) {
+  const [form, setForm] = useState({
+    startup_name: user?.startup_name || '',
+    year_of_registration: '',
+  })
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadCompanyProfile() {
+      setLoading(true)
+      setError('')
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(getErrorMessage(payload))
+
+        if (!cancelled) {
+          setForm({
+            startup_name: payload.startup_name || '',
+            year_of_registration: payload.year_of_registration ?? '',
+          })
+        }
+      } catch (requestError) {
+        if (!cancelled) {
+          setError(requestError.message || 'Unable to load your company profile.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadCompanyProfile()
+    return () => { cancelled = true }
+  }, [token])
+
+  async function handleSave(event) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+
+    if (!form.startup_name.trim()) {
+      setError('Please enter your startup name.')
+      return
+    }
+
+    setSaving(true)
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          startup_name: form.startup_name.trim(),
+          year_of_registration: form.year_of_registration === ''
+            ? null
+            : Number(form.year_of_registration),
+        }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(getErrorMessage(payload))
+
+      setForm({
+        startup_name: payload.startup_name,
+        year_of_registration: payload.year_of_registration ?? '',
+      })
+      setSuccess('Company identity saved successfully.')
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to save your company identity.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <main className="dashboard-page company-profile-page">
+      <div className="company-page-heading">
+        <span className="eyebrow"><Building2 size={15} /> COMPANY PROFILE</span>
+        <h1>Company Profile</h1>
+        <p>Add your startup’s official identity details. You can update them whenever needed.</p>
+      </div>
+
+      <section className="company-form-card">
+        <div className="company-form-title">
+          <span className="company-section-number">01</span>
+          <div>
+            <h2>Company Identity</h2>
+            <p>Basic information that identifies your startup.</p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="company-loading">Loading your company information…</div>
+        ) : (
+          <form className="company-identity-form" onSubmit={handleSave}>
+            <div className="company-field">
+              <label htmlFor="company_startup_name">Startup name <span className="required-star">*</span></label>
+              <input
+                id="company_startup_name"
+                type="text"
+                value={form.startup_name}
+                onChange={(event) => setForm((current) => ({ ...current, startup_name: event.target.value }))}
+                placeholder="Enter your startup name"
+                minLength={2}
+                maxLength={255}
+                required
+                aria-required="true"
+              />
+              <small>Use the name your startup is known by.</small>
+            </div>
+
+            <div className="company-field">
+              <label htmlFor="company_registration_year">Year of registration</label>
+              <div className="company-year-input">
+                <CalendarDays size={17} />
+                <input
+                  id="company_registration_year"
+                  type="number"
+                  inputMode="numeric"
+                  min="1800"
+                  max={new Date().getFullYear()}
+                  value={form.year_of_registration}
+                  onChange={(event) => setForm((current) => ({ ...current, year_of_registration: event.target.value }))}
+                  placeholder="e.g. 2024"
+                />
+              </div>
+              <small>Leave this blank if your startup is not registered yet.</small>
+            </div>
+
+            <div className="company-form-footer">
+              <span className="company-required-note"><span className="required-star">*</span> Required field</span>
+              <button className="button-primary company-save-button" type="submit" disabled={saving}>
+                <Save size={17} />
+                {saving ? 'Saving…' : 'Save Company Identity'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+        {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
+      </section>
+    </main>
+  )
+}
+
 function FeaturePage({ title, description, icon: Icon }) {
   return (
     <main className="dashboard-page feature-page">
@@ -615,7 +771,7 @@ function AppContent() {
         <Route path="/register" element={token ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} /></ProtectedRoute>} />
-        <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Company Profile" description="Create and manage your startup’s company information." icon={Building2} /></ProtectedRoute>} />
+        <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Startup Pitch" description="Prepare your short introduction and detailed startup pitch." icon={FileText} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
         <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Incubator Discovery" description="Explore incubators and find support for your startup." icon={Compass} /></ProtectedRoute>} />
