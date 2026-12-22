@@ -12,6 +12,7 @@ from app.api.founding_team import router as founding_team_router
 from app.api.startup_pitch import router as startup_pitch_router
 from app.api.job_openings import router as job_openings_router
 from app.api.applications import router as applications_router
+from app.api.calendar_events import router as calendar_events_router
 from app.db.session import engine
 
 
@@ -58,6 +59,11 @@ app.include_router(
     applications_router,
     prefix="/api/applications",
     tags=["Startup Applications"]
+)
+app.include_router(
+    calendar_events_router,
+    prefix="/api/calendar-events",
+    tags=["Startup Calendar"]
 )
 
 UPLOAD_ROOT = Path(__file__).resolve().parents[1] / "uploads"
