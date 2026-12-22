@@ -478,3 +478,22 @@
     flex: 1;
   }
 }
+
+
+.startup-pitch-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.startup-pitch-readonly-note {
+  color: #81929c;
+  font-size: 10px;
+  font-weight: 650;
+}
+@media (max-width: 650px) {
+  .startup-pitch-heading-actions {
+    justify-content: flex-start;
+  }
+}
