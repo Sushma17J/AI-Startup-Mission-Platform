@@ -1820,3 +1820,54 @@ main { flex: 1; }
     align-self: flex-start;
   }
 }
+
+
+/* Modern icon-led headings for all company profile sections */
+.company-form-title {
+  align-items: center;
+  gap: 14px;
+}
+
+.company-section-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dce9e8;
+  border-radius: 13px;
+  color: #147d78;
+  background: linear-gradient(145deg, #f0f8f7, #e7f1f2);
+  box-shadow: 0 3px 9px rgba(31, 86, 91, .06);
+}
+
+.company-form-title h2 {
+  color: #213f53;
+  font-size: 18px;
+  letter-spacing: -.35px;
+}
+
+.company-form-title p {
+  margin-top: 3px;
+  color: #82939d;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+  .company-form-title {
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .company-section-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 11px;
+  }
+
+  .company-form-title h2 {
+    font-size: 16px;
+  }
+}
