@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  ClipboardList,
+  Compass,
   Download,
   ExternalLink,
   FileText,
@@ -47,6 +49,20 @@ const STATUS_OPTIONS = [
 
 const ACTIVE_STATUSES = ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Waitlisted']
 const TERMINAL_STATUSES = ['Accepted', 'Rejected', 'Withdrawn']
+
+const EMPTY_APPLICATION_FORM = {
+  incubator_name: '',
+  programme_name: '',
+  programme_type: 'Incubation',
+  location: '',
+  programme_url: '',
+  application_deadline: '',
+  founder_notes: '',
+  next_action: '',
+  reminder_at: '',
+  documents_selected: [],
+  source: 'manual',
+}
 
 function getErrorMessage(payload) {
   if (Array.isArray(payload?.detail)) {
@@ -631,8 +647,7 @@ export default function MyApplicationsPage({ token }) {
   useEffect(() => {
     const opportunity = location.state?.opportunity
     if (location.state?.openApplicationForm && opportunity) {
-      setEditingApplication(null)
-      setShowForm(true)
+      createNew(opportunity)
       navigate(location.pathname, { replace: true, state: null })
     }
   }, [location.key])
@@ -788,19 +803,7 @@ export default function MyApplicationsPage({ token }) {
     )
   }
 
-  const formInitialValues = editingApplication || {
-    incubator_name: '',
-    programme_name: '',
-    programme_type: 'Incubation',
-    location: '',
-    programme_url: '',
-    application_deadline: '',
-    founder_notes: '',
-    next_action: '',
-    reminder_at: '',
-    documents_selected: [],
-    source: 'manual',
-  }
+  const formInitialValues = editingApplication || EMPTY_APPLICATION_FORM
 
   return (
     <main className="applications-page">
