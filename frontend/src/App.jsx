@@ -49,6 +49,7 @@ import IncubatorDiscoveryPage from './IncubatorDiscoveryPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
+const PRAGYAN_LOGO_SRC = `data:image/webp;base64,${pragyanAiLogoBase64.trim()}`
 
 function getErrorMessage(payload) {
   if (Array.isArray(payload?.detail)) {
@@ -89,11 +90,7 @@ function SiteHeader({ user, onLogout }) {
       <div className="header-main">
         <div className="header-brand-area">
           <Link className="brand" to={user ? "/dashboard" : "/"} aria-label="AI Startup Mission Platform home">
-            <span className="brand-mark"><Rocket size={19} /></span>
-            <span className="brand-copy">
-              <strong>Startup Mission</strong>
-              <small>IDEAS INTO IMPACT</small>
-            </span>
+            <img className="brand-pragyan-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
           </Link>
 
           {user && (
@@ -211,7 +208,7 @@ function AuthLayout({ mode, children }) {
       <div className="auth-card">
         <section className="auth-form-panel">
           <Link className="auth-brand-link" to="/" aria-label="Pragyan AI home">
-            <img className="auth-brand-logo" src={`data:image/webp;base64,${pragyanAiLogoBase64.trim()}`} alt="Pragyan AI — Grow with Gyan" />
+            <img className="auth-brand-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
           </Link>
           <Link className="back-home" to="/">← Back to home</Link>
           <div className="auth-heading">
@@ -1082,6 +1079,7 @@ function DashboardPage({ user }) {
     <main className="dashboard-page dashboard-home">
       <div className="dashboard-titlebar">
         <div className="dashboard-heading">
+          <img className="dashboard-pragyan-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
           <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
           <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
           <p>Manage your startup journey, discover support and track your next steps.</p>
