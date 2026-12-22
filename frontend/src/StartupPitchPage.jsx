@@ -323,8 +323,28 @@ export default function StartupPitchPage({ token }) {
     setSuccess('')
   }
 
-  function openDocument(documentId) {
-    window.open(API_BASE_URL + '/api/startup-pitch/documents/' + documentId, '_blank', 'noopener,noreferrer')
+  async function openDocument(documentId, originalFilename) {
+    setError('')
+    try {
+      const response = await fetch(API_BASE_URL + '/api/startup-pitch/documents/' + documentId, {
+        headers: { Authorization: 'Bearer ' + token },
+      })
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}))
+        throw new Error(getErrorMessage(payload))
+      }
+      const fileBlob = await response.blob()
+      const objectUrl = window.URL.createObjectURL(fileBlob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = originalFilename || 'startup-document'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000)
+    } catch (downloadError) {
+      setError(downloadError.message || 'Unable to download the document.')
+    }
   }
 
   const activeIndex = PITCH_TABS.findIndex((tab) => tab.id === activeTab)
@@ -655,11 +675,11 @@ export default function StartupPitchPage({ token }) {
                               role="button"
                               tabIndex={0}
                               className="pitch-document-view"
-                              onClick={() => openDocument(existing.document_id)}
+                              onClick={() => openDocument(existing.document_id, existing.original_filename)}
                               onKeyDown={(event) => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                   event.preventDefault()
-                                  openDocument(existing.document_id)
+                                  openDocument(existing.document_id, existing.original_filename)
                                 }
                               }}
                             >View file</span>
