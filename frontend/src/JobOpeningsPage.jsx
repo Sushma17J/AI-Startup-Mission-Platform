@@ -208,7 +208,7 @@ export default function JobOpeningsPage({ token }) {
   const closedCount = openings.filter((opening) => opening.status === 'Closed').length
   const displayedOpenings = openings
     .map((opening, index) => ({ opening, index }))
-    .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? opening.status !== 'Open' : (opening.status || 'Open') === activeFilter))
+    .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? (opening.status || 'Open') !== 'Open' : (opening.status || 'Open') === activeFilter))
 
   return (
     <main className="dashboard-page job-openings-page">
