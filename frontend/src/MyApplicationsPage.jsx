@@ -540,6 +540,7 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
             <div><dt>Next action</dt><dd>{application.next_action || 'No next action added'}</dd></div>
             <div><dt>Reminder</dt><dd>{formatDateTime(application.reminder_at)}</dd></div>
             {application.interview_at && <div><dt>Interview</dt><dd>{formatDateTime(application.interview_at)}{application.interview_mode ? ' · ' + application.interview_mode : ''}</dd></div>}
+            {application.interview_notes && <div><dt>Interview notes</dt><dd>{application.interview_notes}</dd></div>}
           </dl>
           {application.feedback && <div className="application-feedback-box"><strong>Programme feedback</strong><p>{application.feedback}</p></div>}
         </section>
@@ -810,11 +811,15 @@ export default function MyApplicationsPage({ token }) {
   }), [applications])
 
   const reminders = useMemo(() => applications
-    .filter((item) => item.status !== 'Withdrawn' && (item.reminder_at || item.application_deadline))
+    .filter((item) => item.status !== 'Withdrawn' && (item.reminder_at || item.interview_at || item.application_deadline))
     .map((item) => ({
       ...item,
-      reminderDate: item.reminder_at ? new Date(item.reminder_at) : new Date(item.application_deadline + 'T23:59:59'),
-      reminderType: item.reminder_at ? 'Reminder' : 'Deadline',
+      reminderDate: item.reminder_at
+        ? new Date(item.reminder_at)
+        : item.interview_at
+          ? new Date(item.interview_at)
+          : new Date(item.application_deadline + 'T23:59:59'),
+      reminderType: item.reminder_at ? 'Reminder' : item.interview_at ? 'Interview' : 'Deadline',
     }))
     .filter((item) => item.reminderDate instanceof Date && !Number.isNaN(item.reminderDate.getTime()))
     .sort((a, b) => a.reminderDate - b.reminderDate)
