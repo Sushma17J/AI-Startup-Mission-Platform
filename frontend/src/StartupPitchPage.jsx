@@ -181,6 +181,17 @@ export default function StartupPitchPage({ token }) {
           setPitchCompleted(Boolean(payload.pitch_completed))
           setEditing(!payload.pitch_completed)
         }
+        try {
+          const showcaseResponse = await fetch(API_BASE_URL + '/api/startup-pitch/showcase', {
+            headers: { Authorization: 'Bearer ' + token },
+          })
+          if (showcaseResponse.ok) {
+            const showcaseData = await showcaseResponse.json()
+            if (!cancelled) setShowcase(showcaseData)
+          }
+        } catch {
+          // Showcase browsing is supplementary; the founder's own pitch remains usable.
+        }
       } catch (loadError) {
         if (!cancelled) setError(loadError.message || 'Unable to load your Startup Pitch.')
       } finally {
@@ -198,6 +209,27 @@ export default function StartupPitchPage({ token }) {
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
+    setSuccess('')
+  }
+
+  function updateCanvasBlock(blockId, value) {
+    setForm((current) => ({
+      ...current,
+      business_model_canvas: {
+        ...current.business_model_canvas,
+        [blockId]: value,
+      },
+    }))
+    setSuccess('')
+  }
+
+  function toggleInvestmentType(investmentType, checked) {
+    setForm((current) => ({
+      ...current,
+      investment_types: checked
+        ? [...current.investment_types, investmentType]
+        : current.investment_types.filter((item) => item !== investmentType),
+    }))
     setSuccess('')
   }
 
@@ -314,6 +346,26 @@ export default function StartupPitchPage({ token }) {
     if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) {
       return 'Add investor details or select Not applicable yet.'
     }
+    if (BUSINESS_CANVAS_BLOCKS.some((block) =>
+      !String(form.business_model_canvas?.[block.id] || '').split(/\\r?\\n/).some((entry) => entry.trim())
+    )) {
+      return 'Complete all nine Business Model Canvas blocks.'
+    }
+    if (!form.funding_not_applicable) {
+      if (!form.funding_stage || !form.funding_amount || Number(form.funding_amount) <= 0
+        || !form.company_valuation || Number(form.company_valuation) <= 0
+        || form.equity_offered_percent === '' || Number(form.equity_offered_percent) < 0
+        || Number(form.equity_offered_percent) > 100 || !form.funding_timeline
+        || !form.investment_types.length || !form.fund_utilisation.length
+        || form.fund_utilisation.some((item) => !item.category.trim() || !item.details.trim() || !item.percentage || Number(item.percentage) <= 0)
+      ) {
+        return 'Complete the funding ask and every fund utilisation entry, or select Not raising funds currently.'
+      }
+      const totalUtilisation = form.fund_utilisation.reduce((total, item) => total + Number(item.percentage || 0), 0)
+      if (Math.abs(totalUtilisation - 100) > 0.001) {
+        return 'Fund utilisation percentages must add up to exactly 100%.'
+      }
+    }
     const missingDocuments = DOCUMENT_TYPES.filter((item) =>
       !uploadedDocumentTypes.has(item.id) && !form.documents_not_applicable.includes(item.id)
     )
@@ -339,14 +391,35 @@ export default function StartupPitchPage({ token }) {
               ? 'innovation'
               : (!form.revenue_not_applicable && !form.revenues.length)
                 ? 'finance'
-                : 'documents'
+                : (BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').trim()))
+                  ? 'business-canvas'
+                  : (!form.funding_not_applicable && (!form.funding_amount || !form.fund_utilisation.length))
+                    ? 'fundraising'
+                    : 'documents'
       setActiveTab(firstProblemTab)
       return
     }
 
     setSaving(true)
     try {
-      const payload = { ...form }
+      const payload = {
+        ...form,
+        funding_amount: form.funding_not_applicable ? null : Number(form.funding_amount),
+        company_valuation: form.funding_not_applicable ? null : Number(form.company_valuation),
+        equity_offered_percent: form.funding_not_applicable ? null : Number(form.equity_offered_percent),
+        investment_types: form.funding_not_applicable ? [] : form.investment_types,
+        fund_utilisation: form.funding_not_applicable ? [] : form.fund_utilisation.map((item) => ({
+          ...item,
+          percentage: Number(item.percentage),
+        })),
+        business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
+          block.id,
+          String(form.business_model_canvas[block.id] || '')
+            .split(/\\r?\\n/)
+            .map((entry) => entry.trim())
+            .filter(Boolean),
+        ])),
+      }
       delete payload.documents
       const response = await fetch(API_BASE_URL + '/api/startup-pitch/', {
         method: 'PUT',
