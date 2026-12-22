@@ -154,7 +154,7 @@ class StartupPitchUpdate(BaseModel):
     product_demo_video_url: str = Field(default="", max_length=1000)
 
     # Funding ask and utilisation.
-    funding_not_applicable: bool = False
+    funding_not_applicable: bool = True
     funding_stage: str = Field(default="", max_length=100)
     funding_amount: Decimal | None = Field(default=None, ge=1, le=999999999999999)
     company_valuation: Decimal | None = Field(default=None, ge=1, le=999999999999999)
@@ -289,7 +289,7 @@ class StartupPitchResponse(BaseModel):
     product_description: str = ""
     product_demo_url: str = ""
     product_demo_video_url: str = ""
-    funding_not_applicable: bool = False
+    funding_not_applicable: bool = True
     funding_stage: str = ""
     funding_amount: Decimal | None = None
     company_valuation: Decimal | None = None
