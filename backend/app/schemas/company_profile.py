@@ -7,11 +7,13 @@ from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
     year_of_registration: int = Field(..., ge=1800, le=2100)
+    about_company: str = Field(..., min_length=5, max_length=5000)
     industry_sector: str = Field(..., min_length=2, max_length=150)
     business_model: str = Field(..., min_length=2, max_length=120)
     vision: str = Field(..., min_length=5, max_length=3000)
     mission: str = Field(..., min_length=5, max_length=3000)
     company_goals: str = Field(..., min_length=5, max_length=5000)
+    sdg_goals: list[int] = Field(default_factory=list, max_length=17)
     company_website: HttpUrl
     linkedin_url: HttpUrl
     social_media_link: HttpUrl | None = None
@@ -31,6 +33,7 @@ class CompanyProfileUpdate(BaseModel):
         "startup_name",
         "industry_sector",
         "business_model",
+        "about_company",
         "vision",
         "mission",
         "company_goals",
@@ -51,6 +54,15 @@ class CompanyProfileUpdate(BaseModel):
         if value > datetime.now().year:
             raise ValueError("Registration year cannot be in the future")
         return value
+
+    @field_validator("sdg_goals")
+    @classmethod
+    def validate_sdg_goals(cls, values: list[int]) -> list[int]:
+        if any(goal < 1 or goal > 17 for goal in values):
+            raise ValueError("Choose only UN Sustainable Development Goals 1 to 17")
+        if len(values) != len(set(values)):
+            raise ValueError("Each UN Sustainable Development Goal can be selected only once")
+        return sorted(values)
 
     @field_validator("contact_email", mode="before")
     @classmethod
@@ -105,11 +117,13 @@ class CompanyProfileResponse(BaseModel):
     startup_name: str
     founder_name: str
     year_of_registration: int | None = None
+    about_company: str | None = None
     industry_sector: str | None = None
     business_model: str | None = None
     vision: str | None = None
     mission: str | None = None
     company_goals: str | None = None
+    sdg_goals: list[int] = Field(default_factory=list)
     company_website: str | None = None
     linkedin_url: str | None = None
     social_media_link: str | None = None
