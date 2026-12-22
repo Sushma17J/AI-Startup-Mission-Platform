@@ -1925,3 +1925,30 @@ main { flex: 1; }
     font-size: 10px;
   }
 }
+
+
+/* Pragyan AI identity on account access pages */
+.auth-brand-link {
+  width: min(100%, 300px);
+  margin: 0 0 22px;
+  display: block;
+  line-height: 0;
+  text-decoration: none;
+}
+.auth-brand-logo {
+  width: 100%;
+  height: auto;
+  max-height: 92px;
+  display: block;
+  object-fit: contain;
+  object-position: left center;
+}
+@media (max-width: 700px) {
+  .auth-brand-link {
+    width: min(100%, 260px);
+    margin-bottom: 18px;
+  }
+  .auth-brand-logo {
+    max-height: 78px;
+  }
+}
