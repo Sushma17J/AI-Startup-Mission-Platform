@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, ForeignKey, Uuid, func
+from sqlalchemy import String, DateTime, ForeignKey, Integer, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -31,6 +31,12 @@ class StartupProfile(Base):
     founder_name: Mapped[str] = mapped_column(
         String(255),
         nullable=False
+    )
+
+    year_of_registration: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+        default=None
     )
 
     created_at: Mapped[datetime] = mapped_column(
