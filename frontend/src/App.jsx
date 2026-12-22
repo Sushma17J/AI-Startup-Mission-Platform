@@ -41,6 +41,7 @@ import {
 } from 'react-router-dom'
 import './App.css'
 import FoundingTeamTab from './FoundingTeamTab.jsx'
+import StartupPitchPage from './StartupPitchPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -1262,7 +1263,7 @@ function AppContent() {
         <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} /></ProtectedRoute>} />
         <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
-        <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Startup Pitch" description="Prepare your short introduction and detailed startup pitch." icon={FileText} /></ProtectedRoute>} />
+        <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><StartupPitchPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
         <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Incubator Discovery" description="Explore incubators and find support for your startup." icon={Compass} /></ProtectedRoute>} />
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Job Openings" description="Discover roles and opportunities relevant to your startup journey." icon={Briefcase} /></ProtectedRoute>} />
