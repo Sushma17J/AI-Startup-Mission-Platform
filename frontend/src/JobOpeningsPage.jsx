@@ -203,9 +203,6 @@ export default function JobOpeningsPage({ token }) {
     setSuccess('')
   }
 
-  const openCount = openings.filter((opening) => (opening.status || 'Open') === 'Open').length
-  const filledCount = openings.filter((opening) => opening.status === 'Filled').length
-  const closedCount = openings.filter((opening) => opening.status === 'Closed').length
   const displayedOpenings = openings
     .map((opening, index) => ({ opening, index }))
     .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? (opening.status || 'Open') !== 'Open' : (opening.status || 'Open') === activeFilter))
@@ -240,12 +237,6 @@ export default function JobOpeningsPage({ token }) {
                 <Plus size={16} /> Add Opening
               </button>
             )}
-          </div>
-
-          <div className="job-opening-summary-grid">
-            <div className="job-opening-summary-card"><strong>{openCount}</strong><span>Open</span></div>
-            <div className="job-opening-summary-card"><strong>{filledCount}</strong><span>Filled</span></div>
-            <div className="job-opening-summary-card"><strong>{closedCount}</strong><span>Closed</span></div>
           </div>
 
           <div className="job-opening-filter-row" role="tablist" aria-label="Filter job openings">
