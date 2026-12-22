@@ -364,7 +364,7 @@ export default function FoundingTeamTab({ token }) {
               <div className="founding-photo-placeholder"><UserRound size={34} /></div>
             )}
             <label className="founding-upload-label" htmlFor={photoId}>
-              Upload profile photo <span className="required-star">*</span>
+              {editing ? 'Upload profile photo' : 'Profile photo'} {editing && <span className="required-star">*</span>}
             </label>
             <input
               className="founding-photo-input"
