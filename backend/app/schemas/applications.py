@@ -88,6 +88,12 @@ class ApplicationStatusUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=3000)
 
 
+class ApplicationFollowUpUpdate(BaseModel):
+    founder_notes: str | None = Field(default=None, max_length=10000)
+    next_action: str | None = Field(default=None, max_length=500)
+    reminder_at: datetime | None = None
+
+
 class ApplicationCommunicationCreate(BaseModel):
     message: str = Field(..., min_length=2, max_length=4000)
     communication_type: Literal["Note", "Email", "Call", "Meeting", "Interview"] = "Note"
