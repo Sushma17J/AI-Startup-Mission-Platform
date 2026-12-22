@@ -1,33 +1,124 @@
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model_validator
 
 
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
-    year_of_registration: int | None = Field(
-        default=None,
-        ge=1800,
-        le=2100
-    )
+    year_of_registration: int = Field(..., ge=1800, le=2100)
+    industry_sector: str = Field(..., min_length=2, max_length=150)
+    business_model: str = Field(..., min_length=2, max_length=120)
+    vision: str = Field(..., min_length=5, max_length=3000)
+    mission: str = Field(..., min_length=5, max_length=3000)
+    company_goals: str = Field(..., min_length=5, max_length=5000)
+    company_website: HttpUrl
+    linkedin_url: HttpUrl
+    social_media_link: HttpUrl | None = None
 
-    @field_validator("startup_name")
+    contact_person_name: str = Field(..., min_length=2, max_length=255)
+    contact_email: EmailStr
+    contact_phone: str = Field(..., min_length=7, max_length=30)
+
+    main_problem: str = Field(..., min_length=5, max_length=5000)
+    secondary_problems: list[str] = Field(..., min_length=1, max_length=10)
+
+    solution_addressed_problems: list[str] = Field(..., min_length=1, max_length=11)
+    solution_brief: str = Field(..., min_length=5, max_length=5000)
+    solution_type: Literal["Service", "Product", "Both"]
+
+    @field_validator(
+        "startup_name",
+        "industry_sector",
+        "business_model",
+        "vision",
+        "mission",
+        "company_goals",
+        "contact_person_name",
+        "main_problem",
+        "solution_brief"
+    )
     @classmethod
-    def clean_startup_name(cls, value: str) -> str:
+    def trim_required_text(cls, value: str) -> str:
         cleaned = value.strip()
-        if len(cleaned) < 2:
-            raise ValueError("Startup name must contain at least 2 non-space characters")
+        if not cleaned:
+            raise ValueError("This field is required")
         return cleaned
 
     @field_validator("year_of_registration")
     @classmethod
-    def validate_registration_year(cls, value: int | None) -> int | None:
-        if value is not None and value > datetime.now().year:
+    def validate_registration_year(cls, value: int) -> int:
+        if value > datetime.now().year:
             raise ValueError("Registration year cannot be in the future")
         return value
+
+    @field_validator("contact_email", mode="before")
+    @classmethod
+    def normalize_contact_email(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("contact_phone")
+    @classmethod
+    def validate_contact_phone(cls, value: str) -> str:
+        cleaned = value.strip()
+        digits = sum(character.isdigit() for character in cleaned)
+        allowed = all(character.isdigit() or character in "+ ()-" for character in cleaned)
+        if not allowed or digits < 7:
+            raise ValueError("Enter a valid phone number")
+        return cleaned
+
+    @field_validator("secondary_problems")
+    @classmethod
+    def clean_secondary_problems(cls, values: list[str]) -> list[str]:
+        cleaned = [value.strip() for value in values]
+        if any(len(value) < 5 for value in cleaned):
+            raise ValueError("Each secondary problem must contain at least 5 characters")
+        return cleaned
+
+    @field_validator("solution_addressed_problems")
+    @classmethod
+    def clean_solution_problem_selections(cls, values: list[str]) -> list[str]:
+        cleaned = [value.strip() for value in values]
+        if any(not value for value in cleaned):
+            raise ValueError("Selected problem descriptions cannot be empty")
+        return cleaned
+
+    @field_validator("social_media_link", mode="before")
+    @classmethod
+    def empty_social_link_to_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def solution_must_reference_entered_problems(self):
+        available = {
+            self.main_problem.casefold(),
+            *(problem.casefold() for problem in self.secondary_problems)
+        }
+        if any(problem.casefold() not in available for problem in self.solution_addressed_problems):
+            raise ValueError("Choose only the main or secondary problems listed above")
+        return self
 
 
 class CompanyProfileResponse(BaseModel):
     startup_name: str
     founder_name: str
     year_of_registration: int | None = None
+    industry_sector: str | None = None
+    business_model: str | None = None
+    vision: str | None = None
+    mission: str | None = None
+    company_goals: str | None = None
+    company_website: str | None = None
+    linkedin_url: str | None = None
+    social_media_link: str | None = None
+    contact_person_name: str | None = None
+    contact_email: str | None = None
+    contact_phone: str | None = None
+    main_problem: str | None = None
+    secondary_problems: list[str] = Field(default_factory=list)
+    solution_addressed_problems: list[str] = Field(default_factory=list)
+    solution_brief: str | None = None
+    solution_type: str | None = None
+    profile_completed: bool = False
