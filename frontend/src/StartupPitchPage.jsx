@@ -142,7 +142,7 @@ function pitchFromApi(payload) {
     business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
       block.id,
       Array.isArray(payload.business_model_canvas?.[block.id])
-        ? payload.business_model_canvas[block.id].join('\\n')
+        ? payload.business_model_canvas[block.id].join('\n')
         : '',
     ])),
     documents_not_applicable: payload.documents_not_applicable || [],
@@ -347,7 +347,7 @@ export default function StartupPitchPage({ token }) {
       return 'Add investor details or select Not applicable yet.'
     }
     if (BUSINESS_CANVAS_BLOCKS.some((block) =>
-      !String(form.business_model_canvas?.[block.id] || '').split(/\\r?\\n/).some((entry) => entry.trim())
+      !String(form.business_model_canvas?.[block.id] || '').split(/\r?\n/).some((entry) => entry.trim())
     )) {
       return 'Complete all nine Business Model Canvas blocks.'
     }
@@ -415,7 +415,7 @@ export default function StartupPitchPage({ token }) {
         business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
           block.id,
           String(form.business_model_canvas[block.id] || '')
-            .split(/\\r?\\n/)
+            .split(/\r?\n/)
             .map((entry) => entry.trim())
             .filter(Boolean),
         ])),
