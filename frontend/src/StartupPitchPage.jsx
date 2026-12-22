@@ -28,10 +28,10 @@ const PITCH_TABS = [
   { id: 'mentors', label: 'Mentors & Stage', icon: Users },
   { id: 'innovation', label: 'Innovation & Competition', icon: Lightbulb },
   { id: 'finance', label: 'Achievements & Finance', icon: TrendingUp },
-  { id: 'investor-materials', label: 'Investor Materials', icon: Video },
-  { id: 'fundraising', label: 'Fundraising', icon: Wallet },
-  { id: 'business-canvas', label: 'Business Model Canvas', icon: PanelsTopLeft },
-  { id: 'documents', label: 'Documents', icon: FileLock2 },
+  { id: 'investor-materials', label: 'Investor Materials', icon: Video, required: true },
+  { id: 'fundraising', label: 'Fundraising', icon: Wallet, required: true },
+  { id: 'business-canvas', label: 'Business Model Canvas', icon: PanelsTopLeft, required: true },
+  { id: 'documents', label: 'Documents', icon: FileLock2, required: true },
 ]
 
 const DOCUMENT_TYPES = [
@@ -105,7 +105,7 @@ const EMPTY_PITCH = {
   product_demo_url: '',
   product_demo_video_url: '',
   fundraising_video_url: '',
-  funding_not_applicable: true,
+  funding_not_applicable: false,
   funding_stage: '',
   funding_amount: '',
   company_valuation: '',
@@ -141,7 +141,7 @@ function pitchFromApi(payload) {
     fund_utilisation: (payload.fund_utilisation || []).map((item) => ({ ...item, percentage: String(item.percentage) })),
     investment_types: payload.investment_types || [],
     investor_types: payload.investor_types || [],
-    funding_not_applicable: payload.funding_not_applicable ?? true,
+    funding_not_applicable: payload.funding_not_applicable ?? false,
     business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
       block.id,
       Array.isArray(payload.business_model_canvas?.[block.id])
@@ -389,6 +389,9 @@ export default function StartupPitchPage({ token }) {
     if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) {
       return 'Add investor details or select Not applicable yet.'
     }
+    if (!uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
+      return 'Upload an Investor Pitch Deck or a Company One-Pager in Investor Materials.'
+    }
     if (BUSINESS_CANVAS_BLOCKS.some((block) =>
       !String(form.business_model_canvas?.[block.id] || '').split(/\r?\n/).some((entry) => entry.trim())
     )) {
@@ -553,7 +556,7 @@ export default function StartupPitchPage({ token }) {
           return (
             <button key={tab.id} type="button" className={activeTab === tab.id ? 'active' : ''} onClick={() => setActiveTab(tab.id)}>
               <Icon size={16} />
-              <span>{tab.label}</span>
+              <span>{tab.label}{tab.required && <span className="pitch-tab-required" aria-label="required"> *</span>}</span>
             </button>
           )
         })}
@@ -831,6 +834,10 @@ export default function StartupPitchPage({ token }) {
                       <p>Share your pitch deck, company overview, team profile and short presentations with signed-in platform users.</p>
                     </div>
                   </div>
+                  <div className="pitch-required-guidance">
+                    <strong>Required:</strong> Upload at least one of your Investor Pitch Deck or Company One-Pager.
+                    Team photos, pitch videos and product demo links are optional.
+                  </div>
                   <div className="pitch-material-sharing-note">
                     <Users size={17} />
                     <span>Presentation materials are available to signed-in platform users.</span>
@@ -839,10 +846,11 @@ export default function StartupPitchPage({ token }) {
                     {INVESTOR_MATERIAL_TYPES.map((material) => {
                       const existingFiles = form.documents.filter((item) => item.document_type === material.id)
                       const busy = Boolean(uploading[material.id])
+                      const requiredMaterial = ['pitch_deck', 'company_one_pager'].includes(material.id)
                       return (
                         <article className="pitch-document-row" key={material.id}>
                           <div className="pitch-document-copy">
-                            <strong>{material.label}</strong>
+                            <strong>{material.label}{requiredMaterial && <span className="required-star"> *</span>}{!requiredMaterial && <span className="pitch-optional-label">Optional</span>}</strong>
                             <small>{material.hint}</small>
                             {existingFiles.map((file) => (
                               <span className="pitch-document-uploaded" key={file.document_id}>
@@ -959,7 +967,7 @@ export default function StartupPitchPage({ token }) {
                 <section className="company-form-card">
                   <div className="company-form-title">
                     <span className="company-section-icon"><Wallet size={18} /></span>
-                    <div><h2>Funding Ask & Investment Details</h2><p>Describe the funding round your startup is currently seeking.</p></div>
+                    <div><h2>Funding Ask & Investment Details <span className="pitch-required-inline">Required</span></h2><p>Complete the funding details or select that your startup is not raising funds at present.</p></div>
                   </div>
                   <div className="pitch-field pitch-field-full pitch-funding-video">
                     <label htmlFor="fundraising-video-url">Funding Ask & Equity Video</label>
@@ -1125,7 +1133,7 @@ export default function StartupPitchPage({ token }) {
                 <div className="pitch-section-heading">
                   <div className="company-form-title">
                     <span className="company-section-icon"><PanelsTopLeft size={18} /></span>
-                    <div><h2>Business Model Canvas</h2><p>Complete the nine building blocks. Enter one item per line; add more lines for additional points.</p></div>
+                    <div><h2>Business Model Canvas <span className="pitch-required-inline">Required</span></h2><p>All nine building blocks are compulsory. Enter one item per line; add more lines for additional points.</p></div>
                   </div>
                   <button type="button" className="pitch-canvas-print-button" onClick={() => window.print()}>Print / Save as PDF</button>
                 </div>
@@ -1155,7 +1163,7 @@ export default function StartupPitchPage({ token }) {
               <section className="company-form-card">
                 <div className="company-form-title">
                   <span className="company-section-icon"><FileLock2 size={18} /></span>
-                  <div><h2>Documents & Verification</h2><p>Upload supporting certificates and company documents for authorised review.</p></div>
+                  <div><h2>Documents & Verification <span className="pitch-required-inline">Required</span></h2><p>For every document below, upload the file or explicitly mark it Not applicable.</p></div>
                 </div>
                 <div className="pitch-document-list">
                   {DOCUMENT_TYPES.map((document) => {
