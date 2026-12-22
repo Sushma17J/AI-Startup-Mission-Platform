@@ -207,6 +207,9 @@ function AuthLayout({ mode, children }) {
     <main className="auth-page">
       <div className="auth-card">
         <section className="auth-form-panel">
+          <Link className="auth-brand-link" to="/" aria-label="Pragyan AI home">
+            <img className="auth-brand-logo" src="/pragyan-ai-logo.webp" alt="Pragyan AI — Grow with Gyan" />
+          </Link>
           <Link className="back-home" to="/">← Back to home</Link>
           <div className="auth-heading">
             <span className="auth-kicker">{isRegister ? 'GET STARTED' : 'WELCOME BACK'}</span>
@@ -371,7 +374,6 @@ function LoginPage({ onLogin }) {
     <AuthLayout mode="login">
       {location.state?.registered && <div className="success-alert" role="status"><CheckCircle2 size={18} /> Account created. Please log in.</div>}
       <form className="auth-form" onSubmit={handleSubmit}>
-        <RequiredNote />
         <label htmlFor="login_email">Email address <span className="required-star">*</span></label>
         <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="login_email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" required aria-required="true" /></div>
 
