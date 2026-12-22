@@ -242,3 +242,32 @@
     font-size: 19px;
   }
 }
+
+
+/* Compact live opening counts; hidden until a role is added */
+.job-opening-count-summary {
+  margin: 2px 0 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.job-opening-count-summary span {
+  min-height: 31px;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e1e9ed;
+  border-radius: 8px;
+  color: #71838e;
+  background: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.job-opening-count-summary strong {
+  color: #29485b;
+  font-size: 12px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
