@@ -497,3 +497,268 @@
     justify-content: flex-start;
   }
 }
+
+
+/* Investor Materials, Fundraising and Business Model Canvas */
+.pitch-material-sharing-note {
+  margin-top: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #dce9e8;
+  border-radius: 9px;
+  color: #34736d;
+  background: #f4faf9;
+  font-size: 10px;
+  font-weight: 700;
+}
+.pitch-document-uploaded {
+  flex-wrap: wrap;
+}
+.pitch-inline-link {
+  padding: 0;
+  border: 0;
+  color: #087e75;
+  background: transparent;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pitch-showcase-list {
+  margin-top: 17px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pitch-showcase-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e3ebef;
+  border-radius: 10px;
+  background: #fbfdfe;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pitch-showcase-card > strong {
+  color: #345267;
+  font-size: 12px;
+}
+.pitch-showcase-card > span {
+  color: #168477;
+  font-size: 10px;
+  font-weight: 700;
+}
+.pitch-showcase-card > p {
+  color: #6d818e;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pitch-showcase-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+}
+.pitch-showcase-links a,
+.pitch-showcase-links button {
+  padding: 7px 9px;
+  border: 1px solid #dce6ea;
+  border-radius: 7px;
+  color: #32776f;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+.pitch-empty-showcase {
+  margin-top: 15px;
+  color: #8797a0;
+  font-size: 10px;
+}
+.pitch-investment-types {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pitch-investment-types > strong {
+  color: #405768;
+  font-size: 11px;
+}
+.pitch-investment-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.pitch-investment-options label {
+  padding: 9px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  color: #607887;
+  background: #fbfdfe;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pitch-investment-options input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #147d78;
+}
+.pitch-fund-total {
+  margin-top: 17px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #dce9e8;
+  border-radius: 9px;
+  color: #536f7c;
+  background: #f5faf9;
+  font-size: 11px;
+  font-weight: 750;
+}
+.pitch-fund-total strong {
+  color: #147d78;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pitch-business-canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.pitch-canvas-block {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e2eaee;
+  border-radius: 10px;
+  background: #fbfdfe;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.pitch-canvas-block-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pitch-canvas-block-heading > span {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #147d78;
+  background: #eaf4f3;
+  font-size: 9px;
+  font-weight: 850;
+}
+.pitch-canvas-block-heading strong {
+  color: #345267;
+  font-size: 11px;
+}
+.pitch-canvas-block > p {
+  min-height: 38px;
+  color: #84959f;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.pitch-canvas-block textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 10px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  outline: none;
+  color: #263f52;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.pitch-canvas-block textarea:focus {
+  border-color: #65bcb3;
+  box-shadow: 0 0 0 3px rgba(15, 155, 142, .09);
+}
+.pitch-canvas-footnote {
+  margin-top: 15px;
+  color: #84959f;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.pitch-canvas-print-button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dce6ea;
+  border-radius: 8px;
+  color: #315a6c;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .pitch-business-canvas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pitch-showcase-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .pitch-business-canvas-grid {
+    grid-template-columns: 1fr;
+  }
+  .pitch-section-heading {
+    align-items: flex-start;
+  }
+  .pitch-canvas-print-button {
+    width: 100%;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #startup-business-canvas-print,
+  #startup-business-canvas-print * {
+    visibility: visible !important;
+  }
+  #startup-business-canvas-print {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #startup-business-canvas-print .pitch-canvas-block textarea {
+    border: 0 !important;
+    min-height: 100px !important;
+    overflow: visible !important;
+    resize: none !important;
+  }
+  #startup-business-canvas-print .pitch-canvas-print-button {
+    display: none !important;
+  }
+}
