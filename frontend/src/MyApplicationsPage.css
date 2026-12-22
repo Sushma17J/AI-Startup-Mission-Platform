@@ -615,3 +615,190 @@
   .application-detail-grid { grid-template-columns: 1fr 1fr; }
   .application-panel, .application-detail-hero { box-shadow: none; break-inside: avoid; }
 }
+
+
+/* Monthly calendar */
+.application-calendar { min-width: 0; }
+.application-calendar-heading,
+.application-calendar-toolbar,
+.application-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.application-calendar-heading { margin-bottom: 20px; }
+.application-calendar-heading h2 { margin: 5px 0 3px; color: #24445a; font-size: 18px; }
+.application-calendar-heading p { margin: 0; color: #82939e; font-size: 10px; line-height: 1.5; }
+.application-calendar-toolbar { margin: 16px 0 12px; }
+.application-calendar-toolbar h3 { margin: 0 0 4px; color: #28485c; font-size: 15px; }
+.application-calendar-toolbar span { color: #91a0a8; font-size: 9px; }
+.application-calendar-nav { justify-content: flex-end; }
+.application-calendar-weekdays,
+.application-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.application-calendar-weekdays {
+  border: 1px solid #e8eef0;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: #f7fafb;
+}
+.application-calendar-weekdays span {
+  padding: 10px 4px;
+  color: #78909c;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+}
+.application-calendar-grid {
+  overflow: hidden;
+  border: 1px solid #e8eef0;
+  border-radius: 0 0 9px 9px;
+}
+.application-calendar-day {
+  min-width: 0;
+  min-height: 104px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  border: 0;
+  border-right: 1px solid #edf1f3;
+  border-bottom: 1px solid #edf1f3;
+  color: #456174;
+  background: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.application-calendar-day:nth-child(7n) { border-right: 0; }
+.application-calendar-day:nth-last-child(-n + 7) { border-bottom: 0; }
+.application-calendar-day:hover { background: #f8fbfb; }
+.application-calendar-day.outside { background: #fafcfc; }
+.application-calendar-day.outside .application-calendar-day-number { color: #b8c2c7; }
+.application-calendar-day.today .application-calendar-day-number {
+  color: #fff;
+  background: #168078;
+}
+.application-calendar-day.selected { box-shadow: inset 0 0 0 2px #6aa69d; background: #f5fbf9; }
+.application-calendar-day-number {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #587282;
+  font-size: 9px;
+  font-weight: 800;
+}
+.application-calendar-day-events { min-width: 0; display: grid; gap: 3px; }
+.calendar-event-chip {
+  min-width: 0;
+  padding: 3px 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  color: #28766e;
+  background: #eaf5f2;
+  font-size: 7px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-event-chip.type-deadline,
+.application-calendar-event-marker.type-deadline,
+.application-event-type.type-deadline { color: #9c7132; background: #fbf3e4; }
+.calendar-event-chip.type-interview,
+.application-calendar-event-marker.type-interview,
+.application-event-type.type-interview { color: #536fa1; background: #eef2fb; }
+.calendar-event-chip.type-meeting,
+.application-calendar-event-marker.type-meeting { color: #76609b; background: #f3eff9; }
+.calendar-event-chip.type-task,
+.application-calendar-event-marker.type-task { color: #397c94; background: #eaf4f8; }
+.calendar-event-chip.type-reminder,
+.application-calendar-event-marker.type-reminder { color: #28766e; background: #eaf5f2; }
+.calendar-event-chip.type-other,
+.application-calendar-event-marker.type-other { color: #697b86; background: #eff3f5; }
+.application-calendar-day-events > small { color: #82949d; font-size: 7px; }
+.application-calendar-agenda { margin-top: 20px; }
+.application-calendar-agenda .application-panel-heading { margin-bottom: 8px; }
+.application-calendar-agenda h3,
+.application-calendar-selected-event h3,
+.application-calendar-form h3 { margin: 5px 0 2px; color: #29495d; font-size: 13px; }
+.application-calendar-event-list { display: grid; gap: 7px; }
+.application-calendar-event-row {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e8eef0;
+  border-radius: 8px;
+  color: #7b909b;
+  background: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.application-calendar-event-row:hover,
+.application-calendar-event-row.active { border-color: #b9d6cf; background: #f7fbfa; }
+.application-calendar-event-marker { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; color: #28766e; background: #d9eee8; }
+.application-calendar-event-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.application-calendar-event-copy strong { overflow: hidden; color: #476577; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.application-calendar-event-copy small { color: #94a3aa; font-size: 8px; }
+.application-calendar-selected-event,
+.application-calendar-form {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e4ecef;
+  border-radius: 10px;
+  background: #fbfdfd;
+}
+.application-calendar-selected-event .application-panel-heading { align-items: flex-start; }
+.application-calendar-selected-event > p {
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #748b97;
+  font-size: 9px;
+}
+.application-calendar-selected-event > p svg { color: #78a09d; }
+.application-calendar-selected-event .application-calendar-description { display: block; white-space: pre-wrap; line-height: 1.6; }
+.application-calendar-selected-event > small { display: block; color: #94a3aa; font-size: 8px; line-height: 1.5; }
+.application-event-type {
+  padding: 5px 8px;
+  border-radius: 20px;
+  color: #28766e;
+  background: #eaf5f2;
+  font-size: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.application-calendar-form { margin: 0 0 17px; background: #fcfefe; }
+.application-calendar-form .application-panel-heading { align-items: center; margin-bottom: 14px; }
+.application-calendar-form .application-field select { width: 100%; }
+@media (max-width: 700px) {
+  .application-calendar-heading { align-items: flex-start; flex-direction: column; }
+  .application-calendar-heading > .application-button { width: 100%; }
+  .application-calendar-toolbar { align-items: flex-start; flex-direction: column; }
+  .application-calendar-nav { width: 100%; justify-content: flex-start; }
+  .application-calendar-day { min-height: 74px; padding: 4px; gap: 3px; }
+  .application-calendar-day-number { width: 20px; height: 20px; font-size: 8px; }
+  .calendar-event-chip { padding: 2px 3px; font-size: 6px; }
+  .application-calendar-weekdays span { padding: 8px 2px; font-size: 8px; }
+  .application-calendar-form { padding: 12px; }
+}
+@media print {
+  .application-calendar-nav,
+  .application-calendar-heading > .application-button,
+  .application-calendar-form,
+  .application-calendar-selected-event .application-form-actions {
+    display: none !important;
+  }
+  .application-calendar-day { min-height: 75px; }
+}
