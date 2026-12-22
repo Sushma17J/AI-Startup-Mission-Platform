@@ -735,7 +735,7 @@ function CompanyProfilePage({ user, token }) {
           <fieldset className="company-profile-fieldset" disabled={fieldDisabled}>
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">01</span>
+                <span className="company-section-icon"><Building2 size={18} /></span>
                 <div>
                   <h2>Company Identity</h2>
                   <p>Official information, business direction and online presence.</p>
@@ -832,6 +832,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
+                <span className="company-section-icon"><UserRound size={18} /></span>
                 <div>
                   <h2>Company Contact Details</h2>
                   <p>How incubators and partners can contact your company.</p>
@@ -858,7 +859,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">02</span>
+                <span className="company-section-icon"><ClipboardList size={18} /></span>
                 <div>
                   <h2>Problem Addressed</h2>
                   <p>Explain the problems your startup is working to solve.</p>
@@ -895,7 +896,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">03</span>
+                <span className="company-section-icon"><Rocket size={18} /></span>
                 <div>
                   <h2>Solution Details</h2>
                   <p>Connect your solution to the problems listed above.</p>
@@ -945,7 +946,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">04</span>
+                <span className="company-section-icon"><Globe size={18} /></span>
                 <div>
                   <h2>Technology &amp; Product Details</h2>
                   <p>Describe the technologies, integrations and product experience behind your solution.</p>
@@ -977,7 +978,7 @@ function CompanyProfilePage({ user, token }) {
 
             <section className="company-form-card">
               <div className="company-form-title">
-                <span className="company-section-number">05</span>
+                <span className="company-section-icon"><FileText size={18} /></span>
                 <div>
                   <h2>References &amp; Customer Validation</h2>
                   <p>Optional supporting evidence, feedback and product links.</p>
