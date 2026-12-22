@@ -161,6 +161,11 @@ class StartupPitchUpdate(BaseModel):
     equity_offered_percent: Decimal | None = Field(default=None, ge=0, le=100)
     funding_timeline: str = Field(default="", max_length=255)
     investment_types: list[Literal["Equity", "Debt", "Convertible", "Grant", "Other"]] = Field(default_factory=list)
+    investor_types: list[Literal[
+        "Angel Investor", "Venture Capital", "Corporate / Strategic",
+        "Impact Investor", "Family Office", "Government Scheme",
+        "Incubator / Accelerator", "Bank / NBFC"
+    ]] = Field(default_factory=list)
     fund_utilisation: list[FundUtilisationRecord] = Field(default_factory=list, max_length=30)
 
     # Standard nine-block Business Model Canvas.
@@ -234,13 +239,13 @@ class StartupPitchUpdate(BaseModel):
             raise ValueError("Add an investor or select Not applicable yet")
 
         if self.funding_not_applicable:
-            if any([self.funding_stage, self.funding_amount, self.company_valuation, self.equity_offered_percent, self.funding_timeline, self.investment_types, self.fund_utilisation]):
+            if any([self.funding_stage, self.funding_amount, self.company_valuation, self.equity_offered_percent, self.funding_timeline, self.investment_types, self.investor_types, self.fund_utilisation]):
                 raise ValueError("Clear funding details when marking fundraising not applicable")
         else:
             if not all([
                 self.funding_stage, self.funding_amount, self.company_valuation,
                 self.equity_offered_percent is not None, self.funding_timeline,
-                self.investment_types, self.fund_utilisation
+                self.investment_types, self.investor_types, self.fund_utilisation
             ]):
                 raise ValueError("Complete the funding ask or select Not raising funds currently")
             total_percentage = sum((item.percentage for item in self.fund_utilisation), Decimal("0"))
@@ -296,6 +301,7 @@ class StartupPitchResponse(BaseModel):
     equity_offered_percent: Decimal | None = None
     funding_timeline: str = ""
     investment_types: list[str] = Field(default_factory=list)
+    investor_types: list[str] = Field(default_factory=list)
     fund_utilisation: list[FundUtilisationRecord] = Field(default_factory=list)
     business_model_canvas: dict = Field(default_factory=lambda: {
         "key_partners": [], "key_activities": [], "key_resources": [],
