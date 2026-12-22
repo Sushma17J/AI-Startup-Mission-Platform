@@ -25,6 +25,14 @@ COMPANY_PROFILE_MIGRATIONS = [
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS secondary_problems JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_addressed_problems JSON NOT NULL DEFAULT '[]'::json",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_brief TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS impact_of_solution TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS technology_stack TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS apis_integrations TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS product_domain VARCHAR(255)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS interface_details TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS customer_feedback TEXT",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS demo_video_link VARCHAR(500)",
+    "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS supporting_links TEXT",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS solution_type VARCHAR(30)"
 ]
 
