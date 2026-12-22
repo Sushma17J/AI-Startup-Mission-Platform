@@ -32,15 +32,46 @@ def get_startup_profile(db: Session, user: User) -> StartupProfile:
     return profile
 
 
+def count_team_genders(founder_details, co_founders, team_members):
+    members = [founder_details or {}, *(co_founders or []), *(team_members or [])]
+    genders = [member.get("gender") for member in members]
+    return {
+        "male_count": genders.count("Male"),
+        "female_count": genders.count("Female"),
+        "other_count": genders.count("Other / Prefer not to say"),
+        "total_team_members": len(members),
+    }
+
+
 def is_founding_team_complete(profile: StartupProfile) -> bool:
+    founder = profile.founder_details or {}
+    co_founders = profile.co_founders or []
     return bool(
-        profile.founder_details
-        and profile.co_founders
+        founder
+        and founder.get("gender")
+        and co_founders
+        and all(member.get("gender") for member in co_founders)
         and profile.intern_total_count is not None
-        and profile.male_count is not None
-        and profile.female_count is not None
         and profile.experience_cards
         and profile.team_openings
+    )
+
+
+def make_founding_team_response(profile: StartupProfile) -> FoundingTeamResponse:
+    counts = count_team_genders(
+        profile.founder_details,
+        profile.co_founders or [],
+        profile.team_members or []
+    )
+    return FoundingTeamResponse(
+        founder_details=profile.founder_details,
+        co_founders=profile.co_founders or [],
+        team_members=profile.team_members or [],
+        intern_total_count=profile.intern_total_count,
+        **counts,
+        experience_cards=profile.experience_cards or [],
+        openings=profile.team_openings or [],
+        profile_completed=is_founding_team_complete(profile)
     )
 
 
@@ -50,16 +81,7 @@ def get_founding_team(
     db: Session = Depends(get_db)
 ):
     profile = get_startup_profile(db, current_user)
-    return FoundingTeamResponse(
-        founder_details=profile.founder_details,
-        co_founders=profile.co_founders or [],
-        intern_total_count=profile.intern_total_count,
-        male_count=profile.male_count,
-        female_count=profile.female_count,
-        experience_cards=profile.experience_cards or [],
-        openings=profile.team_openings or [],
-        profile_completed=is_founding_team_complete(profile)
-    )
+    return make_founding_team_response(profile)
 
 
 @router.put("/", response_model=FoundingTeamResponse)
@@ -71,26 +93,26 @@ def update_founding_team(
     profile = get_startup_profile(db, current_user)
     profile.founder_details = payload.founder_details.model_dump(mode="json")
     profile.co_founders = [member.model_dump(mode="json") for member in payload.co_founders]
+    profile.team_members = [member.model_dump(mode="json") for member in payload.team_members]
     profile.intern_total_count = payload.intern_total_count
-    profile.male_count = payload.male_count
-    profile.female_count = payload.female_count
     profile.experience_cards = [card.model_dump(mode="json") for card in payload.experience_cards]
     profile.team_openings = [opening.model_dump(mode="json") for opening in payload.openings]
+
+    counts = count_team_genders(
+        profile.founder_details,
+        profile.co_founders,
+        profile.team_members
+    )
+    # Keep the existing aggregate columns in sync for reporting compatibility.
+    profile.male_count = counts["male_count"]
+    profile.female_count = counts["female_count"]
+    profile.other_count = counts["other_count"]
 
     db.add(profile)
     db.commit()
     db.refresh(profile)
 
-    return FoundingTeamResponse(
-        founder_details=profile.founder_details,
-        co_founders=profile.co_founders or [],
-        intern_total_count=profile.intern_total_count,
-        male_count=profile.male_count,
-        female_count=profile.female_count,
-        experience_cards=profile.experience_cards or [],
-        openings=profile.team_openings or [],
-        profile_completed=is_founding_team_complete(profile)
-    )
+    return make_founding_team_response(profile)
 
 
 @router.post("/photo")
