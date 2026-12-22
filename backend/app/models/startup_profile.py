@@ -91,6 +91,9 @@ class StartupProfile(Base):
     experience_cards: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
     team_openings: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
 
+    # Complete startup pitch details, including protected document metadata
+    startup_pitch: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
     # Optional references and customer validation
     customer_feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
     demo_video_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
