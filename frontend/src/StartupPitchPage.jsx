@@ -104,6 +104,7 @@ const EMPTY_PITCH = {
   product_description: '',
   product_demo_url: '',
   product_demo_video_url: '',
+  fundraising_video_url: '',
   funding_not_applicable: true,
   funding_stage: '',
   funding_amount: '',
@@ -959,6 +960,11 @@ export default function StartupPitchPage({ token }) {
                   <div className="company-form-title">
                     <span className="company-section-icon"><Wallet size={18} /></span>
                     <div><h2>Funding Ask & Investment Details</h2><p>Describe the funding round your startup is currently seeking.</p></div>
+                  </div>
+                  <div className="pitch-field pitch-field-full pitch-funding-video">
+                    <label htmlFor="fundraising-video-url">Funding Ask & Equity Video</label>
+                    <input id="fundraising-video-url" type="url" value={form.fundraising_video_url} onChange={(event) => updateField('fundraising_video_url', event.target.value)} placeholder="https://..." />
+                    <small>Optional video explaining the funding request, valuation and proposed equity.</small>
                   </div>
                   <label className="pitch-na-toggle">
                     <input
