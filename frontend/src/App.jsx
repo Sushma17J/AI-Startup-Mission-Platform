@@ -432,9 +432,9 @@ const SUSTAINABLE_DEVELOPMENT_GOALS = [
   { id: 17, name: 'Partnerships for the Goals', color: '#19486A' },
 ]
 
-function createEmptyCompanyForm(user) {
+function createEmptyCompanyForm() {
   return {
-    startup_name: user?.startup_name || '',
+    startup_name: '',
     year_of_registration: '',
     about_company: '',
     industry_sector: '',
@@ -446,8 +446,8 @@ function createEmptyCompanyForm(user) {
     company_website: '',
     linkedin_url: '',
     social_media_link: '',
-    contact_person_name: user?.founder_name || '',
-    contact_email: user?.email || '',
+    contact_person_name: '',
+    contact_email: '',
     contact_phone: '',
     main_problem: '',
     secondary_problems: [''],
@@ -465,9 +465,9 @@ function createEmptyCompanyForm(user) {
   }
 }
 
-function companyFormFromApi(payload, user) {
+function companyFormFromApi(payload) {
   return {
-    startup_name: payload.startup_name || user?.startup_name || '',
+    startup_name: payload.profile_completed ? (payload.startup_name || '') : '',
     year_of_registration: payload.year_of_registration ?? '',
     about_company: payload.about_company || '',
     industry_sector: payload.industry_sector || '',
@@ -479,8 +479,8 @@ function companyFormFromApi(payload, user) {
     company_website: payload.company_website || '',
     linkedin_url: payload.linkedin_url || '',
     social_media_link: payload.social_media_link || '',
-    contact_person_name: payload.contact_person_name || user?.founder_name || '',
-    contact_email: payload.contact_email || user?.email || '',
+    contact_person_name: payload.contact_person_name || '',
+    contact_email: payload.contact_email || '',
     contact_phone: payload.contact_phone || '',
     main_problem: payload.main_problem || '',
     secondary_problems: payload.secondary_problems?.length ? payload.secondary_problems : [''],
@@ -499,8 +499,8 @@ function companyFormFromApi(payload, user) {
 }
 
 function CompanyProfilePage({ user, token }) {
-  const [form, setForm] = useState(() => createEmptyCompanyForm(user))
-  const [savedForm, setSavedForm] = useState(() => createEmptyCompanyForm(user))
+  const [form, setForm] = useState(() => createEmptyCompanyForm())
+  const [savedForm, setSavedForm] = useState(() => createEmptyCompanyForm())
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
@@ -521,7 +521,7 @@ function CompanyProfilePage({ user, token }) {
         const payload = await response.json().catch(() => ({}))
         if (!response.ok) throw new Error(getErrorMessage(payload))
 
-        const loadedForm = companyFormFromApi(payload, user)
+        const loadedForm = companyFormFromApi(payload)
         if (!cancelled) {
           setForm(loadedForm)
           setSavedForm(loadedForm)
@@ -691,7 +691,7 @@ function CompanyProfilePage({ user, token }) {
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(getErrorMessage(payload))
 
-      const updatedForm = companyFormFromApi(payload, user)
+      const updatedForm = companyFormFromApi(payload)
       setForm(updatedForm)
       setSavedForm(updatedForm)
       setProfileCompleted(Boolean(payload.profile_completed))
