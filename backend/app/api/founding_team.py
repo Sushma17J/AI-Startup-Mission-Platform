@@ -53,7 +53,6 @@ def is_founding_team_complete(profile: StartupProfile) -> bool:
         and all(member.get("gender") for member in co_founders)
         and profile.intern_total_count is not None
         and profile.experience_cards
-        and profile.team_openings
     )
 
 
@@ -96,7 +95,6 @@ def update_founding_team(
     profile.team_members = [member.model_dump(mode="json") for member in payload.team_members]
     profile.intern_total_count = payload.intern_total_count
     profile.experience_cards = [card.model_dump(mode="json") for card in payload.experience_cards]
-    profile.team_openings = [opening.model_dump(mode="json") for opening in payload.openings]
 
     counts = count_team_genders(
         profile.founder_details,
