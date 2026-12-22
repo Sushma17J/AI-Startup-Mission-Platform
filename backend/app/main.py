@@ -4,6 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.auth import router as auth_router
+from app.api.company_profile import router as company_profile_router
 from app.db.session import engine
 
 
@@ -25,6 +26,11 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])
+app.include_router(
+    company_profile_router,
+    prefix="/api/company-profile",
+    tags=["Company Profile"]
+)
 
 
 @app.get("/")
