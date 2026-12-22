@@ -40,11 +40,13 @@ class StartupProfile(Base):
         nullable=True,
         default=None
     )
+    about_company: Mapped[str | None] = mapped_column(Text, nullable=True)
     industry_sector: Mapped[str | None] = mapped_column(String(150), nullable=True)
     business_model: Mapped[str | None] = mapped_column(String(120), nullable=True)
     vision: Mapped[str | None] = mapped_column(Text, nullable=True)
     mission: Mapped[str | None] = mapped_column(Text, nullable=True)
     company_goals: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sdg_goals: Mapped[list[int]] = mapped_column(JSON, nullable=False, default=list)
     company_website: Mapped[str | None] = mapped_column(String(500), nullable=True)
     linkedin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     social_media_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
