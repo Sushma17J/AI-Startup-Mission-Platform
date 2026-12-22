@@ -53,11 +53,9 @@ function SiteHeader({ user, onLogout }) {
       </Link>
 
       <nav className="top-nav" aria-label="Main navigation">
-        <a href="/#how-it-works">How it works</a>
-        <a href="/#opportunities">Opportunities</a>
         {user ? (
           <>
-            <Link className="nav-dashboard" to="/dashboard"><LayoutDashboard size={16} /> Dashboard</Link>
+            <DashboardNavigation inHeader />
             <button className="nav-logout" type="button" onClick={onLogout}><LogOut size={16} /> Sign out</button>
           </>
         ) : (
@@ -313,15 +311,15 @@ const dashboardModules = [
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
 ]
 
-function DashboardNavigation() {
+function DashboardNavigation({ inHeader = false }) {
   return (
-    <nav className="dashboard-module-nav" aria-label="Founder dashboard navigation">
+    <nav className={`dashboard-module-nav${inHeader ? " dashboard-module-nav-header" : ""}`} aria-label="Founder dashboard navigation">
       {dashboardModules.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === "/dashboard"}
-          className={({ isActive }) => `dashboard-module-link${isActive ? " active" : ""}`}
+          className={({ isActive }) => `dashboard-module-link${inHeader ? " dashboard-module-link-header" : ""}${isActive ? " active" : ""}`}
         >
           <Icon size={17} />
           <span>{label}</span>
@@ -334,7 +332,6 @@ function DashboardNavigation() {
 function FeaturePage({ title, description, icon: Icon }) {
   return (
     <main className="dashboard-page">
-      <DashboardNavigation />
       <div className="dashboard-heading">
         <span className="eyebrow"><Icon size={15} /> FOUNDER WORKSPACE</span>
         <h1>{title}</h1>
@@ -352,10 +349,9 @@ function FeaturePage({ title, description, icon: Icon }) {
   )
 }
 
-function DashboardPage({ user, onLogout }) {
+function DashboardPage({ user }) {
   return (
     <main className="dashboard-page">
-      <DashboardNavigation />
       <div className="dashboard-heading">
         <span className="eyebrow"><LayoutDashboard size={15} /> FOUNDER WORKSPACE</span>
         <h1>Welcome, {user?.founder_name || 'Founder'}.</h1>
@@ -378,7 +374,6 @@ function DashboardPage({ user, onLogout }) {
         </div>
         <span className="coming-soon">NEXT MODULE</span>
       </section>
-      <button className="dashboard-logout" type="button" onClick={onLogout}><LogOut size={17} /> Sign out</button>
     </main>
   )
 }
@@ -447,7 +442,7 @@ function AppContent() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={token ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
-        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} onLogout={handleLogout} /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} /></ProtectedRoute>} />
         <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Company Profile" description="Create and manage your startup’s company information." icon={Building2} /></ProtectedRoute>} />
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="Startup Pitch" description="Prepare your short introduction and detailed startup pitch." icon={FileText} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><FeaturePage title="My Applications" description="Track your incubator applications and their latest status." icon={ClipboardList} /></ProtectedRoute>} />
