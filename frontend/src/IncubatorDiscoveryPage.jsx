@@ -18,16 +18,7 @@ import './IncubatorDiscoveryPage.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
-const CATEGORIES = [
-  'Incubator Programme',
-  'Mentorship',
-  'Advisory',
-  'Investor',
-  'Grant',
-  'Hackathon',
-  'Corporate Collaboration',
-  'Other',
-]
+const INCUBATOR_CATEGORY = 'Incubator Programme'
 
 const ACTIVE_STATUSES = ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Waitlisted']
 
@@ -57,19 +48,6 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function categoryDescription(category) {
-  return {
-    'Incubator Programme': 'Incubation and acceleration support',
-    Mentorship: 'Mentors and domain experts',
-    Advisory: 'Business and specialist advisory',
-    Investor: 'Investor discovery and funding conversations',
-    Grant: 'Government and private grants',
-    Hackathon: 'Government and private hackathons',
-    'Corporate Collaboration': 'Corporate challenges and partnerships',
-    Other: 'Other startup opportunities',
-  }[category] || 'Startup opportunity'
-}
-
 export default function IncubatorDiscoveryPage({ token }) {
   const navigate = useNavigate()
   const [opportunities, setOpportunities] = useState([])
@@ -78,7 +56,6 @@ export default function IncubatorDiscoveryPage({ token }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('All categories')
   const [location, setLocation] = useState('')
   const [domain, setDomain] = useState('')
   const [busyId, setBusyId] = useState('')
@@ -88,10 +65,10 @@ export default function IncubatorDiscoveryPage({ token }) {
     setError('')
     try {
       const [opportunityData, applicationData] = await Promise.all([
-        request(token, '/api/opportunities/'),
+        request(token, '/api/opportunities/?category=Incubator%20Programme'),
         request(token, '/api/applications/'),
       ])
-      setOpportunities(opportunityData)
+      setOpportunities(opportunityData.filter((item) => item.category === INCUBATOR_CATEGORY))
       setApplications(applicationData)
     } catch (loadError) {
       setError(loadError.message || 'Unable to load published opportunities.')
@@ -109,15 +86,14 @@ export default function IncubatorDiscoveryPage({ token }) {
     const matchesSearch = !searchText || [
       item.title, item.organisation_name, item.category, item.description, item.domain, item.location,
     ].filter(Boolean).some((value) => value.toLowerCase().includes(searchText))
-    const matchesCategory = category === 'All categories' || item.category === category
     const matchesLocation = !location.trim() || (item.location || '').toLowerCase().includes(location.trim().toLowerCase())
     const matchesDomain = !domain.trim() || (item.domain || '').toLowerCase().includes(domain.trim().toLowerCase())
-    return matchesSearch && matchesCategory && matchesLocation && matchesDomain
-  }), [opportunities, search, category, location, domain])
+    return matchesSearch && matchesLocation && matchesDomain
+  }), [opportunities, search, location, domain])
 
   const activeApplicationCount = applications.filter((item) => ACTIVE_STATUSES.includes(item.status)).length
-  const investorCount = opportunities.filter((item) => item.category === 'Investor').length
-  const grantCount = opportunities.filter((item) => item.category === 'Grant').length
+  const programmesWithSupport = opportunities.filter((item) => item.funding_support || item.funding_amount).length
+  const upcomingDeadlines = opportunities.filter((item) => item.application_deadline && new Date(item.application_deadline) >= new Date(new Date().toDateString())).length
 
   function updateOpportunityApplication(opportunityId, application) {
     setOpportunities((current) => current.map((item) => item.id === opportunityId ? {
@@ -177,8 +153,8 @@ export default function IncubatorDiscoveryPage({ token }) {
       <div className="incubator-discovery-heading">
         <div>
           <span className="application-eyebrow"><Compass size={14} /> FOUNDER WORKSPACE</span>
-          <h1>Opportunity Discovery</h1>
-          <p>Discover programmes, mentors, investors, grants, hackathons and corporate partnerships published by organisations.</p>
+          <h1>Incubator Discovery</h1>
+          <p>Find incubation and acceleration programmes published by incubators to support your startup journey.</p>
         </div>
         <button type="button" className="application-button secondary" onClick={() => navigate('/my-applications')}>My Applications <ArrowUpRight size={14} /></button>
       </div>
@@ -189,23 +165,22 @@ export default function IncubatorDiscoveryPage({ token }) {
       <section className="incubator-discovery-stats">
         <article><span><Compass size={17} /></span><strong>{opportunities.length}</strong><small>Published opportunities</small></article>
         <article><span><Users size={17} /></span><strong>{activeApplicationCount}</strong><small>Your active applications</small></article>
-        <article><span><Building2 size={17} /></span><strong>{investorCount}</strong><small>Active investor listings</small></article>
-        <article><span><CheckCircle2 size={17} /></span><strong>{grantCount}</strong><small>Grant opportunities</small></article>
+        <article><span><Building2 size={17} /></span><strong>{programmesWithSupport}</strong><small>Programmes with support</small></article>
+        <article><span><CalendarDays size={17} /></span><strong>{upcomingDeadlines}</strong><small>Upcoming deadlines</small></article>
       </section>
 
       <section className="application-panel incubator-discovery-browser">
         <div className="application-panel-heading">
           <div>
             <span className="application-eyebrow">EXPLORE THE STARTUP ECOSYSTEM</span>
-            <h2>Find an opportunity</h2>
-            <p>Only published listings appear here. New listings appear after an organisation publishes them.</p>
+            <h2>Find an incubator programme</h2>
+            <p>Only published incubation and acceleration programmes appear here.</p>
           </div>
           <span className="application-count">{filteredOpportunities.length} results</span>
         </div>
 
         <div className="incubator-discovery-filters">
-          <label className="application-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, organisation or support" /></label>
-          <label className="incubator-filter-control"><Filter size={14} /><select value={category} onChange={(event) => setCategory(event.target.value)}><option>All categories</option>{CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label className="application-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search programme, incubator or support" /></label>
           <label className="incubator-filter-control"><MapPin size={14} /><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" /></label>
           <label className="incubator-filter-control incubator-filter-domain"><Building2 size={14} /><input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="Domain / industry" /></label>
         </div>
@@ -252,15 +227,15 @@ export default function IncubatorDiscoveryPage({ token }) {
         ) : (
           <div className="application-empty-state">
             <span className="application-empty-icon"><Compass size={23} /></span>
-            <h3>{opportunities.length ? 'No matching opportunities' : 'No published opportunities yet'}</h3>
-            <p>{opportunities.length ? 'Try changing the category, location or domain filters.' : 'When an incubator or organisation publishes a programme, it will appear here automatically.'}</p>
-            {opportunities.length > 0 && <button type="button" className="application-button secondary" onClick={() => { setSearch(''); setCategory('All categories'); setLocation(''); setDomain('') }}>Clear filters</button>}
+            <h3>{opportunities.length ? 'No matching programmes' : 'No published incubator programmes yet'}</h3>
+            <p>{opportunities.length ? 'Try changing the search, location or domain filters.' : 'When an incubator publishes an incubation or acceleration programme, it will appear here.'}</p>
+            {opportunities.length > 0 && <button type="button" className="application-button secondary" onClick={() => { setSearch(''); setLocation(''); setDomain('') }}>Clear filters</button>}
           </div>
         )}
       </section>
 
       <div className="incubator-discovery-bottom-link">
-        <span>{categoryDescription(category === 'All categories' ? 'Incubator Programme' : category)}</span>
+        <span>Incubation and acceleration support</span>
         <button type="button" onClick={() => navigate('/my-applications')}>View application IDs and status <ArrowUpRight size={14} /></button>
       </div>
     </main>
