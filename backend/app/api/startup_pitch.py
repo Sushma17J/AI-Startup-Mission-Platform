@@ -347,7 +347,7 @@ def download_pitch_document(
                 media_type=document.get("content_type", "application/octet-stream"),
                 filename=document.get("original_filename", "startup-document"),
                 content_disposition_type="attachment",
-                headers={"Cache-Control": "private, no-store"}
+                headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
             )
 
     raise HTTPException(status_code=404, detail="Document not found")
