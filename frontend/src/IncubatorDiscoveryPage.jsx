@@ -193,7 +193,7 @@ export default function IncubatorDiscoveryPage({ token }) {
           <div className="application-empty-state" role="alert">
             <span className="application-empty-icon"><AlertCircle size={23} /></span>
             <h3>Could not load incubator programmes</h3>
-            <p>{'{error || "Check your connection and try again."}'}</p>
+            <p>{error || 'Check your connection and try again.'}</p>
             <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
           </div>
         ) : filteredOpportunities.length ? (
