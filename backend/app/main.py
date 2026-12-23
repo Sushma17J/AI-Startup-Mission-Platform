@@ -1,8 +1,5 @@
-from pathlib import Path
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -71,11 +68,6 @@ app.include_router(
     prefix="/api/opportunities",
     tags=["Startup Opportunities"]
 )
-
-UPLOAD_ROOT = Path(__file__).resolve().parents[1] / "uploads"
-UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=UPLOAD_ROOT), name="uploads")
-
 
 @app.get("/")
 def home():
