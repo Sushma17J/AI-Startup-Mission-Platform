@@ -989,7 +989,7 @@ function CompanyProfilePage({ user, token }) {
                   <label htmlFor="company_registration_year">Year of registration <span className="required-star">*</span></label>
                   <div className="company-year-input">
                     <CalendarDays size={17} />
-                    <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateRegistrationYear(event.target.value)} placeholder="e.g. 2024" aria-describedby="company-registration-year-hint" required />
+                    <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateRegistrationYear(event.target.value)} placeholder="e.g. 2024" required />
                   </div>
                   
                 </div>
