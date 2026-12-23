@@ -1,7 +1,9 @@
+import re
 import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -23,6 +25,11 @@ ALLOWED_PHOTO_TYPES = {
 
 
 def get_startup_profile(db: Session, user: User) -> StartupProfile:
+    if (user.role or "").lower() != "startup":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This founding team belongs to a startup founder account."
+        )
     profile = db.query(StartupProfile).filter(StartupProfile.user_id == user.id).first()
     if profile is None:
         raise HTTPException(
@@ -90,6 +97,18 @@ def update_founding_team(
     db: Session = Depends(get_db)
 ):
     profile = get_startup_profile(db, current_user)
+    owner_directory = (UPLOAD_ROOT / str(current_user.id)).resolve()
+    photo_members = [payload.founder_details, *payload.co_founders]
+    for member in photo_members:
+        photo_url = member.photo_url
+        filename = Path(photo_url).name
+        is_new_url = photo_url == f"/api/founding-team/photo/{filename}"
+        is_legacy_url = photo_url == f"/uploads/founding_team/{current_user.id}/{filename}"
+        if not (is_new_url or is_legacy_url) or not re.fullmatch(r"[a-f0-9]{32}\.(jpg|png|webp)", filename):
+            raise HTTPException(status_code=422, detail="Upload a profile photo belonging to your own founder account.")
+        photo_path = (owner_directory / filename).resolve()
+        if photo_path.parent != owner_directory or not photo_path.is_file():
+            raise HTTPException(status_code=422, detail="A selected team photo is unavailable. Upload it again.")
     profile.founder_details = payload.founder_details.model_dump(mode="json")
     profile.co_founders = [member.model_dump(mode="json") for member in payload.co_founders]
     profile.team_members = [member.model_dump(mode="json") for member in payload.team_members]
@@ -116,9 +135,11 @@ def update_founding_team(
 @router.post("/photo")
 async def upload_founding_team_photo(
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
-    if file.content_type not in ALLOWED_PHOTO_TYPES:
+    get_startup_profile(db, current_user)
+    if (file.content_type or "").lower() not in ALLOWED_PHOTO_TYPES:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="Upload a JPG, PNG or WEBP image."
@@ -136,7 +157,7 @@ async def upload_founding_team_photo(
             detail="Each photo must be 5 MB or smaller."
         )
 
-    extension, signature_check = ALLOWED_PHOTO_TYPES[file.content_type]
+    extension, signature_check = ALLOWED_PHOTO_TYPES[(file.content_type or '').lower()]
     if not signature_check(contents):
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
@@ -150,5 +171,32 @@ async def upload_founding_team_photo(
     destination.write_bytes(contents)
 
     return {
-        "photo_url": f"/uploads/founding_team/{current_user.id}/{filename}"
+        "photo_url": f"/api/founding-team/photo/{filename}"
     }
+
+
+@router.get("/photo/{filename}")
+def download_founding_team_photo(
+    filename: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_startup_profile(db, current_user)
+    if not re.fullmatch(r"[a-f0-9]{32}\.(jpg|png|webp)", filename):
+        raise HTTPException(status_code=404, detail="Team photo not found.")
+
+    owner_directory = (UPLOAD_ROOT / str(current_user.id)).resolve()
+    file_path = (owner_directory / filename).resolve()
+    if file_path.parent != owner_directory or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Team photo not found.")
+
+    media_type = {
+        ".jpg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }[file_path.suffix]
+    return FileResponse(
+        file_path,
+        media_type=media_type,
+        headers={"Cache-Control": "private, no-store"},
+    )
