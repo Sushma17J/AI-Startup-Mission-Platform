@@ -46,7 +46,7 @@ def get_current_user(
 ) -> User:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentication is required or the access token is invalid",
+        detail="Please sign in again to continue.",
         headers={"WWW-Authenticate": "Bearer"}
     )
 
