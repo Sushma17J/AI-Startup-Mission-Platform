@@ -17,6 +17,9 @@ class StartupApplication(Base):
     startup_profile_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("startup_profiles.id", ondelete="CASCADE"), nullable=False, index=True
     )
+    opportunity_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("startup_opportunities.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     application_number: Mapped[str] = mapped_column(String(40), unique=True, index=True, nullable=False)
     incubator_name: Mapped[str] = mapped_column(String(255), nullable=False)
