@@ -46,6 +46,7 @@ import StartupPitchPage from './StartupPitchPage.jsx'
 import JobOpeningsPage from './JobOpeningsPage.jsx'
 import MyApplicationsPage from './MyApplicationsPage.jsx'
 import IncubatorDiscoveryPage from './IncubatorDiscoveryPage.jsx'
+import ManageOpportunitiesPage from './ManageOpportunitiesPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -62,7 +63,8 @@ function SiteHeader({ user, onLogout }) {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState('')
 
-  const matchingModules = dashboardModules.filter((module) =>
+  const visibleModules = user?.role === 'startup' ? dashboardModules : partnerModules
+  const matchingModules = visibleModules.filter((module) =>
     module.label.toLowerCase().includes(searchValue.trim().toLowerCase())
   )
 
@@ -81,21 +83,21 @@ function SiteHeader({ user, onLogout }) {
     }
   }
 
-  const initials = user?.founder_name
-    ? user.founder_name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
-    : 'FO'
+  const accountLabel = user?.role === 'startup' ? (user?.founder_name || 'Founder') : (user?.organisation_name || 'Organisation')
+  const initials = accountLabel.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  const workspaceHome = user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'
 
   return (
     <header className="site-header">
       <div className="header-main">
         <div className="header-brand-area">
-          <Link className="brand" to={user ? "/dashboard" : "/"} aria-label="AI Startup Mission Platform home">
+          <Link className="brand" to={user ? workspaceHome : "/"} aria-label="AI Startup Mission Platform home">
             <img className="brand-pragyan-logo" src={PRAGYAN_LOGO_SRC} alt="Pragyan AI — Grow with Gyan" />
           </Link>
 
           {user && (
             <div className="header-breadcrumb">
-              <span>Founder</span>
+              <span>{user.role === 'startup' ? 'Founder' : 'Organisation'}</span>
               <ChevronRight size={14} />
               <strong>Workspace</strong>
             </div>
@@ -132,8 +134,8 @@ function SiteHeader({ user, onLogout }) {
             <div className="header-user">
               <span className="header-avatar">{initials}</span>
               <span className="header-user-copy">
-                <strong>{user.founder_name}</strong>
-                <small>Startup Founder</small>
+                <strong>{accountLabel}</strong>
+                <small>{user.role === 'startup' ? 'Startup Founder' : 'Organisation Partner'}</small>
               </span>
             </div>
 
@@ -150,7 +152,7 @@ function SiteHeader({ user, onLogout }) {
         )}
       </div>
 
-      {user && <DashboardNavigation />}
+      {user && <DashboardNavigation user={user} />}
     </header>
   )
 }
@@ -264,7 +266,16 @@ function RequiredNote() {
 
 function RegisterPage() {
   const navigate = useNavigate()
-  const [form, setForm] = useState({ founder_name: '', startup_name: '', email: '', password: '' })
+  const [accountType, setAccountType] = useState('startup')
+  const [form, setForm] = useState({
+    founder_name: '',
+    startup_name: '',
+    organisation_name: '',
+    organisation_website: '',
+    organisation_location: '',
+    email: '',
+    password: '',
+  })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -276,23 +287,36 @@ function RegisterPage() {
     event.preventDefault()
     setError('')
 
-    if (!form.founder_name.trim() || !form.startup_name.trim() || !form.email.trim() || !form.password) {
+    const isStartup = accountType === 'startup'
+    if (!form.email.trim() || !form.password ||
+      (isStartup && (!form.founder_name.trim() || !form.startup_name.trim())) ||
+      (!isStartup && !form.organisation_name.trim())) {
       setError('Please complete every required field.')
       return
     }
-    if (form.founder_name.trim().length < 2 || form.startup_name.trim().length < 2) {
+    if (isStartup && (form.founder_name.trim().length < 2 || form.startup_name.trim().length < 2)) {
       setError('Founder name and startup name must each contain at least 2 characters.')
+      return
+    }
+    if (!isStartup && form.organisation_name.trim().length < 2) {
+      setError('Organisation name must contain at least 2 characters.')
       return
     }
 
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/${isStartup ? 'register' : 'register-organisation'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(isStartup ? {
           founder_name: form.founder_name.trim(),
           startup_name: form.startup_name.trim(),
+          email: form.email.trim().toLowerCase(),
+          password: form.password,
+        } : {
+          organisation_name: form.organisation_name.trim(),
+          organisation_website: form.organisation_website.trim() || null,
+          organisation_location: form.organisation_location.trim() || null,
           email: form.email.trim().toLowerCase(),
           password: form.password,
         }),
@@ -310,12 +334,29 @@ function RegisterPage() {
   return (
     <AuthLayout mode="register">
       <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="account-type-switch" role="group" aria-label="Choose account type">
+          <button type="button" className={accountType === 'startup' ? 'active' : ''} onClick={() => setAccountType('startup')}>Startup Founder</button>
+          <button type="button" className={accountType === 'organisation' ? 'active' : ''} onClick={() => setAccountType('organisation')}>Incubator / Organisation</button>
+        </div>
         <RequiredNote />
-        <label htmlFor="founder_name">Founder name <span className="required-star">*</span></label>
-        <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} required aria-required="true" /></div>
-
-        <label htmlFor="startup_name">Startup name <span className="required-star">*</span></label>
-        <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} required aria-required="true" /></div>
+        {accountType === 'startup' ? (
+          <>
+            <label htmlFor="founder_name">Founder name <span className="required-star">*</span></label>
+            <div className="input-wrap"><UserRound className="field-icon" size={17} /><input id="founder_name" name="founder_name" value={form.founder_name} onChange={updateField} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={255} required aria-required="true" /></div>
+            <label htmlFor="startup_name">Startup name <span className="required-star">*</span></label>
+            <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="startup_name" name="startup_name" value={form.startup_name} onChange={updateField} placeholder="Enter your startup name" minLength={2} maxLength={255} required aria-required="true" /></div>
+          </>
+        ) : (
+          <>
+            <label htmlFor="organisation_name">Organisation / incubator name <span className="required-star">*</span></label>
+            <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="organisation_name" name="organisation_name" value={form.organisation_name} onChange={updateField} placeholder="Enter organisation name" minLength={2} maxLength={255} required aria-required="true" /></div>
+            <label htmlFor="organisation_website">Organisation website</label>
+            <div className="input-wrap"><Globe className="field-icon" size={17} /><input id="organisation_website" name="organisation_website" type="url" value={form.organisation_website} onChange={updateField} placeholder="https://..." /></div>
+            <label htmlFor="organisation_location">Location</label>
+            <div className="input-wrap"><Building2 className="field-icon" size={17} /><input id="organisation_location" name="organisation_location" value={form.organisation_location} onChange={updateField} placeholder="City, state" /></div>
+            <p className="organisation-registration-note">Organisation accounts can publish incubator programmes, mentorship, advisory, investor, grant, hackathon and corporate collaboration opportunities.</p>
+          </>
+        )}
 
         <label htmlFor="register_email">Email address <span className="required-star">*</span></label>
         <div className="input-wrap"><Mail className="field-icon" size={17} /><input id="register_email" name="email" type="email" value={form.email} onChange={updateField} placeholder="you@example.com" autoComplete="email" required aria-required="true" /></div>
@@ -326,7 +367,7 @@ function RegisterPage() {
 
         {error && <div className="form-alert" role="alert">{error}</div>}
         <button className="button-primary auth-submit" type="submit" disabled={loading}>
-          {loading ? 'Creating account…' : 'Create founder account'} {!loading && <ArrowRight size={18} />}
+          {loading ? 'Creating account…' : accountType === 'startup' ? 'Create founder account' : 'Create organisation account'} {!loading && <ArrowRight size={18} />}
         </button>
         <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
       </form>
@@ -359,7 +400,7 @@ function LoginPage({ onLogin }) {
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(getErrorMessage(payload))
       onLogin(payload)
-      navigate('/dashboard', { replace: true })
+      navigate(payload.user?.role === 'startup' ? '/dashboard' : '/manage-opportunities', { replace: true })
     } catch (requestError) {
       setError(requestError.message || 'Unable to log in.')
     } finally {
@@ -396,14 +437,19 @@ const dashboardModules = [
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
 ]
 
-function DashboardNavigation() {
+const partnerModules = [
+  { to: "/manage-opportunities", label: "Manage Opportunities", icon: Building2 },
+]
+
+function DashboardNavigation({ user }) {
+  const modules = user?.role === 'startup' ? dashboardModules : partnerModules
   return (
-    <nav className="workspace-nav" aria-label="Founder workspace navigation">
-      {dashboardModules.map(({ to, label, icon: Icon }) => (
+    <nav className="workspace-nav" aria-label={user?.role === 'startup' ? 'Founder workspace navigation' : 'Organisation workspace navigation'}>
+      {modules.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
-          end={to === "/dashboard"}
+          end={to === "/dashboard" || to === "/manage-opportunities"}
           className={({ isActive }) => `workspace-nav-link${isActive ? " active" : ""}`}
         >
           <Icon size={17} />
@@ -1197,9 +1243,12 @@ function DashboardPage({ user }) {
   )
 }
 
-function ProtectedRoute({ token, user, loading, children }) {
+function ProtectedRoute({ token, user, loading, children, allowedRoles }) {
   if (!token) return <Navigate to="/login" replace />
   if (loading || !user) return <div className="loading-screen">Loading your workspace…</div>
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={user.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace />
+  }
   return children
 }
 
@@ -1259,15 +1308,16 @@ function AppContent() {
       <SiteHeader user={user} onLogout={handleLogout} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/register" element={token ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
-        <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />} />
-        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading}><DashboardPage user={user} /></ProtectedRoute>} />
-        <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
-        <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading}><StartupPitchPage token={token} /></ProtectedRoute>} />
-        <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading}><MyApplicationsPage token={token} /></ProtectedRoute>} />
+        <Route path="/register" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <RegisterPage />} />
+        <Route path="/login" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <LoginPage onLogin={handleLogin} />} />
+        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><DashboardPage user={user} /></ProtectedRoute>} />
+        <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
+        <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><StartupPitchPage token={token} /></ProtectedRoute>} />
+        <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications/:applicationId" element={<ProtectedRoute token={token} user={user} loading={authLoading}><MyApplicationsPage token={token} /></ProtectedRoute>} />
-        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
-        <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading}><JobOpeningsPage token={token} /></ProtectedRoute>} />
+        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
+        <Route path="/manage-opportunities" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['incubator', 'investor', 'government', 'admin']}><ManageOpportunitiesPage token={token} user={user} /></ProtectedRoute>} />
+        <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <footer className="site-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Empowering founders to build what’s next.</span></footer>
