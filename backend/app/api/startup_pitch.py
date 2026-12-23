@@ -1,8 +1,12 @@
 import re
 import uuid
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from decimal import Decimal
+
+from PIL import Image, UnidentifiedImageError
+from pypdf import PdfReader
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
@@ -154,6 +158,31 @@ async def upload_pitch_document(
     )
     if not signature_valid:
         raise HTTPException(status_code=415, detail="The file content does not match its file type.")
+
+    if content_type == "application/pdf":
+        try:
+            reader = PdfReader(BytesIO(contents), strict=True)
+            if reader.is_encrypted or not 1 <= len(reader.pages) <= 300:
+                raise ValueError("Unsupported PDF")
+        except Exception as pdf_error:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="The uploaded file is not a readable PDF or exceeds the 300-page limit."
+            ) from pdf_error
+    else:
+        expected_format = {"image/jpeg": "JPEG", "image/png": "PNG"}[content_type]
+        try:
+            with Image.open(BytesIO(contents)) as image:
+                if image.format != expected_format or image.width * image.height > 25_000_000:
+                    raise ValueError("Unsupported image format or dimensions")
+                image.verify()
+            with Image.open(BytesIO(contents)) as image:
+                image.load()
+        except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as image_error:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="The uploaded image could not be decoded as a safe image."
+            ) from image_error
 
     profile = get_startup_profile(db, current_user)
     current_data = profile.startup_pitch or {}
