@@ -8,7 +8,6 @@ import {
   Clock3,
   Compass,
   ExternalLink,
-  Filter,
   MapPin,
   Search,
   Users,
@@ -91,7 +90,8 @@ export default function IncubatorDiscoveryPage({ token }) {
     return matchesSearch && matchesLocation && matchesDomain
   }), [opportunities, search, location, domain])
 
-  const activeApplicationCount = applications.filter((item) => ACTIVE_STATUSES.includes(item.status)).length
+  const incubatorOpportunityIds = new Set(opportunities.map((item) => item.id))
+  const activeApplicationCount = applications.filter((item) => incubatorOpportunityIds.has(item.opportunity_id) && ACTIVE_STATUSES.includes(item.status)).length
   const programmesWithSupport = opportunities.filter((item) => item.funding_support || item.funding_amount).length
   const upcomingDeadlines = opportunities.filter((item) => item.application_deadline && new Date(item.application_deadline) >= new Date(new Date().toDateString())).length
 
@@ -149,7 +149,7 @@ export default function IncubatorDiscoveryPage({ token }) {
   }
 
   return (
-    <main className="incubator-discovery-page">
+    <main className="incubator-discovery-page incubator-programme-discovery-page">
       <div className="incubator-discovery-heading">
         <div>
           <span className="application-eyebrow"><Compass size={14} /> FOUNDER WORKSPACE</span>
