@@ -599,7 +599,7 @@ export default function FoundingTeamTab({ token }) {
         </form>
       )}
 
-      {error && !/(authentication is required|access token is invalid)/i.test(error) && (
+      {error && !/please sign in again/i.test(error) && (
         <div className="form-alert company-feedback" role="alert">{error}</div>
       )}
       {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
