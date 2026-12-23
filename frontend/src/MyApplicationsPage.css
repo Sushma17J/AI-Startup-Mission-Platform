@@ -802,3 +802,7 @@
   }
   .application-calendar-day { min-height: 75px; }
 }
+
+
+.application-card-dates .deadline-soon { color: #a47736; font-weight: 800; }
+.application-card-dates .deadline-overdue { color: #ad5a58; font-weight: 800; }
