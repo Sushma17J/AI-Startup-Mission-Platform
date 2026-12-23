@@ -981,7 +981,7 @@ function CompanyProfilePage({ user, token }) {
                     <CalendarDays size={17} />
                     <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateRegistrationYear(event.target.value)} placeholder="e.g. 2024" aria-describedby="company-registration-year-hint" required />
                   </div>
-                  <small id="company-registration-year-hint">Latest allowed year: {new Date().getFullYear()}. Future years cannot be selected.</small>
+                  
                 </div>
 
                 <div className="company-field company-field-full">
