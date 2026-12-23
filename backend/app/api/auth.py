@@ -14,6 +14,7 @@ from app.models.startup_profile import StartupProfile
 from app.models.users import User
 from app.schemas.auth import (
     LoginRequest,
+    PartnerRegisterRequest,
     StartupRegisterRequest,
     TokenResponse,
     UserResponse
@@ -30,8 +31,11 @@ def serialize_user(user: User) -> UserResponse:
         id=user.id,
         email=user.email,
         role=user.role,
-        founder_name=profile.founder_name,
-        startup_name=profile.startup_name,
+        founder_name=profile.founder_name if profile else None,
+        startup_name=profile.startup_name if profile else None,
+        organisation_name=user.organisation_name,
+        organisation_website=user.organisation_website,
+        organisation_location=user.organisation_location,
         created_at=user.created_at
     )
 
@@ -113,6 +117,44 @@ def register_startup(
             detail="An account with this email already exists"
         )
 
+    return serialize_user(user)
+
+
+@router.post(
+    "/register-organisation",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def register_organisation(
+    payload: PartnerRegisterRequest,
+    db: Session = Depends(get_db)
+):
+    email = str(payload.email).strip().lower()
+    existing_user = db.scalar(select(User).where(User.email == email))
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists"
+        )
+
+    user = User(
+        email=email,
+        hashed_password=hash_password(payload.password),
+        role="incubator",
+        organisation_name=payload.organisation_name,
+        organisation_website=str(payload.organisation_website) if payload.organisation_website else None,
+        organisation_location=payload.organisation_location,
+    )
+    try:
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists"
+        )
     return serialize_user(user)
 
 
