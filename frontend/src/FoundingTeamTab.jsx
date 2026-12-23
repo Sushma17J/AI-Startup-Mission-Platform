@@ -74,7 +74,7 @@ function foundingTeamFormFromApi(payload) {
     intern_total_count: payload.intern_total_count ?? '',
     team_members: payload.team_members || [],
     experience_cards: payload.experience_cards?.length
-      ? payload.experience_cards.map(({ number_of_people, ...card }) => card)
+      ? payload.experience_cards.map((card) => ({ ...card }))
       : empty.experience_cards,
   }
 }
