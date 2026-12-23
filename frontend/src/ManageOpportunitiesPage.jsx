@@ -74,6 +74,8 @@ function formatDate(value) {
 export default function ManageOpportunitiesPage({ token, user }) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -85,12 +87,14 @@ export default function ManageOpportunitiesPage({ token, user }) {
 
   async function loadRecords() {
     setLoading(true)
+    setLoadFailed(false)
     setError('')
     try {
       const data = await apiRequest(token, '/api/opportunities/mine')
       setRecords(data)
     } catch (loadError) {
       setError(loadError.message || 'Unable to load your opportunities.')
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -98,7 +102,7 @@ export default function ManageOpportunitiesPage({ token, user }) {
 
   useEffect(() => {
     loadRecords()
-  }, [token])
+  }, [token, reloadCount])
 
   const filteredRecords = useMemo(() => records.filter((record) => {
     const matchesSearch = !search.trim() || [
@@ -220,7 +224,7 @@ export default function ManageOpportunitiesPage({ token, user }) {
         <button type="button" className="application-button primary" onClick={openNewForm}><Plus size={16} /> Add opportunity</button>
       </div>
 
-      {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {error && !loadFailed && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       {success && <div className="application-success" role="status"><CheckCircle2 size={16} /> {success}</div>}
 
       <section className="manage-opportunity-stats">
@@ -272,7 +276,14 @@ export default function ManageOpportunitiesPage({ token, user }) {
           <label className="application-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your listings" /></label>
           <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status"><option>All</option><option>Draft</option><option>Published</option><option>Closed</option></select>
         </div>
-        {loading ? <div className="application-loading">Loading your opportunities…</div> : filteredRecords.length ? (
+        {loading ? <div className="application-loading">Loading your opportunities…</div> : loadFailed ? (
+          <div className="application-empty-state" role="alert">
+            <span className="application-empty-icon"><AlertCircle size={23} /></span>
+            <h3>Could not load your listings</h3>
+            <p>{'{error || "Check your connection and try again."}'}</p>
+            <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+          </div>
+        ) : filteredRecords.length ? (
           <div className="manage-opportunity-records">
             {filteredRecords.map((record) => (
               <article className="manage-opportunity-record" key={record.id}>
