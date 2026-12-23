@@ -433,8 +433,8 @@ const dashboardModules = [
   { to: "/company-profile", label: "Company Profile", icon: Building2 },
   { to: "/startup-pitch", label: "Startup Pitch", icon: FileText },
   { to: "/my-applications", label: "My Applications", icon: ClipboardList },
-  { to: "/incubator-discovery", label: "Incubator Discovery", icon: Compass },
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
+  { to: "/incubator-discovery", label: "Opportunity Discovery", icon: Compass },
 ]
 
 const partnerModules = [
@@ -1190,7 +1190,7 @@ function DashboardPage({ user }) {
             <h3>Incubator Discovery</h3>
             <strong className="highlight-value">Find your match</strong>
             <p>Explore incubators and startup support opportunities.</p>
-            <Link to="/incubator-discovery" className="highlight-link">Explore incubators <ArrowUpRight size={15} /></Link>
+            <Link to="/incubator-discovery" className="highlight-link">Explore opportunities <ArrowUpRight size={15} /></Link>
           </article>
         </div>
       </section>
@@ -1216,7 +1216,7 @@ function DashboardPage({ user }) {
           </Link>
           <Link to="/incubator-discovery" className="next-step-item">
             <span className="step-number">03</span>
-            <span className="step-copy"><strong>Discover incubators</strong><small>Find the right ecosystem to support your growth.</small></span>
+            <span className="step-copy"><strong>Discover opportunities</strong><small>Explore programmes, mentors, grants, investors and partnerships.</small></span>
             <ArrowUpRight size={17} />
           </Link>
         </div>
