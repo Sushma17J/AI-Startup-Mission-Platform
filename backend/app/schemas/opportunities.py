@@ -35,7 +35,7 @@ class OpportunityCreate(BaseModel):
     @classmethod
     def clean_required_text(cls, value: str) -> str:
         cleaned = value.strip()
-        if len(cleaned) < (3 if value == value.strip() else 3):
+        if len(cleaned) < 3:
             raise ValueError("Enter meaningful text")
         return cleaned
 
