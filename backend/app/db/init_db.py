@@ -7,6 +7,11 @@ from app.db.session import engine
 
 
 COMPANY_PROFILE_MIGRATIONS = [
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS organisation_name VARCHAR(255)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS organisation_website VARCHAR(500)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS organisation_location VARCHAR(255)",
+    "ALTER TABLE startup_applications ADD COLUMN IF NOT EXISTS opportunity_id UUID REFERENCES startup_opportunities(id) ON DELETE SET NULL",
+    "CREATE INDEX IF NOT EXISTS ix_startup_applications_opportunity_id ON startup_applications (opportunity_id)",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS year_of_registration INTEGER",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS about_company TEXT",
     "ALTER TABLE startup_profiles ADD COLUMN IF NOT EXISTS industry_sector VARCHAR(150)",
