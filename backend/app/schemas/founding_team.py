@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from decimal import Decimal
 from typing import Literal
@@ -53,7 +54,13 @@ class TeamMemberDetails(BaseModel):
     @classmethod
     def validate_uploaded_photo(cls, value: str) -> str:
         cleaned = value.strip()
-        if not cleaned.startswith("/uploads/founding_team/") or ".." in cleaned.split("/"):
+        secure_path = re.fullmatch(
+            r"/api/founding-team/photo/[a-f0-9]{32}\.(jpg|png|webp)", cleaned
+        )
+        legacy_path = re.fullmatch(
+            r"/uploads/founding_team/[0-9a-f-]{36}/[a-f0-9]{32}\.(jpg|png|webp)", cleaned
+        )
+        if not (secure_path or legacy_path):
             raise ValueError("Upload a founder or co-founder photo before saving")
         return cleaned
 
