@@ -747,6 +747,21 @@ function CompanyProfilePage({ user, token }) {
     setSuccess('')
   }
 
+  function updateRegistrationYear(value) {
+    const currentYear = new Date().getFullYear()
+    const selectedYear = Number(value)
+
+    if (value && selectedYear > currentYear) {
+      setForm((current) => ({ ...current, year_of_registration: '' }))
+      setError(`Registration year cannot be in the future. The latest allowed year is ${currentYear}.`)
+      setSuccess('')
+      return
+    }
+
+    updateField('year_of_registration', value)
+    setError('')
+  }
+
   function updateSecondaryProblem(index, value) {
     setForm((current) => {
       const previousProblem = current.secondary_problems[index]
@@ -815,6 +830,13 @@ function CompanyProfilePage({ user, token }) {
     event.preventDefault()
     setError('')
     setSuccess('')
+
+    const currentYear = new Date().getFullYear()
+    const registrationYear = Number(form.year_of_registration)
+    if (!Number.isInteger(registrationYear) || registrationYear < 1800 || registrationYear > currentYear) {
+      setError(`Enter a valid registration year between 1800 and ${currentYear}. Future years are not allowed.`)
+      return
+    }
 
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
     if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
@@ -957,8 +979,9 @@ function CompanyProfilePage({ user, token }) {
                   <label htmlFor="company_registration_year">Year of registration <span className="required-star">*</span></label>
                   <div className="company-year-input">
                     <CalendarDays size={17} />
-                    <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateField('year_of_registration', event.target.value)} placeholder="e.g. 2024" required />
+                    <input id="company_registration_year" type="number" inputMode="numeric" min="1800" max={new Date().getFullYear()} value={form.year_of_registration} onChange={(event) => updateRegistrationYear(event.target.value)} placeholder="e.g. 2024" aria-describedby="company-registration-year-hint" required />
                   </div>
+                  <small id="company-registration-year-hint">Latest allowed year: {new Date().getFullYear()}. Future years cannot be selected.</small>
                 </div>
 
                 <div className="company-field company-field-full">
