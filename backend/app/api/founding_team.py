@@ -1,6 +1,9 @@
 import re
 import uuid
+from io import BytesIO
 from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
@@ -157,12 +160,27 @@ async def upload_founding_team_photo(
             detail="Each photo must be 5 MB or smaller."
         )
 
-    extension, signature_check = ALLOWED_PHOTO_TYPES[(file.content_type or '').lower()]
+    content_type = (file.content_type or "").lower()
+    extension, signature_check = ALLOWED_PHOTO_TYPES[content_type]
     if not signature_check(contents):
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="The selected file is not a valid JPG, PNG or WEBP image."
         )
+
+    expected_format = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}[content_type]
+    try:
+        with Image.open(BytesIO(contents)) as image:
+            if image.format != expected_format or image.width * image.height > 25_000_000:
+                raise ValueError("Unsupported image format or dimensions")
+            image.verify()
+        with Image.open(BytesIO(contents)) as image:
+            image.load()
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as image_error:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="The uploaded photo could not be decoded as a safe image."
+        ) from image_error
 
     user_directory = UPLOAD_ROOT / str(current_user.id)
     user_directory.mkdir(parents=True, exist_ok=True)
