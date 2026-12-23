@@ -27,6 +27,7 @@ function createEmptyTeamMember() {
   return {
     name: '',
     gender: '',
+    years_of_experience: '0',
     email: '',
     phone: '',
     linkedin_url: '',
@@ -49,7 +50,6 @@ function createEmptyFoundingTeamForm() {
     experience_cards: [{
       experience_type: '',
       role_title: '',
-      number_of_people: '',
       details: '',
       key_roles: '',
     }],
@@ -59,12 +59,22 @@ function createEmptyFoundingTeamForm() {
 function foundingTeamFormFromApi(payload) {
   const empty = createEmptyFoundingTeamForm()
   return {
-    founder_details: payload.founder_details || empty.founder_details,
-    co_founders: payload.co_founders?.length ? payload.co_founders : empty.co_founders,
+    founder_details: {
+      ...empty.founder_details,
+      ...(payload.founder_details || {}),
+      years_of_experience: String(payload.founder_details?.years_of_experience ?? 0),
+    },
+    co_founders: payload.co_founders?.length
+      ? payload.co_founders.map((member) => ({
+          ...empty.founder_details,
+          ...member,
+          years_of_experience: String(member.years_of_experience ?? 0),
+        }))
+      : empty.co_founders,
     intern_total_count: payload.intern_total_count ?? '',
     team_members: payload.team_members || [],
     experience_cards: payload.experience_cards?.length
-      ? payload.experience_cards.map((card) => ({ ...card, number_of_people: String(card.number_of_people) }))
+      ? payload.experience_cards.map(({ number_of_people, ...card }) => card)
       : empty.experience_cards,
   }
 }
@@ -206,7 +216,6 @@ export default function FoundingTeamTab({ token }) {
       experience_cards: [...current.experience_cards, {
         experience_type: '',
         role_title: '',
-        number_of_people: '',
         details: '',
         key_roles: '',
       }],
@@ -222,7 +231,7 @@ export default function FoundingTeamTab({ token }) {
 
   function memberIsComplete(member) {
     return [
-      'name', 'gender', 'email', 'phone', 'linkedin_url', 'website_url',
+      'name', 'gender', 'years_of_experience', 'email', 'phone', 'linkedin_url', 'website_url',
       'education', 'certifications', 'experience', 'company_work',
       'key_roles', 'photo_url',
     ].every((field) => String(member[field] || '').trim())
@@ -257,8 +266,7 @@ export default function FoundingTeamTab({ token }) {
       return
     }
     if (!form.experience_cards.length || form.experience_cards.some((card) =>
-      !card.experience_type || !card.role_title.trim() || !card.number_of_people
-      || Number(card.number_of_people) < 1 || !card.details.trim() || !card.key_roles.trim()
+      !card.experience_type || !card.role_title.trim() || !card.details.trim() || !card.key_roles.trim()
     )) {
       setError('Complete every experience card. Add at least one experience card.')
       return
@@ -271,8 +279,10 @@ export default function FoundingTeamTab({ token }) {
         intern_total_count: Number(form.intern_total_count),
         team_members: form.team_members,
         experience_cards: form.experience_cards.map((card) => ({
-          ...card,
-          number_of_people: Number(card.number_of_people),
+          experience_type: card.experience_type,
+          role_title: card.role_title,
+          details: card.details,
+          key_roles: card.key_roles,
         })),
       }
 
@@ -360,6 +370,19 @@ export default function FoundingTeamTab({ token }) {
                 </select>
               </div>
               <div className="team-field">
+                <label htmlFor={memberKey + '-years-experience'}>Years of experience <span className="required-star">*</span></label>
+                <input
+                  id={memberKey + '-years-experience'}
+                  type="number"
+                  min="0"
+                  max="80"
+                  step="1"
+                  value={member.years_of_experience ?? '0'}
+                  onChange={(event) => updateMember(memberKey, 'years_of_experience', event.target.value)}
+                  required
+                />
+              </div>
+              <div className="team-field">
                 <label htmlFor={memberKey + '-email'}>Email <span className="required-star">*</span></label>
                 <input id={memberKey + '-email'} type="email" value={member.email} onChange={(event) => updateMember(memberKey, 'email', event.target.value)} required />
               </div>
@@ -401,16 +424,6 @@ export default function FoundingTeamTab({ token }) {
       </section>
     )
   }
-
-  const allTeamMembers = [form.founder_details, ...form.co_founders, ...form.team_members]
-  const maleCount = allTeamMembers.filter((member) => member.gender === 'Male').length
-  const femaleCount = allTeamMembers.filter((member) => member.gender === 'Female').length
-  const otherCount = allTeamMembers.filter((member) => member.gender === 'Other / Prefer not to say').length
-  const genderTotal = maleCount + femaleCount + otherCount
-  const totalTeamMemberCount = allTeamMembers.length
-  const malePercentage = genderTotal ? Math.round((maleCount / genderTotal) * 100) : 0
-  const femalePercentage = genderTotal ? Math.round((femaleCount / genderTotal) * 100) : 0
-  const otherPercentage = Math.max(0, 100 - malePercentage - femalePercentage)
 
   return (
     <div className="founding-team-tab">
@@ -467,7 +480,7 @@ export default function FoundingTeamTab({ token }) {
                 <span className="company-section-icon"><ClipboardList size={18} /></span>
                 <div>
                   <h2>Team Overview</h2>
-                  <p>Provide the intern count and the male / female team distribution.</p>
+                  <p>Provide the intern count and manage additional team members.</p>
                 </div>
               </div>
               <div className="team-fields-grid team-overview-grid">
@@ -508,28 +521,7 @@ export default function FoundingTeamTab({ token }) {
                       <button className="company-remove-button founding-roster-remove" type="button" onClick={() => removeTeamMember(index)} aria-label={'Remove team member ' + (index + 1)}><Trash2 size={15} /></button>
                     )}
                   </div>
-                )) : (
-                  <div className="company-empty-problems">No additional team members added. Founder and co-founder profiles are included in the ratio.</div>
-                )}
-              </div>
-
-              <div className="founding-ratio-summary">
-                <strong>Team gender distribution</strong>
-                {genderTotal > 0 ? (
-                  <>
-                    <div className="founding-ratio-counts">
-                      <span><i className="gender-dot male" /> Male <b>{maleCount}</b></span>
-                      <span><i className="gender-dot female" /> Female <b>{femaleCount}</b></span>
-                      <span><i className="gender-dot other" /> Other / not specified <b>{otherCount}</b></span>
-                    </div>
-                    <div className="founding-ratio-bar">
-                      <span style={{ width: malePercentage + '%' }} />
-                      <span style={{ width: femalePercentage + '%' }} />
-                      <span style={{ width: otherPercentage + '%' }} />
-                    </div>
-                    <small>{malePercentage}% male · {femalePercentage}% female · {otherPercentage}% other / not specified · {genderTotal} of {totalTeamMemberCount} team members have selected a gender</small>
-                  </>
-                ) : <small>Add team member names and select gender to calculate the distribution.</small>}
+                )) : null}
               </div>
             </section>
 
@@ -539,7 +531,7 @@ export default function FoundingTeamTab({ token }) {
                   <span className="company-section-icon"><Briefcase size={18} /></span>
                   <div>
                     <h2>Experience Cards</h2>
-                    <p>Add experience categories, team numbers and role details. Include intern and recent graduate roles.</p>
+                    <p>Add experience categories and role details. Include intern and recent graduate roles.</p>
                   </div>
                 </div>
                 {editing && form.experience_cards.length < 30 && (
@@ -568,10 +560,6 @@ export default function FoundingTeamTab({ token }) {
                       <div className="team-field">
                         <label htmlFor={'experience-role-' + index}>Role / designation <span className="required-star">*</span></label>
                         <input id={'experience-role-' + index} value={card.role_title} onChange={(event) => updateListItem('experience_cards', index, 'role_title', event.target.value)} required />
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'experience-count-' + index}>Number of people <span className="required-star">*</span></label>
-                        <input id={'experience-count-' + index} type="number" min="1" value={card.number_of_people} onChange={(event) => updateListItem('experience_cards', index, 'number_of_people', event.target.value)} required />
                       </div>
                       <div className="team-field team-field-full">
                         <label htmlFor={'experience-details-' + index}>Experience details <span className="required-star">*</span></label>
