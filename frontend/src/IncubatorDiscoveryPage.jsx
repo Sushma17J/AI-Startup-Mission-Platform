@@ -177,7 +177,7 @@ export default function IncubatorDiscoveryPage({ token }) {
       <div className="incubator-discovery-heading">
         <div>
           <span className="application-eyebrow"><Compass size={14} /> FOUNDER WORKSPACE</span>
-          <h1>Incubator & Opportunity Discovery</h1>
+          <h1>Opportunity Discovery</h1>
           <p>Discover programmes, mentors, investors, grants, hackathons and corporate partnerships published by organisations.</p>
         </div>
         <button type="button" className="application-button secondary" onClick={() => navigate('/my-applications')}>My Applications <ArrowUpRight size={14} /></button>
