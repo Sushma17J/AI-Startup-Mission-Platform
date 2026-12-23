@@ -7,3 +7,5 @@ python-multipart
 pwdlib[argon2]
 PyJWT
 email-validator
+Pillow>=10.4,<13
+pypdf>=5,<7
