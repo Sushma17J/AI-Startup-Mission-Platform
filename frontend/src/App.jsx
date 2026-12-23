@@ -434,7 +434,7 @@ const dashboardModules = [
   { to: "/startup-pitch", label: "Startup Pitch", icon: FileText },
   { to: "/my-applications", label: "My Applications", icon: ClipboardList },
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
-  { to: "/incubator-discovery", label: "Opportunity Discovery", icon: Compass },
+  { to: "/opportunity-discovery", label: "Opportunity Discovery", icon: Compass },
 ]
 
 const partnerModules = [
@@ -1187,10 +1187,10 @@ function DashboardPage({ user }) {
               <span className="highlight-icon amber"><Compass size={19} /></span>
               <span className="highlight-tag">DISCOVERY</span>
             </div>
-            <h3>Incubator Discovery</h3>
+            <h3>Opportunity Discovery</h3>
             <strong className="highlight-value">Find your match</strong>
             <p>Explore incubators and startup support opportunities.</p>
-            <Link to="/incubator-discovery" className="highlight-link">Explore opportunities <ArrowUpRight size={15} /></Link>
+            <Link to="/opportunity-discovery" className="highlight-link">Explore opportunities <ArrowUpRight size={15} /></Link>
           </article>
         </div>
       </section>
@@ -1214,7 +1214,7 @@ function DashboardPage({ user }) {
             <span className="step-copy"><strong>Prepare your startup pitch</strong><small>Explain your idea, solution and target market.</small></span>
             <ArrowUpRight size={17} />
           </Link>
-          <Link to="/incubator-discovery" className="next-step-item">
+          <Link to="/opportunity-discovery" className="next-step-item">
             <span className="step-number">03</span>
             <span className="step-copy"><strong>Discover opportunities</strong><small>Explore programmes, mentors, grants, investors and partnerships.</small></span>
             <ArrowUpRight size={17} />
@@ -1315,7 +1315,7 @@ function AppContent() {
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><StartupPitchPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications/:applicationId" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
-        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
+        <Route path="/opportunity-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
         <Route path="/manage-opportunities" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['incubator', 'investor', 'government', 'admin']}><ManageOpportunitiesPage token={token} user={user} /></ProtectedRoute>} />
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
