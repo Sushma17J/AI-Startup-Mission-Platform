@@ -222,7 +222,15 @@ function StatusProgress({ application }) {
           const event = [...history].reverse().find((item) => step.statuses.includes(item.status))
           const completed = index < currentStep
           const current = index === currentStep
-          const stepLabel = index === 4 && ['Accepted', 'Rejected'].includes(status) ? status : step.label
+          const stepLabel = index === 0
+            ? (status === 'Saved' ? 'Saved' : 'Draft')
+            : index === 2 && status === 'Waitlisted'
+              ? 'Waitlisted'
+              : index === 3 && status === 'Interview Scheduled'
+                ? 'Interview'
+                : index === 4 && ['Accepted', 'Rejected'].includes(status)
+                  ? status
+                  : step.label
           return (
             <div
               className={'application-progress-step' + (completed ? ' completed' : '') + (current ? ' current' : '')}
@@ -522,11 +530,11 @@ function ApplicationDocumentReadiness({ application, materials }) {
   const uploadedDocuments = materials?.documents || []
   const submittedDocuments = application.profile_snapshot?.documents || []
   const submittedIds = new Set(submittedDocuments.map((document) => document.document_id))
-  const pitchMaterialAvailable = uploadedDocuments.some((document) =>
+  const pitchMaterialAvailable = [...uploadedDocuments, ...submittedDocuments].some((document) =>
     ['pitch_deck', 'company_one_pager'].includes(document.document_type)
   )
   const missingDocuments = APPLICATION_DOCUMENT_CHECKLIST.filter((item) =>
-    !uploadedDocuments.some((document) => document.document_type === item.type)
+    ![...uploadedDocuments, ...submittedDocuments].some((document) => document.document_type === item.type)
   )
 
   return (
@@ -541,8 +549,9 @@ function ApplicationDocumentReadiness({ application, materials }) {
       </div>
       <div className="application-document-checklist">
         {APPLICATION_DOCUMENT_CHECKLIST.map((item) => {
-          const document = uploadedDocuments.find((entry) => entry.document_type === item.type)
-          const included = document && submittedIds.has(document.document_id)
+          const submittedDocument = submittedDocuments.find((entry) => entry.document_type === item.type)
+          const document = uploadedDocuments.find((entry) => entry.document_type === item.type) || submittedDocument
+          const included = Boolean(submittedDocument) || Boolean(document && submittedIds.has(document.document_id))
           const state = !document ? 'missing' : included ? 'included' : 'uploaded'
           const stateLabel = !document ? 'Not uploaded' : included ? 'Included in submission' : 'Uploaded'
           return (
