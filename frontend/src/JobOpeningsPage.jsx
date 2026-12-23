@@ -61,6 +61,8 @@ export default function JobOpeningsPage({ token }) {
   const [openings, setOpenings] = useState([])
   const [savedOpenings, setSavedOpenings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
   const [hasSavedOpenings, setHasSavedOpenings] = useState(false)
@@ -72,6 +74,7 @@ export default function JobOpeningsPage({ token }) {
     let cancelled = false
     async function loadOpenings() {
       setLoading(true)
+      setLoadFailed(false)
       setError('')
       try {
         const response = await fetch(API_BASE_URL + '/api/job-openings/', {
@@ -87,14 +90,17 @@ export default function JobOpeningsPage({ token }) {
           setEditing(!payload.profile_completed)
         }
       } catch (loadError) {
-        if (!cancelled) setError(loadError.message || 'Unable to load job openings.')
+        if (!cancelled) {
+          setError(loadError.message || 'Unable to load job openings.')
+          setLoadFailed(true)
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
     }
     loadOpenings()
     return () => { cancelled = true }
-  }, [token])
+  }, [token, reloadCount])
 
   function updateOpening(index, field, value) {
     setOpenings((current) => current.map((opening, openingIndex) =>
@@ -227,6 +233,12 @@ export default function JobOpeningsPage({ token }) {
 
       {loading ? (
         <section className="company-form-card"><div className="company-loading">Loading job openings…</div></section>
+      ) : loadFailed ? (
+        <section className="company-form-card job-openings-load-error" role="alert">
+          <h2>Could not load job openings</h2>
+          <p>{error || 'Check your connection and try again. Your saved openings have not been changed.'}</p>
+          <button type="button" className="company-add-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+        </section>
       ) : (
         <form className="job-openings-form" onSubmit={handleSave}>
           <div className="job-openings-section-heading">
@@ -393,7 +405,7 @@ export default function JobOpeningsPage({ token }) {
         </form>
       )}
 
-      {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
       {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
