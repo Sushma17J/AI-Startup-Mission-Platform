@@ -357,11 +357,32 @@ function SubmissionConfirmation({ application, materials, onClose, onSubmit }) {
   )
 }
 
+function getApplicationDeadlineDays(value) {
+  if (!value) return null
+  const [year, month, day] = String(value).slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return null
+  const deadline = new Date(year, month - 1, day)
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((deadline - today) / 86400000)
+}
+
 function ApplicationCard({ application, token, onOpen }) {
   const reminder = application.reminder_at ? new Date(application.reminder_at) : null
-  const deadline = application.application_deadline ? new Date(application.application_deadline + 'T23:59:59') : null
   const overdue = reminder && reminder < new Date()
-  const deadlineSoon = deadline && deadline >= new Date() && (deadline - new Date()) / 86400000 <= 7
+  const deadlineDays = getApplicationDeadlineDays(application.application_deadline)
+  const savedOrDraft = ['Saved', 'Draft'].includes(application.status)
+  const deadlineOverdue = savedOrDraft && deadlineDays !== null && deadlineDays < 0
+  const deadlineSoon = savedOrDraft && deadlineDays !== null && deadlineDays >= 0 && deadlineDays <= 7
+  const deadlineMessage = deadlineOverdue
+    ? 'Deadline passed'
+    : deadlineDays === 0
+      ? 'Closes today'
+      : deadlineDays === 1
+        ? 'Closes tomorrow'
+        : deadlineDays !== null && deadlineDays <= 7
+          ? `${deadlineDays} days remaining`
+          : ''
 
   return (
     <article className="application-card">
@@ -380,9 +401,15 @@ function ApplicationCard({ application, token, onOpen }) {
         </div>
       </div>
       <div className="application-card-dates">
-        <span><CalendarDays size={14} /> {application.status === 'Saved' || application.status === 'Draft' ? 'Deadline' : 'Applied'}: {application.status === 'Saved' || application.status === 'Draft' ? formatDate(application.application_deadline) : formatDate(application.applied_at)}</span>
+        {application.application_deadline && (
+          <span className={deadlineOverdue ? 'deadline-overdue' : deadlineSoon ? 'deadline-soon' : ''}>
+            <CalendarDays size={14} /> Deadline: {formatDate(application.application_deadline)}
+            {deadlineMessage && ` · ${deadlineMessage}`}
+          </span>
+        )}
+        {application.applied_at && <span><CheckCircle2 size={14} /> Applied: {formatDate(application.applied_at)}</span>}
+        {!application.application_deadline && !application.applied_at && <span><CalendarDays size={14} /> No deadline listed</span>}
         {application.reminder_at && <span className={overdue ? 'reminder-overdue' : ''}><CalendarClock size={14} /> Reminder: {formatDateTime(application.reminder_at)}</span>}
-        {deadlineSoon && <span className="reminder-soon"><AlertCircle size={14} /> Deadline within 7 days</span>}
       </div>
       <div className="application-card-footer">
         <span className="application-card-updated">Updated {formatDate(application.updated_at)}</span>
