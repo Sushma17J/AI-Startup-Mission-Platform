@@ -182,6 +182,11 @@ export default function IncubatorDiscoveryPage({ token }) {
         <button type="button" className="application-button secondary" onClick={() => navigate('/my-applications')}>My Applications <ArrowUpRight size={14} /></button>
       </div>
 
+      <div className="incubator-discovery-notice">
+        <AlertCircle size={17} />
+        <p>Organisation accounts can publish listings directly. Publisher details are not independently verified in this version, so check official links before sharing sensitive information.</p>
+      </div>
+
       {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       {success && <div className="application-success" role="status"><CheckCircle2 size={16} /> {success}</div>}
 
