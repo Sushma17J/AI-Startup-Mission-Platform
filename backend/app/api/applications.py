@@ -437,5 +437,5 @@ def download_application_company_logo(
         file_path,
         media_type="image/png",
         filename=document.get("original_filename", "company-logo.png"),
-        headers={"Cache-Control": "private, no-store"},
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )
