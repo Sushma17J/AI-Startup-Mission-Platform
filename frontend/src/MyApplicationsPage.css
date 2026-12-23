@@ -806,3 +806,193 @@
 
 .application-card-dates .deadline-soon { color: #a47736; font-weight: 800; }
 .application-card-dates .deadline-overdue { color: #ad5a58; font-weight: 800; }
+
+
+/* Application tracking enhancements */
+.application-status-journey {
+  margin: 0 0 16px;
+  padding: 18px 20px;
+  border: 1px solid #e2ebef;
+  border-radius: 12px;
+  background: #fff;
+}
+.application-status-journey-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+.application-status-journey-heading h2 {
+  margin: 5px 0 3px;
+  color: #24445a;
+  font-size: 15px;
+}
+.application-status-journey-heading p {
+  margin: 0;
+  color: #7f929d;
+  font-size: 9px;
+  line-height: 1.55;
+}
+.application-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.application-progress-step {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.application-progress-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 29px;
+  right: -5px;
+  height: 1px;
+  background: #e5ecee;
+}
+.application-progress-marker {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe8eb;
+  border-radius: 50%;
+  color: #9aabb2;
+  background: #f8fafb;
+  font-size: 9px;
+  font-weight: 800;
+}
+.application-progress-step.completed .application-progress-marker {
+  color: #fff;
+  border-color: #39877d;
+  background: #39877d;
+}
+.application-progress-step.current .application-progress-marker {
+  color: #fff;
+  border-color: #246d78;
+  background: #246d78;
+  box-shadow: 0 0 0 4px #eaf4f3;
+}
+.application-progress-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding-top: 3px;
+}
+.application-progress-copy strong {
+  color: #59717e;
+  font-size: 9px;
+  line-height: 1.35;
+}
+.application-progress-step.current .application-progress-copy strong { color: #246d78; }
+.application-progress-copy small {
+  color: #9aa8ae;
+  font-size: 7px;
+  line-height: 1.4;
+}
+.application-progress-withdrawn {
+  margin-top: 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a65b5b;
+  font-size: 9px;
+}
+.application-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.application-card-date-summary {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.application-card-date-summary span {
+  color: #91a0a8;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.application-document-readiness { grid-column: 1 / -1; }
+.application-document-readiness .application-panel-heading p {
+  margin: 4px 0 0;
+  color: #8a9aa3;
+  font-size: 9px;
+}
+.application-document-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.application-document-check-row {
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e9eff1;
+  border-radius: 8px;
+  background: #fcfdfd;
+}
+.application-document-check-icon { flex: 0 0 auto; color: #4a8c7e; }
+.application-document-check-row strong {
+  min-width: 0;
+  flex: 1;
+  color: #607987;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.application-document-state {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border-radius: 20px;
+  font-size: 7px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.application-document-state.included { color: #28764f; background: #e9f6ee; }
+.application-document-state.uploaded { color: #3e7293; background: #edf5fa; }
+.application-document-state.missing { color: #a46b35; background: #fbf3e8; }
+.application-document-warning {
+  margin-top: 12px;
+  padding: 10px 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid #f0e1c8;
+  border-radius: 8px;
+  color: #8f6d3e;
+  background: #fffaf2;
+  font-size: 8px;
+  line-height: 1.55;
+}
+.application-document-warning svg { flex: 0 0 auto; margin-top: 1px; }
+.application-document-note {
+  margin: 11px 0 0;
+  color: #84969e;
+  font-size: 8px;
+  line-height: 1.55;
+}
+.application-document-link { margin-top: 12px; }
+
+@media (max-width: 700px) {
+  .application-progress-steps {
+    grid-template-columns: repeat(5, minmax(112px, 1fr));
+    overflow-x: auto;
+    padding: 4px 2px 9px;
+  }
+  .application-status-journey { padding: 14px; }
+  .application-status-journey-heading { align-items: flex-start; flex-direction: column; }
+  .application-document-checklist { grid-template-columns: 1fr; }
+  .application-document-check-row { flex-wrap: wrap; }
+  .application-card-footer { align-items: flex-start; flex-direction: column; }
+}
