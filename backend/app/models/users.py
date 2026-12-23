@@ -52,6 +52,10 @@ class User(Base):
         nullable=False
     )
 
+    organisation_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    organisation_website: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    organisation_location: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     startup_profile = relationship(
         "StartupProfile",
         back_populates="user",
