@@ -695,6 +695,8 @@ function CompanyProfilePage({ user, token }) {
   const [form, setForm] = useState(() => createEmptyCompanyForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyCompanyForm())
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
   const [profileCompleted, setProfileCompleted] = useState(false)
@@ -708,6 +710,7 @@ function CompanyProfilePage({ user, token }) {
 
     async function loadCompanyProfile() {
       setLoading(true)
+      setLoadFailed(false)
       setError('')
       try {
         const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
@@ -726,6 +729,7 @@ function CompanyProfilePage({ user, token }) {
       } catch (requestError) {
         if (!cancelled) {
           setError(requestError.message || 'Unable to load your company profile.')
+          setLoadFailed(true)
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -734,7 +738,7 @@ function CompanyProfilePage({ user, token }) {
 
     loadCompanyProfile()
     return () => { cancelled = true }
-  }, [token, user])
+  }, [token, user, reloadCount])
 
   function updateField(field, value) {
     setForm((current) => ({
@@ -956,6 +960,12 @@ function CompanyProfilePage({ user, token }) {
       {loading ? (
         <section className="company-form-card">
           <div className="company-loading">Loading your company information…</div>
+        </section>
+      ) : loadFailed ? (
+        <section className="company-form-card company-load-error" role="alert">
+          <h2>Could not load your company profile</h2>
+          <p>{error || 'Check your connection and try again. Your saved company information has not been changed.'}</p>
+          <button type="button" className="company-add-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
         </section>
       ) : (
         <form className="company-profile-form" onSubmit={handleSave}>
@@ -1259,7 +1269,7 @@ function CompanyProfilePage({ user, token }) {
         {foundingTeamTabOpened && <FoundingTeamTab token={token} />}
       </div>
 
-      {activeProfileTab === 'company' && error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {activeProfileTab === 'company' && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
       {activeProfileTab === 'company' && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
