@@ -114,7 +114,8 @@ export default function IncubatorDiscoveryPage({ token }) {
     return matchesSearch && matchesCategory && matchesLocation && matchesDomain
   }), [opportunities, search, category, location, domain])
 
-  const activeApplicationCount = applications.filter((item) => ACTIVE_STATUSES.includes(item.status)).length
+  const opportunityIds = new Set(opportunities.map((item) => item.id))
+  const activeApplicationCount = applications.filter((item) => opportunityIds.has(item.opportunity_id) && ACTIVE_STATUSES.includes(item.status)).length
   const investorCount = opportunities.filter((item) => item.category === 'Investor').length
   const grantCount = opportunities.filter((item) => item.category === 'Grant').length
 
