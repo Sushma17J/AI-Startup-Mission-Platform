@@ -116,6 +116,7 @@ class ApplicationResponse(BaseModel):
 
     id: UUID
     application_number: str
+    opportunity_id: UUID | None = None
     incubator_name: str
     programme_name: str
     programme_type: str
