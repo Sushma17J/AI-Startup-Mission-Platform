@@ -24,19 +24,6 @@
   font-size: 12px;
   line-height: 1.6;
 }
-.incubator-discovery-notice {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  border: 1px solid #e7e9df;
-  border-radius: 9px;
-  color: #8b794b;
-  background: #fbfaf4;
-}
-.incubator-discovery-notice svg { flex: 0 0 auto; margin-top: 1px; }
-.incubator-discovery-notice p { margin: 0; font-size: 9px; line-height: 1.55; }
 .incubator-opportunity-form { margin-bottom: 18px; }
 .incubator-opportunity-fields {
   display: grid;
