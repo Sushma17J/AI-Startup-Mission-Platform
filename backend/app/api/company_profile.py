@@ -15,6 +15,14 @@ from app.schemas.company_profile import (
 router = APIRouter()
 
 
+def require_startup_user(user: User) -> None:
+    if (user.role or "").lower() != "startup":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This company profile belongs to a startup founder account."
+        )
+
+
 def make_company_profile_response(profile: StartupProfile, user: User) -> CompanyProfileResponse:
     secondary_problems = profile.secondary_problems or []
     solution_addressed_problems = profile.solution_addressed_problems or []
@@ -87,6 +95,7 @@ def get_company_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    require_startup_user(current_user)
     profile = db.scalar(
         select(StartupProfile).where(StartupProfile.user_id == current_user.id)
     )
@@ -106,6 +115,7 @@ def update_company_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    require_startup_user(current_user)
     profile = db.scalar(
         select(StartupProfile).where(StartupProfile.user_id == current_user.id)
     )
