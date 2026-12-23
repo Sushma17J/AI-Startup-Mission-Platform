@@ -11,6 +11,7 @@ GenderChoice = Literal["Male", "Female", "Other / Prefer not to say"]
 class TeamMemberDetails(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
     gender: GenderChoice
+    years_of_experience: int = Field(default=0, ge=0, le=80)
     email: EmailStr
     phone: str = Field(..., min_length=7, max_length=30)
     linkedin_url: HttpUrl
@@ -78,7 +79,6 @@ class AdditionalTeamMember(BaseModel):
 class TeamExperienceCard(BaseModel):
     experience_type: Literal["Intern", "Recent Graduate", "Experienced"]
     role_title: str = Field(..., min_length=2, max_length=255)
-    number_of_people: int = Field(..., ge=1, le=10000)
     details: str = Field(..., min_length=5, max_length=4000)
     key_roles: str = Field(..., min_length=2, max_length=3000)
 
