@@ -364,7 +364,7 @@ function ApplicationForm({ initialValues, materials, loading, onSave, onCancel, 
           Your Company Logo will be attached automatically from Company Profile / Startup Pitch. Other documents can be selected when you record the submission.
         </div>
       )}
-      {error && !loadFailed && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       <div className="application-form-actions">
         <button type="button" className="application-button secondary" onClick={onCancel}>Cancel</button>
         {!isEditing && (
@@ -1389,7 +1389,7 @@ export default function MyApplicationsPage({ token }) {
         <button className="application-button primary" type="button" onClick={() => createNew()}><Plus size={16} /> New application</button>
       </div>
 
-      {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {error && !loadFailed && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       {success && <div className="application-success" role="status"><CheckCircle2 size={16} /> {success}</div>}
 
       {showForm && (
