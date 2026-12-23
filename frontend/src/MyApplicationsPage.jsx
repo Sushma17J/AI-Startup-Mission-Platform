@@ -364,7 +364,7 @@ function ApplicationForm({ initialValues, materials, loading, onSave, onCancel, 
           Your Company Logo will be attached automatically from Company Profile / Startup Pitch. Other documents can be selected when you record the submission.
         </div>
       )}
-      {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {error && !loadFailed && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       <div className="application-form-actions">
         <button type="button" className="application-button secondary" onClick={onCancel}>Cancel</button>
         {!isEditing && (
@@ -1143,6 +1143,8 @@ export default function MyApplicationsPage({ token }) {
   const [calendarEvents, setCalendarEvents] = useState([])
   const [materials, setMaterials] = useState({ startup_name: '', company_logo_document_id: null, documents: [] })
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState('Overview')
   const [search, setSearch] = useState('')
@@ -1154,6 +1156,7 @@ export default function MyApplicationsPage({ token }) {
 
   async function loadData() {
     setLoading(true)
+    setLoadFailed(false)
     setError('')
     try {
       const [applicationData, materialData, eventData] = await Promise.all([
@@ -1166,6 +1169,7 @@ export default function MyApplicationsPage({ token }) {
       setCalendarEvents(eventData)
     } catch (loadError) {
       setError(loadError.message || 'Unable to load your applications.')
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -1173,7 +1177,7 @@ export default function MyApplicationsPage({ token }) {
 
   useEffect(() => {
     loadData()
-  }, [token])
+  }, [token, reloadCount])
 
   useEffect(() => {
     const opportunity = location.state?.opportunity
@@ -1434,21 +1438,37 @@ export default function MyApplicationsPage({ token }) {
                 <button type="button" onClick={() => setActiveTab('Drafts')}><Pencil size={16} /><span>Drafts to complete</span><strong>{statusCounts.drafts}</strong></button>
               </div>
               <h3 className="application-subheading">Recent applications</h3>
-              {loading ? <div className="application-loading">Loading your applications…</div> : applications.length ? applications.slice(0, 4).map((application) => (
+              {loading ? <div className="application-loading">Loading your applications…</div> : loadFailed ? (
+                <div className="application-empty-state" role="alert">
+                  <span className="application-empty-icon"><AlertCircle size={23} /></span>
+                  <h3>Could not load your applications</h3>
+                  <p>{error || 'Check your connection and try again.'}</p>
+                  <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+                </div>
+              ) : applications.length ? applications.slice(0, 4).map((application) => (
                 <ApplicationCard key={application.id} application={application} token={token} onOpen={openDetail} />
               )) : <EmptyState icon={ClipboardList} title="No applications yet" description="Save an incubator programme or create your first application to get started." />}
             </div>
           )}
 
           {activeTab === 'Calendar' && (
-            <CalendarView
-              applications={applications}
-              savedEvents={calendarEvents}
-              loading={loading}
-              onSaveEvent={saveCalendarEvent}
-              onDeleteEvent={deleteCalendarEvent}
-              onOpenApplication={openDetail}
-            />
+            loadFailed ? (
+              <div className="application-empty-state" role="alert">
+                <span className="application-empty-icon"><AlertCircle size={23} /></span>
+                <h3>Could not load application calendar</h3>
+                <p>{error || 'Check your connection and try again.'}</p>
+                <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+              </div>
+            ) : (
+              <CalendarView
+                applications={applications}
+                savedEvents={calendarEvents}
+                loading={loading}
+                onSaveEvent={saveCalendarEvent}
+                onDeleteEvent={deleteCalendarEvent}
+                onOpenApplication={openDetail}
+              />
+            )
           )}
 
           {activeTab !== 'Overview' && activeTab !== 'Calendar' && (
@@ -1457,7 +1477,14 @@ export default function MyApplicationsPage({ token }) {
                 <label className="application-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search incubator, programme or ID" /></label>
                 <label className="application-status-filter"><Filter size={14} /><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option>All statuses</option>{STATUS_OPTIONS.map((status) => <option key={status}>{status}</option>)}</select></label>
               </div>
-              {loading ? <div className="application-loading">Loading your applications…</div> : filteredApplications.length ? filteredApplications.map((application) => (
+              {loading ? <div className="application-loading">Loading your applications…</div> : loadFailed ? (
+                <div className="application-empty-state" role="alert">
+                  <span className="application-empty-icon"><AlertCircle size={23} /></span>
+                  <h3>Could not load applications</h3>
+                  <p>{error || 'Check your connection and try again.'}</p>
+                  <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+                </div>
+              ) : filteredApplications.length ? filteredApplications.map((application) => (
                 <ApplicationCard key={application.id} application={application} token={token} onOpen={openDetail} />
               )) : <EmptyState icon={activeTab === 'Saved Programmes' ? Bookmark : activeTab === 'Drafts' ? Pencil : ClipboardList} title="Nothing to show here yet" description="Try another filter, save a programme from Incubator Discovery or create an application." action="Explore Incubator Discovery" onAction={() => navigate('/incubator-discovery')} />}
             </>
