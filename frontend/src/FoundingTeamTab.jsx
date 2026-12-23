@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import './FoundingTeamTab.css'
+import { validateUploadFile } from './fileValidation.js'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
@@ -79,10 +80,52 @@ function foundingTeamFormFromApi(payload) {
   }
 }
 
+function FoundingTeamPhoto({ photoUrl, token, title }) {
+  const [imageUrl, setImageUrl] = useState('')
+  const filename = String(photoUrl || '').split('/').pop()
+
+  useEffect(() => {
+    let cancelled = false
+    let objectUrl = ''
+    setImageUrl('')
+
+    if (!token || !/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(filename)) {
+      return () => { cancelled = true }
+    }
+
+    fetch(API_BASE_URL + '/api/founding-team/photo/' + filename, {
+      headers: { Authorization: 'Bearer ' + token },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Team photo is not available.')
+        return response.blob()
+      })
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setImageUrl(objectUrl)
+      })
+      .catch(() => {
+        if (!cancelled) setImageUrl('')
+      })
+
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [filename, token])
+
+  return imageUrl
+    ? <img className="founding-member-photo" src={imageUrl} alt={title + ' profile'} />
+    : <div className="founding-photo-placeholder"><UserRound size={34} /></div>
+}
+
 export default function FoundingTeamTab({ token }) {
   const [form, setForm] = useState(() => createEmptyFoundingTeamForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyFoundingTeamForm())
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
   const [profileCompleted, setProfileCompleted] = useState(false)
@@ -95,6 +138,7 @@ export default function FoundingTeamTab({ token }) {
 
     async function loadFoundingTeam() {
       setLoading(true)
+      setLoadFailed(false)
       setError('')
       try {
         const response = await fetch(API_BASE_URL + '/api/founding-team/', {
@@ -111,7 +155,10 @@ export default function FoundingTeamTab({ token }) {
           setEditing(!payload.profile_completed)
         }
       } catch (requestError) {
-        if (!cancelled) setError(requestError.message || 'Unable to load the founding team.')
+        if (!cancelled) {
+          setError(requestError.message || 'Unable to load the founding team.')
+          setLoadFailed(true)
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -119,7 +166,7 @@ export default function FoundingTeamTab({ token }) {
 
     loadFoundingTeam()
     return () => { cancelled = true }
-  }, [token])
+  }, [token, reloadCount])
 
   function updateMember(memberKey, field, value) {
     setForm((current) => {
@@ -143,12 +190,12 @@ export default function FoundingTeamTab({ token }) {
 
   async function uploadMemberPhoto(memberKey, file) {
     if (!file) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Choose a JPG, PNG or WEBP photo.')
-      return
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Each team member photo must be 5 MB or smaller.')
+    const validationMessage = await validateUploadFile(file, {
+      maxBytes: 5 * 1024 * 1024,
+      allowedTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    })
+    if (validationMessage) {
+      setError(validationMessage)
       return
     }
 
@@ -311,9 +358,6 @@ export default function FoundingTeamTab({ token }) {
   }
 
   function renderMemberCard(member, memberKey, title, onRemove, canRemove) {
-    const photoSource = member.photo_url
-      ? (member.photo_url.startsWith('http') ? member.photo_url : API_BASE_URL + member.photo_url)
-      : ''
     const photoId = memberKey + '-photo'
 
     return (
@@ -332,11 +376,7 @@ export default function FoundingTeamTab({ token }) {
 
         <div className="founding-member-layout">
           <div className="founding-photo-panel">
-            {photoSource ? (
-              <img className="founding-member-photo" src={photoSource} alt={title + ' profile'} />
-            ) : (
-              <div className="founding-photo-placeholder"><UserRound size={34} /></div>
-            )}
+            <FoundingTeamPhoto photoUrl={member.photo_url} token={token} title={title} />
             <label className="founding-upload-label" htmlFor={photoId}>
               {editing ? 'Upload profile photo' : 'Profile photo'} {editing && <span className="required-star">*</span>}
             </label>
@@ -440,6 +480,13 @@ export default function FoundingTeamTab({ token }) {
 
       {loading ? (
         <section className="company-form-card"><div className="company-loading">Loading founding team…</div></section>
+      ) : loadFailed ? (
+        <section className="company-form-card founding-load-error" role="alert">
+          <AlertCircle size={22} />
+          <h3>Could not load founding team details</h3>
+          <p>{error || 'Check your connection and try again.'}</p>
+          <button type="button" className="company-add-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+        </section>
       ) : (
         <form className="founding-team-form" onSubmit={handleSave}>
           <fieldset className="founding-team-fieldset" disabled={!editing}>
@@ -599,7 +646,7 @@ export default function FoundingTeamTab({ token }) {
         </form>
       )}
 
-      {error && !/please sign in again/i.test(error) && (
+      {error && !loadFailed && !/please sign in again/i.test(error) && (
         <div className="form-alert company-feedback" role="alert">{error}</div>
       )}
       {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
