@@ -119,6 +119,12 @@ function statusClass(status) {
   return String(status || 'Saved').toLowerCase().replaceAll(' ', '-')
 }
 
+function getLatestStatusEvent(application) {
+  const events = [...(application?.status_history || [])]
+  events.sort((a, b) => new Date(b.changed_at || 0).getTime() - new Date(a.changed_at || 0).getTime())
+  return events[0] || null
+}
+
 function CompanyLogo({ token, application, size = 'normal' }) {
   const [imageUrl, setImageUrl] = useState('')
   const documentId = application?.company_logo_document_id
@@ -163,6 +169,81 @@ function CompanyLogo({ token, application, size = 'normal' }) {
 
 function StatusBadge({ status }) {
   return <span className={'application-status status-' + statusClass(status)}>{status || 'Saved'}</span>
+}
+
+const APPLICATION_PROGRESS_STEPS = [
+  { label: 'Draft', statuses: ['Saved', 'Draft'] },
+  { label: 'Submitted', statuses: ['Submitted'] },
+  { label: 'Under Review', statuses: ['Under Review', 'Waitlisted'] },
+  { label: 'Shortlisted', statuses: ['Shortlisted', 'Interview Scheduled'] },
+  { label: 'Decision', statuses: ['Accepted', 'Rejected'] },
+]
+
+function StatusProgress({ application }) {
+  const status = application.status || 'Saved'
+  const statusToStep = {
+    Saved: 0,
+    Draft: 0,
+    Submitted: 1,
+    'Under Review': 2,
+    Waitlisted: 2,
+    Shortlisted: 3,
+    'Interview Scheduled': 3,
+    Accepted: 4,
+    Rejected: 4,
+  }
+  const currentStep = statusToStep[status] ?? (status === 'Withdrawn' ? 1 : 0)
+  const history = application.status_history || []
+  const statusNote = {
+    Saved: 'This programme is saved. Start preparing an application when you are ready.',
+    Draft: 'Complete your application details and record the submission when ready.',
+    Submitted: 'Your submission has been recorded in Startup Mission Platform.',
+    'Under Review': 'The programme team is reviewing your application.',
+    Shortlisted: 'Your application has been shortlisted.',
+    'Interview Scheduled': 'An interview has been scheduled for this application.',
+    Waitlisted: 'Your application is currently waitlisted.',
+    Accepted: 'Your application has been accepted.',
+    Rejected: 'The programme has recorded a rejection decision.',
+    Withdrawn: 'You withdrew this application. The action is retained in its history.',
+  }[status]
+
+  return (
+    <section className="application-status-journey">
+      <div className="application-status-journey-heading">
+        <div>
+          <span className="application-eyebrow">APPLICATION PROGRESS</span>
+          <h2>Tracking journey</h2>
+          <p>{statusNote}</p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+      <div className="application-progress-steps">
+        {APPLICATION_PROGRESS_STEPS.map((step, index) => {
+          const event = [...history].reverse().find((item) => step.statuses.includes(item.status))
+          const completed = index < currentStep
+          const current = index === currentStep
+          const stepLabel = index === 4 && ['Accepted', 'Rejected'].includes(status) ? status : step.label
+          return (
+            <div
+              className={'application-progress-step' + (completed ? ' completed' : '') + (current ? ' current' : '')}
+              key={step.label}
+            >
+              <span className="application-progress-marker">
+                {completed ? <CheckCircle2 size={15} /> : index + 1}
+              </span>
+              <span className="application-progress-copy">
+                <strong>{stepLabel}</strong>
+                <small>{event ? formatDateTime(event.changed_at) : current ? 'Current stage' : completed ? 'Completed' : 'Awaiting update'}</small>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      {status === 'Withdrawn' && (
+        <div className="application-progress-withdrawn"><AlertCircle size={15} /> This application is withdrawn.</div>
+      )}
+    </section>
+  )
 }
 
 function EmptyState({ icon: Icon = ClipboardList, title, description, action, onAction }) {
@@ -299,6 +380,7 @@ function SubmissionConfirmation({ application, materials, onClose, onSubmit }) {
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const hasPitchMaterial = materials.documents.some((item) => ['pitch_deck', 'company_one_pager'].includes(item.document_type))
 
   function toggleDocument(id, checked) {
     setSelectedDocuments((current) => checked ? [...current, id] : current.filter((item) => item !== id))
@@ -331,6 +413,12 @@ function SubmissionConfirmation({ application, materials, onClose, onSubmit }) {
           <Building2 size={17} />
           <span>Your company logo from your existing profile is included automatically.</span>
         </div>
+        {!hasPitchMaterial && (
+          <div className="application-document-warning" role="status">
+            <AlertCircle size={16} />
+            <span>No pitch deck or company one-pager is uploaded. Check whether this programme asks for one before recording the submission.</span>
+          </div>
+        )}
         <div className="application-document-picker">
           <strong>Select supporting documents</strong>
           {materials.documents.length ? materials.documents.filter((item) => item.document_type !== 'company_logo').map((document) => (
@@ -368,6 +456,7 @@ function getApplicationDeadlineDays(value) {
 }
 
 function ApplicationCard({ application, token, onOpen }) {
+  const latestStatusEvent = getLatestStatusEvent(application)
   const reminder = application.reminder_at ? new Date(application.reminder_at) : null
   const overdue = reminder && reminder < new Date()
   const deadlineDays = getApplicationDeadlineDays(application.application_deadline)
@@ -412,10 +501,77 @@ function ApplicationCard({ application, token, onOpen }) {
         {application.reminder_at && <span className={overdue ? 'reminder-overdue' : ''}><CalendarClock size={14} /> Reminder: {formatDateTime(application.reminder_at)}</span>}
       </div>
       <div className="application-card-footer">
-        <span className="application-card-updated">Updated {formatDate(application.updated_at)}</span>
+        <div className="application-card-date-summary">
+          <span>{application.applied_at ? 'Submitted ' + formatDate(application.applied_at) : 'Created ' + formatDate(application.created_at)}</span>
+          <span>Last status update: {formatDateTime(latestStatusEvent?.changed_at || application.updated_at)}</span>
+        </div>
         <button type="button" className="application-text-action" onClick={() => onOpen(application.id)}>View details <ChevronRight size={15} /></button>
       </div>
     </article>
+  )
+}
+
+const APPLICATION_DOCUMENT_CHECKLIST = [
+  { type: 'pitch_deck', label: 'Investor Pitch Deck' },
+  { type: 'company_one_pager', label: 'Company One-Pager' },
+  { type: 'dpiit_certificate', label: 'DPIIT Certificate' },
+  { type: 'aoa_moa', label: 'AOA and MOA' },
+]
+
+function ApplicationDocumentReadiness({ application, materials }) {
+  const uploadedDocuments = materials?.documents || []
+  const submittedDocuments = application.profile_snapshot?.documents || []
+  const submittedIds = new Set(submittedDocuments.map((document) => document.document_id))
+  const pitchMaterialAvailable = uploadedDocuments.some((document) =>
+    ['pitch_deck', 'company_one_pager'].includes(document.document_type)
+  )
+  const missingDocuments = APPLICATION_DOCUMENT_CHECKLIST.filter((item) =>
+    !uploadedDocuments.some((document) => document.document_type === item.type)
+  )
+
+  return (
+    <section className="application-panel application-document-readiness">
+      <div className="application-panel-heading">
+        <div>
+          <span className="application-eyebrow">DOCUMENT READINESS</span>
+          <h2>Supporting document check</h2>
+          <p>Check which common supporting files are available for this application.</p>
+        </div>
+        <FileText size={19} />
+      </div>
+      <div className="application-document-checklist">
+        {APPLICATION_DOCUMENT_CHECKLIST.map((item) => {
+          const document = uploadedDocuments.find((entry) => entry.document_type === item.type)
+          const included = document && submittedIds.has(document.document_id)
+          const state = !document ? 'missing' : included ? 'included' : 'uploaded'
+          const stateLabel = !document ? 'Not uploaded' : included ? 'Included in submission' : 'Uploaded'
+          return (
+            <div className="application-document-check-row" key={item.type}>
+              <span className="application-document-check-icon">
+                {state === 'missing' ? <AlertCircle size={15} /> : <CheckCircle2 size={15} />}
+              </span>
+              <strong>{item.label}</strong>
+              <span className={'application-document-state ' + state}>{stateLabel}</span>
+            </div>
+          )
+        })}
+      </div>
+      {!pitchMaterialAvailable ? (
+        <div className="application-document-warning" role="status">
+          <AlertCircle size={16} />
+          <span>No pitch deck or company one-pager is uploaded. Some programmes request one of these documents; check the programme's own eligibility and document requirements.</span>
+        </div>
+      ) : missingDocuments.length > 0 ? (
+        <p className="application-document-note">
+          Not uploaded: {missingDocuments.map((item) => item.label).join(', ')}. These files may not be required by every programme.
+        </p>
+      ) : (
+        <p className="application-document-note">All common supporting documents in this checklist are uploaded. Confirm the programme's own document requirements before applying.</p>
+      )}
+      <Link to="/startup-pitch" className="application-text-action application-document-link">
+        Manage documents in Startup Pitch <ArrowRight size={14} />
+      </Link>
+    </section>
   )
 }
 
@@ -809,6 +965,7 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
   }
 
   const timeline = [...(application.status_history || [])].reverse()
+  const latestStatusEvent = getLatestStatusEvent(application)
   const selectedDocuments = snapshot.documents || []
 
   return (
@@ -826,6 +983,8 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
         </div>
         <StatusBadge status={application.status} />
       </section>
+
+      <StatusProgress application={application} />
 
       <div className="application-detail-actions">
         {application.programme_url && <a className="application-button secondary" href={application.programme_url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Official programme website</a>}
@@ -850,7 +1009,9 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
           <dl className="application-detail-list">
             <div><dt>Programme type</dt><dd>{application.programme_type}</dd></div>
             <div><dt>Application deadline</dt><dd>{formatDate(application.application_deadline)}</dd></div>
-            <div><dt>Applied on</dt><dd>{formatDate(application.applied_at)}</dd></div>
+            <div><dt>Created on</dt><dd>{formatDate(application.created_at)}</dd></div>
+            <div><dt>Submitted on</dt><dd>{formatDate(application.applied_at)}</dd></div>
+            <div><dt>Last status update</dt><dd>{latestStatusEvent ? formatDateTime(latestStatusEvent.changed_at) + (latestStatusEvent.actor ? ' · ' + latestStatusEvent.actor : '') : 'No status update recorded'}</dd></div>
             <div><dt>Next action</dt><dd>{application.next_action || 'No next action added'}</dd></div>
             <div><dt>Reminder</dt><dd>{formatDateTime(application.reminder_at)}</dd></div>
             {application.interview_at && <div><dt>Interview</dt><dd>{formatDateTime(application.interview_at)}{application.interview_mode ? ' · ' + application.interview_mode : ''}</dd></div>}
@@ -858,6 +1019,8 @@ function ApplicationDetail({ application, token, materials, onBack, onChanged, o
           </dl>
           {application.feedback && <div className="application-feedback-box"><strong>Programme feedback</strong><p>{application.feedback}</p></div>}
         </section>
+
+        <ApplicationDocumentReadiness application={application} materials={materials} />
 
         <section className="application-panel">
           <div className="application-panel-heading">
