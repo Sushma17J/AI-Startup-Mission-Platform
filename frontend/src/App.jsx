@@ -46,6 +46,7 @@ import StartupPitchPage from './StartupPitchPage.jsx'
 import JobOpeningsPage from './JobOpeningsPage.jsx'
 import MyApplicationsPage from './MyApplicationsPage.jsx'
 import IncubatorDiscoveryPage from './IncubatorDiscoveryPage.jsx'
+import OpportunityDiscoveryPage from './OpportunityDiscoveryPage.jsx'
 import ManageOpportunitiesPage from './ManageOpportunitiesPage.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
@@ -434,6 +435,7 @@ const dashboardModules = [
   { to: "/startup-pitch", label: "Startup Pitch", icon: FileText },
   { to: "/my-applications", label: "My Applications", icon: ClipboardList },
   { to: "/job-openings", label: "Job Openings", icon: Briefcase },
+  { to: "/incubator-discovery", label: "Incubator Discovery", icon: Building2 },
   { to: "/opportunity-discovery", label: "Opportunity Discovery", icon: Compass },
 ]
 
@@ -1187,10 +1189,10 @@ function DashboardPage({ user }) {
               <span className="highlight-icon amber"><Compass size={19} /></span>
               <span className="highlight-tag">DISCOVERY</span>
             </div>
-            <h3>Opportunity Discovery</h3>
+            <h3>Incubator Discovery</h3>
             <strong className="highlight-value">Find your match</strong>
-            <p>Explore incubators and startup support opportunities.</p>
-            <Link to="/opportunity-discovery" className="highlight-link">Explore opportunities <ArrowUpRight size={15} /></Link>
+            <p>Explore incubation and acceleration programmes for your startup.</p>
+            <Link to="/incubator-discovery" className="highlight-link">Explore incubator programmes <ArrowUpRight size={15} /></Link>
           </article>
         </div>
       </section>
@@ -1216,7 +1218,7 @@ function DashboardPage({ user }) {
           </Link>
           <Link to="/opportunity-discovery" className="next-step-item">
             <span className="step-number">03</span>
-            <span className="step-copy"><strong>Discover opportunities</strong><small>Explore programmes, mentors, grants, investors and partnerships.</small></span>
+            <span className="step-copy"><strong>Explore startup opportunities</strong><small>Find mentors, advisors, investors, grants, hackathons and collaborations.</small></span>
             <ArrowUpRight size={17} />
           </Link>
         </div>
@@ -1315,8 +1317,8 @@ function AppContent() {
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><StartupPitchPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications/:applicationId" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
-        <Route path="/opportunity-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
-        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><Navigate to="/opportunity-discovery" replace /></ProtectedRoute>} />
+        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
+        <Route path="/opportunity-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><OpportunityDiscoveryPage token={token} /></ProtectedRoute>} />
         <Route path="/manage-opportunities" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['incubator', 'investor', 'government', 'admin']}><ManageOpportunitiesPage token={token} user={user} /></ProtectedRoute>} />
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
