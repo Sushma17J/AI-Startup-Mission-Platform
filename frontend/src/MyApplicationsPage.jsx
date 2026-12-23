@@ -192,7 +192,8 @@ function StatusProgress({ application }) {
     Accepted: 4,
     Rejected: 4,
   }
-  const currentStep = statusToStep[status] ?? (status === 'Withdrawn' ? 1 : 0)
+  const withdrawn = status === 'Withdrawn'
+  const currentStep = statusToStep[status] ?? -1
   const history = application.status_history || []
   const statusNote = {
     Saved: 'This programme is saved. Start preparing an application when you are ready.',
@@ -220,8 +221,8 @@ function StatusProgress({ application }) {
       <div className="application-progress-steps">
         {APPLICATION_PROGRESS_STEPS.map((step, index) => {
           const event = [...history].reverse().find((item) => step.statuses.includes(item.status))
-          const completed = index < currentStep
-          const current = index === currentStep
+          const completed = !withdrawn && index < currentStep
+          const current = !withdrawn && index === currentStep
           const stepLabel = index === 0
             ? (status === 'Saved' ? 'Saved' : 'Draft')
             : index === 2 && status === 'Waitlisted'
@@ -241,7 +242,7 @@ function StatusProgress({ application }) {
               </span>
               <span className="application-progress-copy">
                 <strong>{stepLabel}</strong>
-                <small>{event ? formatDateTime(event.changed_at) : current ? 'Current stage' : completed ? 'Completed' : 'Awaiting update'}</small>
+                <small>{withdrawn ? 'Not applicable' : event ? formatDateTime(event.changed_at) : current ? 'Current stage' : completed ? 'Completed' : 'Awaiting update'}</small>
               </span>
             </div>
           )
@@ -550,7 +551,7 @@ function ApplicationDocumentReadiness({ application, materials }) {
       <div className="application-document-checklist">
         {APPLICATION_DOCUMENT_CHECKLIST.map((item) => {
           const submittedDocument = submittedDocuments.find((entry) => entry.document_type === item.type)
-          const document = uploadedDocuments.find((entry) => entry.document_type === item.type) || submittedDocument
+          const document = submittedDocument || uploadedDocuments.find((entry) => entry.document_type === item.type)
           const included = Boolean(submittedDocument) || Boolean(document && submittedIds.has(document.document_id))
           const state = !document ? 'missing' : included ? 'included' : 'uploaded'
           const stateLabel = !document ? 'Not uploaded' : included ? 'Included in submission' : 'Uploaded'
