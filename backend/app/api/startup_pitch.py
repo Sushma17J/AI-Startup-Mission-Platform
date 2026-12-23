@@ -41,6 +41,11 @@ INVESTOR_MATERIAL_TYPES = {
 
 
 def get_startup_profile(db: Session, user: User) -> StartupProfile:
+    if (user.role or "").lower() != "startup":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Startup Pitch information belongs to a startup founder account."
+        )
     profile = db.query(StartupProfile).filter(StartupProfile.user_id == user.id).first()
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company profile not found")
