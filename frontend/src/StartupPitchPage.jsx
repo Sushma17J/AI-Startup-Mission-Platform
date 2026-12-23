@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import './StartupPitchPage.css'
+import { validateUploadFile } from './fileValidation.js'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
@@ -158,6 +159,8 @@ export default function StartupPitchPage({ token }) {
   const [savedForm, setSavedForm] = useState(() => ({ ...EMPTY_PITCH }))
   const [activeTab, setActiveTab] = useState('overview')
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
   const [pitchCompleted, setPitchCompleted] = useState(false)
@@ -171,6 +174,7 @@ export default function StartupPitchPage({ token }) {
     let cancelled = false
     async function loadPitch() {
       setLoading(true)
+      setLoadFailed(false)
       setError('')
       try {
         const response = await fetch(API_BASE_URL + '/api/startup-pitch/', {
@@ -206,14 +210,17 @@ export default function StartupPitchPage({ token }) {
           // Showcase browsing is supplementary; the founder's own pitch remains usable.
         }
       } catch (loadError) {
-        if (!cancelled) setError(loadError.message || 'Unable to load your Startup Pitch.')
+        if (!cancelled) {
+          setError(loadError.message || 'Unable to load your Startup Pitch.')
+          setLoadFailed(true)
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
     }
     loadPitch()
     return () => { cancelled = true }
-  }, [token])
+  }, [token, reloadCount])
 
   const uploadedDocumentTypes = useMemo(
     () => new Set(form.documents.map((document) => document.document_type)),
@@ -300,25 +307,15 @@ export default function StartupPitchPage({ token }) {
     try {
       const uploaded = []
       for (const file of files) {
-        const allowed = ['application/pdf', 'image/jpeg', 'image/png']
-        if (!allowed.includes(file.type)) {
-          throw new Error('Upload a PDF, JPG or PNG document.')
-        }
-        if (documentType === 'company_logo' && file.type !== 'image/png') {
-          throw new Error('Company Logo must be a PNG image.')
-        }
-        if (documentType === 'pitch_deck' && file.type !== 'application/pdf') {
-          throw new Error('Investor Pitch Deck must be a PDF.')
-        }
-        if (documentType === 'company_one_pager' && file.type !== 'application/pdf') {
-          throw new Error('Company One-Pager must be a PDF.')
-        }
-        if (documentType === 'team_profile_photo' && !['image/jpeg', 'image/png'].includes(file.type)) {
-          throw new Error('Team Profile Photos must be JPG or PNG images.')
-        }
-        if (file.size > 15 * 1024 * 1024) {
-          throw new Error('Each document must be 15 MB or smaller.')
-        }
+        let allowedTypes = ['application/pdf', 'image/jpeg', 'image/png']
+        if (documentType === 'company_logo') allowedTypes = ['image/png']
+        if (documentType === 'pitch_deck' || documentType === 'company_one_pager') allowedTypes = ['application/pdf']
+        if (documentType === 'team_profile_photo') allowedTypes = ['image/jpeg', 'image/png']
+        const validationMessage = await validateUploadFile(file, {
+          maxBytes: 15 * 1024 * 1024,
+          allowedTypes,
+        })
+        if (validationMessage) throw new Error(validationMessage)
 
         const body = new FormData()
         body.append('document_type', documentType)
@@ -571,6 +568,12 @@ export default function StartupPitchPage({ token }) {
 
       {loading ? (
         <section className="company-form-card"><div className="company-loading">Loading your Startup Pitch…</div></section>
+      ) : loadFailed ? (
+        <section className="company-form-card startup-pitch-load-error" role="alert">
+          <h3>Could not load Startup Pitch</h3>
+          <p>{error || 'Check your connection and try again. Your saved data has not been changed.'}</p>
+          <button type="button" className="button-primary company-save-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+        </section>
       ) : (
         <form className="startup-pitch-form" onSubmit={handleSave}>
           <fieldset className="startup-pitch-fieldset" disabled={fieldDisabled}>
@@ -1233,7 +1236,7 @@ export default function StartupPitchPage({ token }) {
         </form>
       )}
 
-      {error && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
       {success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
