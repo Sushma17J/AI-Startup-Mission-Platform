@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
+  Clock3,
   Compass,
   ExternalLink,
   Filter,
