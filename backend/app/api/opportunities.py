@@ -282,7 +282,7 @@ def save_opportunity_to_my_applications(
             "status": "Saved",
             "changed_at": now_utc().isoformat(),
             "actor": "Founder",
-            "note": "Saved from Incubator Discovery.",
+            "note": "Saved from Startup Mission Discovery.",
         }],
         source="discovery",
     )
