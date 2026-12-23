@@ -310,6 +310,13 @@ export default function ManageOpportunitiesPage({ token, user }) {
               </article>
             ))}
           </div>
+        ) : records.length ? (
+          <div className="application-empty-state">
+            <span className="application-empty-icon"><Search size={23} /></span>
+            <h3>No matching listings</h3>
+            <p>Try another search term or change the status filter.</p>
+            <button type="button" className="application-button secondary" onClick={() => { setSearch(''); setStatusFilter('All') }}>Clear filters</button>
+          </div>
         ) : (
           <div className="application-empty-state">
             <span className="application-empty-icon"><Building2 size={23} /></span>
