@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Bell,
   Building2,
   CalendarDays,
   ClipboardList,
@@ -60,9 +61,90 @@ function getErrorMessage(payload) {
   return payload?.detail || payload?.message || 'Something went wrong. Please try again.'
 }
 
-function SiteHeader({ user, onLogout }) {
+
+function getDeadlineDayDifference(value) {
+  if (!value) return null
+  const [year, month, day] = String(value).slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return null
+
+  const target = new Date(year, month - 1, day)
+  const today = new Date()
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((target - todayStart) / 86400000)
+}
+
+function formatDeadlineDate(value) {
+  if (!value) return 'Date not set'
+  const [year, month, day] = String(value).slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return String(value)
+  return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function getDeadlineMessage(item) {
+  if (item.isOverdue) return 'Deadline passed'
+  if (item.daysRemaining === 0) return 'Closes today'
+  if (item.daysRemaining === 1) return 'Closes tomorrow'
+  return `${item.daysRemaining} days left`
+}
+
+function buildDeadlineItems(applications = [], opportunities = []) {
+  const linkedOpportunityIds = new Set(
+    applications.map((application) => application.opportunity_id).filter(Boolean)
+  )
+
+  const applicationItems = applications.flatMap((application) => {
+    const daysRemaining = getDeadlineDayDifference(application.application_deadline)
+    if (daysRemaining === null) return []
+
+    const status = application.status || 'Saved'
+    const terminal = ['Accepted', 'Rejected', 'Withdrawn'].includes(status)
+    const isOverdue = daysRemaining < 0 && ['Saved', 'Draft'].includes(status)
+    if (terminal || (daysRemaining < 0 && !isOverdue)) return []
+
+    return [{
+      id: `application-${application.id}`,
+      title: application.programme_name || 'Startup application',
+      subtitle: application.incubator_name || 'Saved application',
+      deadline: application.application_deadline,
+      daysRemaining,
+      isOverdue,
+      kind: 'application',
+      to: '/my-applications',
+    }]
+  })
+
+  const opportunityItems = opportunities.flatMap((opportunity) => {
+    if (linkedOpportunityIds.has(opportunity.id)) return []
+    const daysRemaining = getDeadlineDayDifference(opportunity.application_deadline)
+    if (daysRemaining === null || daysRemaining < 0) return []
+
+    const isIncubator = opportunity.category === 'Incubator Programme'
+    return [{
+      id: `opportunity-${opportunity.id}`,
+      title: opportunity.title || 'Startup opportunity',
+      subtitle: opportunity.organisation_name || opportunity.category || 'Published opportunity',
+      deadline: opportunity.application_deadline,
+      daysRemaining,
+      isOverdue: false,
+      kind: 'opportunity',
+      to: isIncubator ? '/incubator-discovery' : '/opportunity-discovery',
+    }]
+  })
+
+  return [...applicationItems, ...opportunityItems].sort((a, b) => {
+    if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1
+    return a.daysRemaining - b.daysRemaining
+  })
+}
+
+function SiteHeader({ user, onLogout, deadlineAlerts = [] }) {
   const navigate = useNavigate()
   const [searchValue, setSearchValue] = useState('')
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
 
   const visibleModules = user?.role === 'startup' ? dashboardModules : partnerModules
   const matchingModules = visibleModules.filter((module) =>
@@ -131,6 +213,67 @@ function SiteHeader({ user, onLogout }) {
                 </div>
               )}
             </div>
+
+            {user.role === 'startup' && (
+              <div className="header-notifications">
+                <button
+                  className="header-notification-button"
+                  type="button"
+                  onClick={() => setNotificationsOpen((open) => !open)}
+                  aria-label={`Deadline alerts: ${deadlineAlerts.length}`}
+                  aria-expanded={notificationsOpen}
+                >
+                  <Bell size={18} />
+                  {deadlineAlerts.length > 0 && (
+                    <span className="header-notification-count">
+                      {deadlineAlerts.length > 9 ? '9+' : deadlineAlerts.length}
+                    </span>
+                  )}
+                </button>
+                {notificationsOpen && (
+                  <div className="header-notification-panel">
+                    <div className="header-notification-heading">
+                      <div>
+                        <strong>Deadline alerts</strong>
+                        <small>Important dates in your startup workspace</small>
+                      </div>
+                      <span>{deadlineAlerts.length}</span>
+                    </div>
+                    {deadlineAlerts.length > 0 ? (
+                      <div className="header-notification-list">
+                        {deadlineAlerts.map((item) => (
+                          <button
+                            type="button"
+                            className={`header-notification-item${item.isOverdue ? ' overdue' : ''}`}
+                            key={item.id}
+                            onClick={() => {
+                              navigate(item.to)
+                              setNotificationsOpen(false)
+                            }}
+                          >
+                            <span className="header-notification-icon"><CalendarDays size={16} /></span>
+                            <span className="header-notification-copy">
+                              <strong>{item.title}</strong>
+                              <small>{item.subtitle}</small>
+                              <em>{getDeadlineMessage(item)} · {formatDeadlineDate(item.deadline)}</em>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="header-notification-empty">No urgent deadlines. New alerts will appear here when a published listing or saved application has a closing date within 7 days.</p>
+                    )}
+                    <Link
+                      className="header-notification-footer"
+                      to="/my-applications"
+                      onClick={() => setNotificationsOpen(false)}
+                    >
+                      View my applications <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="header-user">
               <span className="header-avatar">{initials}</span>
@@ -1119,7 +1262,7 @@ function FeaturePage({ title, description, icon: Icon }) {
   )
 }
 
-function DashboardPage({ user }) {
+function DashboardPage({ user, deadlineItems = [], deadlinesLoading = false, deadlinesError = false }) {
   return (
     <main className="dashboard-page dashboard-home">
       <div className="dashboard-titlebar">
@@ -1136,9 +1279,59 @@ function DashboardPage({ user }) {
 
       <nav className="dashboard-tabs" aria-label="Dashboard sections">
         <a className="active" href="#highlights"><Sparkles size={16} /> Founder Highlights</a>
+        <a href="#upcoming-deadlines"><CalendarDays size={16} /> Upcoming Deadlines</a>
         <a href="#next-steps"><ArrowRight size={16} /> Next Steps</a>
         <a href="#account-details"><UserRound size={16} /> Account Details</a>
       </nav>
+
+
+      <section className="dashboard-deadlines" id="upcoming-deadlines">
+        <div className="section-heading-row">
+          <div>
+            <span className="section-eyebrow">DON'T MISS IMPORTANT DATES</span>
+            <h2>Upcoming Deadlines</h2>
+            <p>Closing dates from your saved applications and published startup opportunities.</p>
+          </div>
+          <Link to="/my-applications" className="highlight-link">My Applications <ArrowUpRight size={15} /></Link>
+        </div>
+
+        {deadlinesLoading ? (
+          <div className="dashboard-deadline-empty">Checking your application deadlines…</div>
+        ) : deadlinesError ? (
+          <div className="dashboard-deadline-empty">Deadlines are temporarily unavailable. Please refresh your workspace.</div>
+        ) : deadlineItems.length > 0 ? (
+          <div className="dashboard-deadline-list">
+            {deadlineItems.slice(0, 6).map((item) => (
+              <Link
+                className={`dashboard-deadline-item${item.isOverdue ? ' overdue' : ''}`}
+                to={item.to}
+                key={item.id}
+              >
+                <span className="dashboard-deadline-icon"><CalendarDays size={18} /></span>
+                <span className="dashboard-deadline-copy">
+                  <strong>{item.title}</strong>
+                  <small>{item.subtitle}</small>
+                </span>
+                <span className="dashboard-deadline-date">
+                  <strong>{formatDeadlineDate(item.deadline)}</strong>
+                  <small>{getDeadlineMessage(item)}</small>
+                </span>
+                <ArrowUpRight className="dashboard-deadline-arrow" size={16} />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="dashboard-deadline-empty">
+            <CalendarDays size={20} />
+            <strong>No upcoming deadlines</strong>
+            <span>Save an application or explore published programmes and opportunities to see their closing dates here.</span>
+            <div>
+              <Link to="/incubator-discovery">Explore incubators</Link>
+              <Link to="/opportunity-discovery">Explore opportunities</Link>
+            </div>
+          </div>
+        )}
+      </section>
 
       <section className="dashboard-highlights" id="highlights">
         <div className="section-heading-row">
@@ -1258,6 +1451,62 @@ function AppContent() {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY))
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(Boolean(sessionStorage.getItem(TOKEN_KEY)))
+  const [deadlineData, setDeadlineData] = useState({ applications: [], opportunities: [] })
+  const [deadlinesLoading, setDeadlinesLoading] = useState(false)
+  const [deadlinesError, setDeadlinesError] = useState(false)
+
+  useEffect(() => {
+    if (!token || user?.role !== 'startup') {
+      setDeadlineData({ applications: [], opportunities: [] })
+      setDeadlinesLoading(false)
+      setDeadlinesError(false)
+      return undefined
+    }
+
+    let cancelled = false
+    const headers = { Authorization: `Bearer ${token}` }
+    setDeadlinesLoading(true)
+    setDeadlinesError(false)
+
+    async function loadDeadlineData() {
+      const [applicationsResponse, opportunitiesResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/applications/`, { headers }),
+        fetch(`${API_BASE_URL}/api/opportunities/`, { headers }),
+      ])
+      const [applicationsPayload, opportunitiesPayload] = await Promise.all([
+        applicationsResponse.json().catch(() => []),
+        opportunitiesResponse.json().catch(() => []),
+      ])
+      if (!applicationsResponse.ok) throw new Error(getErrorMessage(applicationsPayload))
+      if (!opportunitiesResponse.ok) throw new Error(getErrorMessage(opportunitiesPayload))
+      return { applications: applicationsPayload, opportunities: opportunitiesPayload }
+    }
+
+    loadDeadlineData()
+      .then((data) => {
+        if (!cancelled) setDeadlineData(data)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDeadlineData({ applications: [], opportunities: [] })
+          setDeadlinesError(true)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setDeadlinesLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [token, user?.role])
+
+  const deadlineItems = useMemo(
+    () => buildDeadlineItems(deadlineData.applications, deadlineData.opportunities),
+    [deadlineData]
+  )
+  const deadlineAlerts = useMemo(
+    () => deadlineItems.filter((item) => item.isOverdue || item.daysRemaining <= 7),
+    [deadlineItems]
+  )
 
   useEffect(() => {
     if (!token) {
@@ -1307,12 +1556,12 @@ function AppContent() {
 
   return (
     <div className="app-shell">
-      <SiteHeader user={user} onLogout={handleLogout} />
+      <SiteHeader user={user} onLogout={handleLogout} deadlineAlerts={deadlineAlerts} />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <LoginPage onLogin={handleLogin} />} />
-        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><DashboardPage user={user} /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><DashboardPage user={user} deadlineItems={deadlineItems} deadlinesLoading={deadlinesLoading} deadlinesError={deadlinesError} /></ProtectedRoute>} />
         <Route path="/company-profile" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><CompanyProfilePage user={user} token={token} /></ProtectedRoute>} />
         <Route path="/startup-pitch" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><StartupPitchPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
