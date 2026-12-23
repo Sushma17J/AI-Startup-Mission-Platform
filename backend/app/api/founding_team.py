@@ -216,5 +216,5 @@ def download_founding_team_photo(
     return FileResponse(
         file_path,
         media_type=media_type,
-        headers={"Cache-Control": "private, no-store"},
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )
