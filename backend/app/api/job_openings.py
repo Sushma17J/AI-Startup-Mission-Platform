@@ -12,6 +12,11 @@ router = APIRouter()
 
 
 def get_startup_profile(db: Session, user: User) -> StartupProfile:
+    if (user.role or "").lower() != "startup":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Job openings belong to a startup founder account."
+        )
     profile = db.query(StartupProfile).filter(StartupProfile.user_id == user.id).first()
     if profile is None:
         raise HTTPException(
