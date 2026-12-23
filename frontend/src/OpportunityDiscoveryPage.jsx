@@ -74,6 +74,8 @@ export default function IncubatorDiscoveryPage({ token }) {
   const [opportunities, setOpportunities] = useState([])
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadCount, setReloadCount] = useState(0)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [search, setSearch] = useState('')
@@ -84,6 +86,7 @@ export default function IncubatorDiscoveryPage({ token }) {
 
   async function loadData() {
     setLoading(true)
+    setLoadFailed(false)
     setError('')
     try {
       const [opportunityData, applicationData] = await Promise.all([
@@ -94,6 +97,7 @@ export default function IncubatorDiscoveryPage({ token }) {
       setApplications(applicationData)
     } catch (loadError) {
       setError(loadError.message || 'Unable to load published opportunities.')
+      setLoadFailed(true)
     } finally {
       setLoading(false)
     }
@@ -101,7 +105,7 @@ export default function IncubatorDiscoveryPage({ token }) {
 
   useEffect(() => {
     loadData()
-  }, [token])
+  }, [token, reloadCount])
 
   const filteredOpportunities = useMemo(() => opportunities.filter((item) => {
     const searchText = search.trim().toLowerCase()
@@ -183,7 +187,7 @@ export default function IncubatorDiscoveryPage({ token }) {
         <button type="button" className="application-button secondary" onClick={() => navigate('/my-applications')}>My Applications <ArrowUpRight size={14} /></button>
       </div>
 
-      {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {error && !loadFailed && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       {success && <div className="application-success" role="status"><CheckCircle2 size={16} /> {success}</div>}
 
       <section className="incubator-discovery-stats">
@@ -210,7 +214,14 @@ export default function IncubatorDiscoveryPage({ token }) {
           <label className="incubator-filter-control incubator-filter-domain"><Building2 size={14} /><input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="Domain / industry" /></label>
         </div>
 
-        {loading ? <div className="application-loading">Loading published opportunities…</div> : filteredOpportunities.length ? (
+        {loading ? <div className="application-loading">Loading published opportunities…</div> : loadFailed ? (
+          <div className="application-empty-state" role="alert">
+            <span className="application-empty-icon"><AlertCircle size={23} /></span>
+            <h3>Could not load startup opportunities</h3>
+            <p>{'{error || "Check your connection and try again."}'}</p>
+            <button type="button" className="application-button secondary" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
+          </div>
+        ) : filteredOpportunities.length ? (
           <div className="incubator-opportunity-grid">
             {filteredOpportunities.map((opportunity) => (
               <article className="incubator-opportunity-card" key={opportunity.id}>
