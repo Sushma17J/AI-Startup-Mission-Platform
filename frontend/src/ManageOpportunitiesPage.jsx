@@ -168,7 +168,8 @@ export default function ManageOpportunitiesPage({ token, user }) {
       setRecords((current) => [record, ...current.filter((item) => item.id !== record.id)])
       setShowForm(false)
       setEditingId(null)
-      setSuccess(status === 'Published' && !editingId ? 'Opportunity published and visible in Opportunity Discovery.' : 'Opportunity saved.')
+      const discoveryName = form.category === 'Incubator Programme' ? 'Incubator Discovery' : 'Opportunity Discovery'
+      setSuccess(status === 'Published' && !editingId ? `Opportunity published and visible in ${discoveryName}.` : 'Opportunity saved.')
     } catch (saveError) {
       setError(saveError.message || 'Unable to save this opportunity.')
     } finally {
@@ -185,7 +186,8 @@ export default function ManageOpportunitiesPage({ token, user }) {
         body: JSON.stringify({ status: nextStatus }),
       })
       setRecords((current) => current.map((item) => item.id === updated.id ? updated : item))
-      setSuccess(nextStatus === 'Published' ? 'Opportunity published. Founders can now see it in Opportunity Discovery.' : nextStatus === 'Closed' ? 'Opportunity closed.' : 'Opportunity moved to draft.')
+      const discoveryName = record.category === 'Incubator Programme' ? 'Incubator Discovery' : 'Opportunity Discovery'
+      setSuccess(nextStatus === 'Published' ? `Opportunity published. Founders can now see it in ${discoveryName}.` : nextStatus === 'Closed' ? 'Opportunity closed.' : 'Opportunity moved to draft.')
     } catch (statusError) {
       setError(statusError.message || 'Unable to update this opportunity.')
     }
@@ -233,7 +235,7 @@ export default function ManageOpportunitiesPage({ token, user }) {
             <div>
               <span className="application-eyebrow">{editingId ? 'EDIT LISTING' : 'NEW LISTING'}</span>
               <h2>{editingId ? 'Update opportunity' : 'Create an opportunity'}</h2>
-              <p>Published opportunities become visible to founders in Opportunity Discovery.</p>
+              <p>Published listings appear in Incubator Discovery for programmes, or Opportunity Discovery for all other categories.</p>
             </div>
             <button type="button" className="application-icon-button" aria-label="Close form" onClick={() => setShowForm(false)}><X size={18} /></button>
           </div>
@@ -301,7 +303,7 @@ export default function ManageOpportunitiesPage({ token, user }) {
           <div className="application-empty-state">
             <span className="application-empty-icon"><Building2 size={23} /></span>
             <h3>No opportunities yet</h3>
-            <p>Create your first listing. Once published, founders will see it in Opportunity Discovery.</p>
+            <p>Create your first listing. Incubator programmes appear in Incubator Discovery; all other categories appear in Opportunity Discovery.</p>
           </div>
         )}
       </section>
