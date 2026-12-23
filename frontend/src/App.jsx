@@ -434,8 +434,8 @@ const dashboardModules = [
   { to: "/company-profile", label: "Company Profile", icon: Building2 },
   { to: "/startup-pitch", label: "Startup Pitch", icon: FileText },
   { to: "/my-applications", label: "My Applications", icon: ClipboardList },
-  { to: "/job-openings", label: "Job Openings", icon: Briefcase },
   { to: "/incubator-discovery", label: "Incubator Discovery", icon: Building2 },
+  { to: "/job-openings", label: "Job Openings", icon: Briefcase },
   { to: "/opportunity-discovery", label: "Opportunity Discovery", icon: Compass },
 ]
 
