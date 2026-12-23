@@ -23,7 +23,7 @@ from app.schemas.opportunities import (
 router = APIRouter()
 PARTNER_ROLES = {"incubator", "investor", "government", "admin"}
 ACTIVE_APPLICATION_STATUSES = {
-    "Submitted", "Under Review", "Shortlisted", "Interview Scheduled", "Waitlisted", "Accepted"
+    "Submitted", "Under Review", "Shortlisted", "Interview Scheduled", "Waitlisted"
 }
 
 
