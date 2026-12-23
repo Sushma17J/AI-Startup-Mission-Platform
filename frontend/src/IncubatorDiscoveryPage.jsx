@@ -2,21 +2,33 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowUpRight,
-  Bookmark,
   Building2,
   CalendarDays,
   CheckCircle2,
   Compass,
   ExternalLink,
+  Filter,
   MapPin,
-  Plus,
   Search,
-  X,
+  Users,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import './IncubatorDiscoveryPage.css'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+const CATEGORIES = [
+  'Incubator Programme',
+  'Mentorship',
+  'Advisory',
+  'Investor',
+  'Grant',
+  'Hackathon',
+  'Corporate Collaboration',
+  'Other',
+]
+
+const ACTIVE_STATUSES = ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Waitlisted']
 
 function getErrorMessage(payload) {
   if (Array.isArray(payload?.detail)) return payload.detail.map((item) => item.msg || 'Invalid input').join(', ')
@@ -27,11 +39,12 @@ async function request(token, path, options = {}) {
   const response = await fetch(API_BASE_URL + path, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       Authorization: 'Bearer ' + token,
       ...(options.headers || {}),
     },
   })
+  if (response.status === 204) return null
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(getErrorMessage(payload))
   return payload
@@ -39,97 +52,122 @@ async function request(token, path, options = {}) {
 
 function formatDate(value) {
   if (!value) return 'Deadline not listed'
-  return new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-const EMPTY_OPPORTUNITY = {
-  incubator_name: '',
-  programme_name: '',
-  programme_type: 'Incubation',
-  location: '',
-  programme_url: '',
-  application_deadline: '',
+function categoryDescription(category) {
+  return {
+    'Incubator Programme': 'Incubation and acceleration support',
+    Mentorship: 'Mentors and domain experts',
+    Advisory: 'Business and specialist advisory',
+    Investor: 'Investor discovery and funding conversations',
+    Grant: 'Government and private grants',
+    Hackathon: 'Government and private hackathons',
+    'Corporate Collaboration': 'Corporate challenges and partnerships',
+    Other: 'Other startup opportunities',
+  }[category] || 'Startup opportunity'
 }
 
 export default function IncubatorDiscoveryPage({ token }) {
   const navigate = useNavigate()
   const [opportunities, setOpportunities] = useState([])
+  const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [search, setSearch] = useState('')
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState(EMPTY_OPPORTUNITY)
-  const [saving, setSaving] = useState(false)
-  const [startingId, setStartingId] = useState('')
+  const [category, setCategory] = useState('All categories')
+  const [location, setLocation] = useState('')
+  const [domain, setDomain] = useState('')
+  const [busyId, setBusyId] = useState('')
 
-  async function loadOpportunities() {
+  async function loadData() {
     setLoading(true)
     setError('')
     try {
-      const records = await request(token, '/api/applications/')
-      setOpportunities(records.filter((item) => item.status === 'Saved' && item.source === 'discovery'))
+      const [opportunityData, applicationData] = await Promise.all([
+        request(token, '/api/opportunities/'),
+        request(token, '/api/applications/'),
+      ])
+      setOpportunities(opportunityData)
+      setApplications(applicationData)
     } catch (loadError) {
-      setError(loadError.message || 'Unable to load saved programmes.')
+      setError(loadError.message || 'Unable to load published opportunities.')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    loadOpportunities()
+    loadData()
   }, [token])
 
-  const filteredOpportunities = useMemo(() => opportunities.filter((item) =>
-    [item.incubator_name, item.programme_name, item.programme_type, item.location]
-      .filter(Boolean).some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))
-  ), [opportunities, search])
+  const filteredOpportunities = useMemo(() => opportunities.filter((item) => {
+    const searchText = search.trim().toLowerCase()
+    const matchesSearch = !searchText || [
+      item.title, item.organisation_name, item.category, item.description, item.domain, item.location,
+    ].filter(Boolean).some((value) => value.toLowerCase().includes(searchText))
+    const matchesCategory = category === 'All categories' || item.category === category
+    const matchesLocation = !location.trim() || (item.location || '').toLowerCase().includes(location.trim().toLowerCase())
+    const matchesDomain = !domain.trim() || (item.domain || '').toLowerCase().includes(domain.trim().toLowerCase())
+    return matchesSearch && matchesCategory && matchesLocation && matchesDomain
+  }), [opportunities, search, category, location, domain])
 
-  function update(field, value) {
-    setForm((current) => ({ ...current, [field]: value }))
-    setError('')
+  const activeApplicationCount = applications.filter((item) => ACTIVE_STATUSES.includes(item.status)).length
+  const investorCount = opportunities.filter((item) => item.category === 'Investor').length
+  const grantCount = opportunities.filter((item) => item.category === 'Grant').length
+
+  function updateOpportunityApplication(opportunityId, application) {
+    setOpportunities((current) => current.map((item) => item.id === opportunityId ? {
+      ...item,
+      my_application_number: application.application_number,
+      my_application_status: application.status,
+    } : item))
+    setApplications((current) => [application, ...current.filter((item) => item.id !== application.id)])
   }
 
-  async function saveOpportunity(event) {
-    event.preventDefault()
-    if (!form.incubator_name.trim() || !form.programme_name.trim()) {
-      setError('Enter the incubator and programme names.')
-      return
-    }
-    setSaving(true)
+  async function saveOpportunity(opportunity) {
+    setBusyId(opportunity.id)
     setError('')
     setSuccess('')
     try {
-      const saved = await request(token, '/api/applications/', {
-        method: 'POST',
-        body: JSON.stringify({
-          ...form,
-          programme_url: form.programme_url.trim() || null,
-          application_deadline: form.application_deadline || null,
-          status: 'Saved',
-          source: 'discovery',
-        }),
-      })
-      setOpportunities((current) => [saved, ...current])
-      setForm(EMPTY_OPPORTUNITY)
-      setShowForm(false)
-      setSuccess('Programme saved. It is now available in My Applications → Saved Programmes.')
+      const application = await request(token, '/api/opportunities/' + opportunity.id + '/save', { method: 'POST' })
+      updateOpportunityApplication(opportunity.id, application)
+      setSuccess('Opportunity saved to My Applications as ' + application.application_number + '.')
+      return application
     } catch (saveError) {
-      setError(saveError.message || 'Unable to save this programme.')
+      setError(saveError.message || 'Unable to save this opportunity.')
+      return null
     } finally {
-      setSaving(false)
+      setBusyId('')
     }
   }
 
   async function applyNow(opportunity) {
-    setStartingId(opportunity.id)
+    setBusyId(opportunity.id)
     setError('')
+    setSuccess('')
     try {
-      await request(token, '/api/applications/' + opportunity.id + '/start-application', { method: 'POST' })
-      navigate('/my-applications/' + opportunity.id)
+      let application
+      if (opportunity.my_application_number) {
+        application = applications.find((item) => item.opportunity_id === opportunity.id)
+      } else {
+        application = await request(token, '/api/opportunities/' + opportunity.id + '/save', { method: 'POST' })
+        updateOpportunityApplication(opportunity.id, application)
+      }
+      if (!application) {
+        application = await request(token, '/api/opportunities/' + opportunity.id + '/save', { method: 'POST' })
+      }
+      if (application.status === 'Saved') {
+        application = await request(token, '/api/applications/' + application.id + '/start-application', { method: 'POST' })
+        updateOpportunityApplication(opportunity.id, application)
+      }
+      navigate('/my-applications/' + application.id)
     } catch (applyError) {
-      setError(applyError.message || 'Unable to start this application.')
-      setStartingId('')
+      setError(applyError.message || 'Unable to open this application.')
+    } finally {
+      setBusyId('')
     }
   }
 
@@ -138,67 +176,73 @@ export default function IncubatorDiscoveryPage({ token }) {
       <div className="incubator-discovery-heading">
         <div>
           <span className="application-eyebrow"><Compass size={14} /> FOUNDER WORKSPACE</span>
-          <h1>Incubator Discovery</h1>
-          <p>Keep track of incubators, accelerators, grants and startup programmes you find.</p>
+          <h1>Incubator & Opportunity Discovery</h1>
+          <p>Discover programmes, mentors, investors, grants, hackathons and corporate partnerships published by organisations.</p>
         </div>
-        <button type="button" className="application-button primary" onClick={() => { setShowForm((current) => !current); setError('') }}>
-          {showForm ? <X size={16} /> : <Plus size={16} />}
-          {showForm ? 'Close form' : 'Add programme'}
-        </button>
-      </div>
-
-      <div className="incubator-discovery-notice">
-        <AlertCircle size={17} />
-        <p>This page currently stores opportunities you add from an official source. It does not yet contain a verified live incubator directory.</p>
+        <button type="button" className="application-button secondary" onClick={() => navigate('/my-applications')}>My Applications <ArrowUpRight size={14} /></button>
       </div>
 
       {error && <div className="application-error" role="alert"><AlertCircle size={16} /> {error}</div>}
       {success && <div className="application-success" role="status"><CheckCircle2 size={16} /> {success}</div>}
 
-      {showForm && (
-        <section className="application-panel incubator-opportunity-form">
-          <div className="application-panel-heading">
-            <div><span className="application-eyebrow">SAVE AN OPPORTUNITY</span><h2>Add an incubator programme</h2><p>Copy the programme details from its official website.</p></div>
-            <button className="application-icon-button" type="button" onClick={() => setShowForm(false)} aria-label="Close"><X size={18} /></button>
-          </div>
-          <form onSubmit={saveOpportunity}>
-            <div className="incubator-opportunity-fields">
-              <label><span>Incubator / organisation <b>*</b></span><input value={form.incubator_name} onChange={(event) => update('incubator_name', event.target.value)} placeholder="Organisation name" required /></label>
-              <label><span>Programme name <b>*</b></span><input value={form.programme_name} onChange={(event) => update('programme_name', event.target.value)} placeholder="Programme or cohort" required /></label>
-              <label><span>Opportunity type</span><select value={form.programme_type} onChange={(event) => update('programme_type', event.target.value)}><option>Incubation</option><option>Acceleration</option><option>Grant / Funding</option><option>Mentorship</option><option>Startup Challenge</option><option>Other</option></select></label>
-              <label><span>Location</span><input value={form.location} onChange={(event) => update('location', event.target.value)} placeholder="City, state or online" /></label>
-              <label className="incubator-field-wide"><span>Official programme website</span><input type="url" value={form.programme_url} onChange={(event) => update('programme_url', event.target.value)} placeholder="https://..." /></label>
-              <label><span>Application deadline</span><input type="date" value={form.application_deadline} onChange={(event) => update('application_deadline', event.target.value)} /></label>
-            </div>
-            <div className="incubator-opportunity-actions">
-              <button type="button" className="application-button secondary" onClick={() => setShowForm(false)}>Cancel</button>
-              <button type="submit" className="application-button primary" disabled={saving}><Bookmark size={15} /> {saving ? 'Saving…' : 'Save programme'}</button>
-            </div>
-          </form>
-        </section>
-      )}
+      <section className="incubator-discovery-stats">
+        <article><span><Compass size={17} /></span><strong>{opportunities.length}</strong><small>Published opportunities</small></article>
+        <article><span><Users size={17} /></span><strong>{activeApplicationCount}</strong><small>Your active applications</small></article>
+        <article><span><Building2 size={17} /></span><strong>{investorCount}</strong><small>Active investor listings</small></article>
+        <article><span><CheckCircle2 size={17} /></span><strong>{grantCount}</strong><small>Grant opportunities</small></article>
+      </section>
 
-      <section className="application-panel incubator-opportunity-list">
+      <section className="application-panel incubator-discovery-browser">
         <div className="application-panel-heading">
-          <div><span className="application-eyebrow">YOUR DISCOVERY LIST</span><h2>Saved opportunities</h2><p>Start an application whenever you are ready.</p></div>
-          <span className="application-count">{opportunities.length} saved</span>
+          <div>
+            <span className="application-eyebrow">EXPLORE THE STARTUP ECOSYSTEM</span>
+            <h2>Find an opportunity</h2>
+            <p>Only published listings appear here. New listings appear after an organisation publishes them.</p>
+          </div>
+          <span className="application-count">{filteredOpportunities.length} results</span>
         </div>
-        <label className="application-search incubator-discovery-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search programmes, incubators or locations" /></label>
 
-        {loading ? <div className="application-loading">Loading saved opportunities…</div> : filteredOpportunities.length ? (
+        <div className="incubator-discovery-filters">
+          <label className="application-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, organisation or support" /></label>
+          <label className="incubator-filter-control"><Filter size={14} /><select value={category} onChange={(event) => setCategory(event.target.value)}><option>All categories</option>{CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label className="incubator-filter-control"><MapPin size={14} /><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" /></label>
+          <label className="incubator-filter-control incubator-filter-domain"><Building2 size={14} /><input value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="Domain / industry" /></label>
+        </div>
+
+        {loading ? <div className="application-loading">Loading published opportunities…</div> : filteredOpportunities.length ? (
           <div className="incubator-opportunity-grid">
             {filteredOpportunities.map((opportunity) => (
               <article className="incubator-opportunity-card" key={opportunity.id}>
-                <div className="incubator-opportunity-icon"><Building2 size={20} /></div>
-                <span className="incubator-opportunity-type">{opportunity.programme_type}</span>
-                <h3>{opportunity.programme_name}</h3>
-                <p className="incubator-opportunity-organisation">{opportunity.incubator_name}</p>
-                {opportunity.location && <span className="incubator-opportunity-meta"><MapPin size={13} /> {opportunity.location}</span>}
-                <span className="incubator-opportunity-meta"><CalendarDays size={13} /> Deadline: {formatDate(opportunity.application_deadline)}</span>
+                <div className="incubator-opportunity-card-top">
+                  <span className="incubator-opportunity-icon"><Building2 size={20} /></span>
+                  <span className="incubator-opportunity-type">{opportunity.category}</span>
+                </div>
+                <h3>{opportunity.title}</h3>
+                <p className="incubator-opportunity-organisation">{opportunity.organisation_name}</p>
+                <p className="incubator-opportunity-description">{opportunity.description}</p>
+                <div className="incubator-opportunity-details">
+                  {opportunity.location && <span><MapPin size={13} /> {opportunity.location}</span>}
+                  {opportunity.domain && <span><Building2 size={13} /> {opportunity.domain}</span>}
+                  {opportunity.funding_support && <span><CheckCircle2 size={13} /> {opportunity.funding_support}</span>}
+                  {opportunity.funding_amount && <span><strong>Support:</strong> {opportunity.funding_amount}</span>}
+                  {opportunity.duration && <span><Clock3 size={13} /> {opportunity.duration}</span>}
+                  <span><CalendarDays size={13} /> Deadline: {formatDate(opportunity.application_deadline)}</span>
+                  <span><Users size={13} /> {opportunity.application_count || 0} active applications</span>
+                </div>
+                {opportunity.eligibility && <div className="incubator-opportunity-eligibility"><strong>Eligibility:</strong> {opportunity.eligibility}</div>}
                 <div className="incubator-opportunity-actions">
-                  {opportunity.programme_url && <a className="application-button secondary" href={opportunity.programme_url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Official site</a>}
-                  <button type="button" className="application-button primary" onClick={() => applyNow(opportunity)} disabled={startingId === opportunity.id}>
-                    {startingId === opportunity.id ? 'Opening…' : 'Apply Now'} <ArrowUpRight size={15} />
+                  {opportunity.website_url && <a className="application-button secondary" href={opportunity.website_url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Official details</a>}
+                  {opportunity.my_application_number ? (
+                    <span className="incubator-application-reference">
+                      <CheckCircle2 size={13} /> {opportunity.my_application_number} · {opportunity.my_application_status}
+                    </span>
+                  ) : (
+                    <button type="button" className="application-button secondary" onClick={() => saveOpportunity(opportunity)} disabled={busyId === opportunity.id}>
+                      {busyId === opportunity.id ? 'Saving…' : 'Save opportunity'}
+                    </button>
+                  )}
+                  <button type="button" className="application-button primary" onClick={() => applyNow(opportunity)} disabled={busyId === opportunity.id}>
+                    {busyId === opportunity.id ? 'Opening…' : opportunity.my_application_number ? 'Continue application' : 'Apply Now'} <ArrowUpRight size={14} />
                   </button>
                 </div>
               </article>
@@ -207,16 +251,16 @@ export default function IncubatorDiscoveryPage({ token }) {
         ) : (
           <div className="application-empty-state">
             <span className="application-empty-icon"><Compass size={23} /></span>
-            <h3>No saved programmes yet</h3>
-            <p>Add an incubator, accelerator or grant opportunity you find. You can then start its application with one click.</p>
-            <button type="button" className="application-button primary" onClick={() => setShowForm(true)}><Plus size={15} /> Add first programme</button>
+            <h3>{opportunities.length ? 'No matching opportunities' : 'No published opportunities yet'}</h3>
+            <p>{opportunities.length ? 'Try changing the category, location or domain filters.' : 'When an incubator or organisation publishes a programme, it will appear here automatically.'}</p>
+            {opportunities.length > 0 && <button type="button" className="application-button secondary" onClick={() => { setSearch(''); setCategory('All categories'); setLocation(''); setDomain('') }}>Clear filters</button>}
           </div>
         )}
       </section>
 
       <div className="incubator-discovery-bottom-link">
-        <span>Already preparing an application?</span>
-        <button type="button" onClick={() => navigate('/my-applications')}>Go to My Applications <ArrowUpRight size={14} /></button>
+        <span>{categoryDescription(category === 'All categories' ? 'Incubator Programme' : category)}</span>
+        <button type="button" onClick={() => navigate('/my-applications')}>View application IDs and status <ArrowUpRight size={14} /></button>
       </div>
     </main>
   )
