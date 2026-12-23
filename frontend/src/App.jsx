@@ -1316,6 +1316,7 @@ function AppContent() {
         <Route path="/my-applications" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
         <Route path="/my-applications/:applicationId" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><MyApplicationsPage token={token} /></ProtectedRoute>} />
         <Route path="/opportunity-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><IncubatorDiscoveryPage token={token} /></ProtectedRoute>} />
+        <Route path="/incubator-discovery" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><Navigate to="/opportunity-discovery" replace /></ProtectedRoute>} />
         <Route path="/manage-opportunities" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['incubator', 'investor', 'government', 'admin']}><ManageOpportunitiesPage token={token} user={user} /></ProtectedRoute>} />
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
