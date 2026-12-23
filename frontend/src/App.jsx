@@ -101,9 +101,9 @@ function buildDeadlineItems(applications = [], opportunities = []) {
     if (daysRemaining === null) return []
 
     const status = application.status || 'Saved'
-    const terminal = ['Accepted', 'Rejected', 'Withdrawn'].includes(status)
-    const isOverdue = daysRemaining < 0 && ['Saved', 'Draft'].includes(status)
-    if (terminal || (daysRemaining < 0 && !isOverdue)) return []
+    const isStillBeingPrepared = ['Saved', 'Draft'].includes(status)
+    if (!isStillBeingPrepared) return []
+    const isOverdue = daysRemaining < 0
 
     return [{
       id: `application-${application.id}`,
@@ -1448,6 +1448,7 @@ function ProtectedRoute({ token, user, loading, children, allowedRoles }) {
 }
 
 function AppContent() {
+  const location = useLocation()
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY))
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(Boolean(sessionStorage.getItem(TOKEN_KEY)))
@@ -1497,7 +1498,7 @@ function AppContent() {
       })
 
     return () => { cancelled = true }
-  }, [token, user?.role])
+  }, [token, user?.role, location.pathname])
 
   const deadlineItems = useMemo(
     () => buildDeadlineItems(deadlineData.applications, deadlineData.opportunities),
