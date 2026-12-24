@@ -876,28 +876,40 @@ function CompanyProfilePage({ user, token }) {
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
     const cleanServices = form.services.map((item) => ({ ...item, name: (item.name || '').trim(), description: (item.description || '').trim(), price_amount: (item.price_amount || '').trim(), currency: (item.currency || 'INR').trim().toUpperCase(), pricing_details: (item.pricing_details || '').trim() })).filter((item) => item.name || item.description || item.pricing_type)
     const cleanProducts = form.products.map((item) => ({ ...item, name: (item.name || '').trim(), description: (item.description || '').trim(), technology_stack: (item.technology_stack || '').trim(), apis_integrations: (item.apis_integrations || '').trim(), product_domain: (item.product_domain || '').trim(), interface_details: (item.interface_details || '').trim() })).filter((item) => item.name || item.description || item.technology_stack || item.product_domain)
-    if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
-      || !form.year_of_registration || !form.about_company.trim()
-      || !form.vision.trim() || !form.mission.trim()
-      || !form.company_goals.trim() || !form.company_website.trim() || !form.linkedin_url.trim()
-      || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
-      || !form.main_problem.trim() || !form.solution_brief.trim()
-      || !form.impact_of_solution.trim() || !form.solution_type) {
-      setError('Please complete all required fields.')
-      return
+    if (activeProfileTab === 'company') {
+      if (!form.startup_name.trim() || !form.year_of_registration || !form.about_company.trim()
+        || !form.industry_sector.trim() || !form.business_model.trim()
+        || !form.vision.trim() || !form.mission.trim() || !form.company_goals.trim()
+        || !form.company_website.trim() || !form.linkedin_url.trim()
+        || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()) {
+        setError('Please complete all required fields in Company Details.')
+        return
+      }
     }
 
-    if (['Service', 'Both'].includes(form.solution_type) && (!cleanServices.length || cleanServices.some((item) => !item.name || !item.description || !item.pricing_type || (['Fixed Price', 'Hourly Rate', 'Subscription'].includes(item.pricing_type) && (!item.price_amount || Number(item.price_amount) <= 0))))) { setActiveProfileTab('need-innovation'); setError('Complete every service name, description and pricing. Paid pricing types need a valid amount.'); return }
-    if (['Product', 'Both'].includes(form.solution_type) && (!cleanProducts.length || cleanProducts.some((item) => !item.name || !item.description || !item.technology_stack || !item.apis_integrations || !item.product_domain || !item.interface_details))) { setActiveProfileTab('innovation-showcase'); setError('Complete all product and technology details for every product.'); return }
-
-    if (form.solution_addressed_problems.length === 0) {
-      setError('Select at least one problem that your solution addresses.')
-      return
+    if (activeProfileTab === 'need-innovation') {
+      if (!form.main_problem.trim() || !form.solution_brief.trim() || !form.impact_of_solution.trim() || !form.solution_type) {
+        setError('Please complete all required fields in Need & Innovation.')
+        return
+      }
+      if (form.solution_addressed_problems.length === 0) {
+        setError('Select at least one problem that your solution addresses.')
+        return
+      }
+      const allowedProblems = [form.main_problem.trim(), ...secondaryProblems]
+      if (form.solution_addressed_problems.some((problem) => !allowedProblems.includes(problem))) {
+        setError('Please review the selected problems addressed by your solution.')
+        return
+      }
+      if (['Service', 'Both'].includes(form.solution_type) && (!cleanServices.length || cleanServices.some((item) => !item.name || !item.description || !item.pricing_type || (['Fixed Price', 'Hourly Rate', 'Subscription'].includes(item.pricing_type) && (!item.price_amount || Number(item.price_amount) <= 0))))) {
+        setError('Complete every service name, description and pricing. Paid pricing types need a valid amount.')
+        return
+      }
     }
 
-    const allowedProblems = [form.main_problem.trim(), ...secondaryProblems]
-    if (form.solution_addressed_problems.some((problem) => !allowedProblems.includes(problem))) {
-      setError('Please review the selected problems addressed by your solution.')
+    if (activeProfileTab === 'innovation-showcase' && ['Product', 'Both'].includes(form.solution_type)
+      && (!cleanProducts.length || cleanProducts.some((item) => !item.name || !item.description || !item.technology_stack || !item.apis_integrations || !item.product_domain || !item.interface_details))) {
+      setError('Complete all product and technology details for every product.')
       return
     }
 
@@ -940,13 +952,21 @@ function CompanyProfilePage({ user, token }) {
         supporting_links: form.supporting_links.trim() || null,
       }
 
+      const sectionFieldGroups = {
+        company: ['startup_name', 'year_of_registration', 'about_company', 'industry_sector', 'business_model', 'vision', 'mission', 'company_goals', 'sdg_goals', 'company_website', 'linkedin_url', 'instagram_link', 'twitter_link', 'facebook_link', 'youtube_link', 'contact_person_name', 'contact_email', 'contact_phone'],
+        'need-innovation': ['main_problem', 'ideal_customer_profile', 'secondary_problems', 'solution_addressed_problems', 'solution_brief', 'impact_of_solution', 'solution_type', 'services'],
+        'innovation-showcase': ['products', 'customer_feedback', 'demo_video_link', 'supporting_links'],
+      }
+      const requestFields = sectionFieldGroups[activeProfileTab] || []
+      const sectionRequestBody = Object.fromEntries(requestFields.map((field) => [field, requestBody[field]]))
+
       const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(requestBody),
+        body: JSON.stringify(sectionRequestBody),
       })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(getErrorMessage(payload))
@@ -956,7 +976,7 @@ function CompanyProfilePage({ user, token }) {
       setSavedForm(updatedForm)
       setProfileCompleted(Boolean(payload.profile_completed))
       setEditing(false)
-      setSuccess('Your complete company profile has been saved successfully.')
+      setSuccess(activeProfileTab === 'company' ? 'Company Details saved successfully.' : activeProfileTab === 'need-innovation' ? 'Need & Innovation saved successfully.' : 'Innovation Showcase saved successfully.')
     } catch (requestError) {
       setError(requestError.message || 'Unable to save your company profile.')
     } finally {
@@ -1314,7 +1334,7 @@ function CompanyProfilePage({ user, token }) {
           <div className="company-form-actions">
             {!editing ? (
               <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
-                <Pencil size={16} /> Edit Profile
+                <Pencil size={16} /> Edit {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
               </button>
             ) : (
               <>
@@ -1324,7 +1344,7 @@ function CompanyProfilePage({ user, token }) {
                   </button>
                 )}
                 <button className="button-primary company-save-button" type="submit" disabled={saving}>
-                  <Save size={17} /> {saving ? 'Saving profile…' : 'Save Company Profile'}
+                  <Save size={17} /> {saving ? 'Saving…' : activeProfileTab === 'company' ? 'Save Company Details' : activeProfileTab === 'need-innovation' ? 'Save Need & Innovation' : 'Save Innovation Showcase'}
                 </button>
               </>
             )}
