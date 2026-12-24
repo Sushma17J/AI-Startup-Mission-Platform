@@ -182,6 +182,7 @@ export default function StartupPitchPage({ token }) {
   const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
+  const [isUpdating, setIsUpdating] = useState(false)
   const [pitchCompleted, setPitchCompleted] = useState(false)
   const [uploading, setUploading] = useState({})
   const [error, setError] = useState('')
@@ -526,17 +527,33 @@ export default function StartupPitchPage({ token }) {
             <CheckCircle2 size={15} /> {pitchUnavailable ? 'Shared materials' : pitchCompleted ? 'Pitch completed' : 'Pitch required'}
           </span>
           {!pitchUnavailable && (
-            <button
-              type="button"
-              className="button-primary company-edit-button"
-              onClick={() => {
-                setEditing((current) => !current)
-                setError('')
-                setSuccess('')
-              }}
-            >
-              {editing ? `View ${activeTabInfo.label}` : `Edit ${activeTabInfo.label}`}
-            </button>
+            editing ? (
+              <button
+                type="button"
+                className="button-primary company-edit-button"
+                onClick={() => {
+                  setEditing(false)
+                  setIsUpdating(false)
+                  setError('')
+                  setSuccess('')
+                }}
+              >
+                View {activeTabInfo.label}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="button-primary company-edit-button"
+                onClick={() => {
+                  setEditing(true)
+                  setIsUpdating(true)
+                  setError('')
+                  setSuccess('')
+                }}
+              >
+                Edit {activeTabInfo.label}
+              </button>
+            )
           )}
         </div>
       </div>
@@ -1233,7 +1250,7 @@ export default function StartupPitchPage({ token }) {
             <div className="startup-pitch-save-actions">
               {pitchCompleted && editing && <button type="button" className="company-cancel-button" onClick={handleCancel} disabled={saving}><X size={16} /> Cancel</button>}
               {editing ? (
-                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? 'Saving section…' : 'Save Section'}</button>
+                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? (isUpdating ? 'Updating section…' : 'Saving section…') : (isUpdating ? 'Update Section' : 'Save Section')}</button>
               ) : (
                 <span className="startup-pitch-readonly-note">This section is saved.</span>
               )}
