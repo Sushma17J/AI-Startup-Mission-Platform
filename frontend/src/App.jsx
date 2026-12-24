@@ -1162,7 +1162,7 @@ function CompanyProfilePage({ user, token }) {
                   <small>Add, edit or remove additional problems. You can promote a secondary problem to become the main problem.</small>
                 </div>
                 {editing && form.secondary_problems.length < 10 && (
-                  <button className="company-add-button" type="button" onClick={addSecondaryProblem}><Plus size={16} /> Add another</button>
+                  <button className="company-add-button" type="button" onClick={addSecondaryProblem}><Plus size={16} /> Add another problem</button>
                 )}
               </div>
 
@@ -1232,7 +1232,7 @@ function CompanyProfilePage({ user, token }) {
             </section>
 
             {(form.solution_type === 'Service' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
-              <div className="company-secondary-heading"><div><label>Services <span className="required-star">*</span></label><small>Add each service separately, including its pricing.</small></div>{editing && <button className="company-add-button" type="button" onClick={addService}><Plus size={16} /> Add Another Service</button>}</div>
+              <div className="company-secondary-heading"><div><label>Services <span className="required-star">*</span></label><small>Add each service separately, including its pricing.</small></div>{editing && <button className="company-add-button" type="button" onClick={addService} disabled={form.services.length >= 20}><Plus size={16} /> Add Another Service</button>}</div>
               <div className="solution-repeatable-list">{form.services.map((service, index) => <div className="solution-item-card" key={index}><div className="solution-item-heading"><strong>Service {index + 1}</strong>{editing && <button className="company-remove-button" type="button" onClick={() => removeService(index)}><Trash2 size={15} /> Remove</button>}</div><div className="company-fields-grid">
                 <div className="company-field"><label>Service name <span className="required-star">*</span></label><input value={service.name} onChange={(event) => updateService(index, 'name', event.target.value)} placeholder="Enter service name" maxLength={255} required /></div>
                 <div className="company-field"><label>Pricing type <span className="required-star">*</span></label><select value={service.pricing_type} onChange={(event) => updateService(index, 'pricing_type', event.target.value)} required><option value="">Select pricing</option><option>Free</option><option>Fixed Price</option><option>Hourly Rate</option><option>Subscription</option><option>Custom Pricing</option></select></div>
@@ -1243,7 +1243,7 @@ function CompanyProfilePage({ user, token }) {
             </section>}
 
             {(form.solution_type === 'Product' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
-              <div className="company-secondary-heading"><div><label>Products <span className="required-star">*</span></label><small>Add each product with its own technology and product information.</small></div>{editing && <button className="company-add-button" type="button" onClick={addProduct}><Plus size={16} /> Add Another Product</button>}</div>
+              <div className="company-secondary-heading"><div><label>Products <span className="required-star">*</span></label><small>Add each product with its own technology and product information.</small></div>{editing && <button className="company-add-button" type="button" onClick={addProduct} disabled={form.products.length >= 20}><Plus size={16} /> Add Another Product</button>}</div>
               <div className="solution-repeatable-list">{form.products.map((product, index) => <div className="solution-item-card" key={index}><div className="solution-item-heading"><strong>Product {index + 1}</strong>{editing && <button className="company-remove-button" type="button" onClick={() => removeProduct(index)}><Trash2 size={15} /> Remove</button>}</div><div className="company-fields-grid">
                 <div className="company-field"><label>Product name <span className="required-star">*</span></label><input value={product.name} onChange={(event) => updateProduct(index, 'name', event.target.value)} placeholder="Enter product name" maxLength={255} required /></div>
                 <div className="company-field"><label>Product / application domain <span className="required-star">*</span></label><input value={product.product_domain} onChange={(event) => updateProduct(index, 'product_domain', event.target.value)} placeholder="e.g. AI, Healthcare, Agriculture" maxLength={255} required /></div>
