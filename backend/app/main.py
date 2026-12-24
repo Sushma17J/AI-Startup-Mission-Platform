@@ -30,6 +30,13 @@ def ensure_solution_item_columns() -> None:
             "ADD COLUMN IF NOT EXISTS social_links JSONB NOT NULL DEFAULT '{}'::jsonb"
         ))
         connection.execute(text(
+            "ALTER TABLE IF EXISTS startup_profiles "
+            "ADD COLUMN IF NOT EXISTS company_logo TEXT, "
+            "ADD COLUMN IF NOT EXISTS country VARCHAR(120), "
+            "ADD COLUMN IF NOT EXISTS state VARCHAR(120), "
+            "ADD COLUMN IF NOT EXISTS district VARCHAR(120)"
+        ))
+        connection.execute(text(
             "UPDATE startup_profiles SET social_links = jsonb_build_object("
             "'instagram', social_media_link, 'twitter', NULL, 'facebook', NULL, 'youtube', NULL) "
             "WHERE social_media_link IS NOT NULL AND social_links = '{}'::jsonb"
