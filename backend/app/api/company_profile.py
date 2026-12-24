@@ -8,7 +8,8 @@ from app.models.startup_profile import StartupProfile
 from app.models.users import User
 from app.schemas.company_profile import (
     CompanyProfileResponse,
-    CompanyProfileUpdate
+    CompanyProfileUpdate,
+    CompanyProfileSectionUpdate
 )
 
 
@@ -193,4 +194,64 @@ def update_company_profile(
     db.commit()
     db.refresh(profile)
 
+    return make_company_profile_response(profile, current_user)
+
+
+@router.patch("/", response_model=CompanyProfileResponse)
+def update_company_profile_section(
+    payload: CompanyProfileSectionUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Save only the fields belonging to the active Company Profile section."""
+    require_startup_user(current_user)
+    profile = db.scalar(
+        select(StartupProfile).where(StartupProfile.user_id == current_user.id)
+    )
+    if profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Company profile not found"
+        )
+
+    values = payload.model_dump(exclude_unset=True)
+    simple_fields = {
+        "startup_name", "year_of_registration", "about_company", "industry_sector",
+        "business_model", "vision", "mission", "company_goals", "sdg_goals",
+        "contact_person_name", "contact_email", "contact_phone", "main_problem",
+        "ideal_customer_profile", "secondary_problems", "solution_addressed_problems",
+        "solution_brief", "impact_of_solution", "solution_type", "customer_feedback",
+        "supporting_links"
+    }
+    for field in simple_fields:
+        if field in values:
+            setattr(profile, field, values[field])
+
+    for field in ("company_website", "linkedin_url"):
+        if field in values:
+            setattr(profile, field, str(values[field]) if values[field] else None)
+
+    if any(field in values for field in ("instagram_link", "twitter_link", "facebook_link", "youtube_link")):
+        links = dict(profile.social_links or {})
+        for field, key in (("instagram_link", "instagram"), ("twitter_link", "twitter"), ("facebook_link", "facebook"), ("youtube_link", "youtube")):
+            if field in values:
+                links[key] = str(values[field]) if values[field] else None
+        profile.social_links = links
+
+    if "services" in values:
+        profile.services = [item.model_dump() for item in payload.services or []]
+    if "products" in values:
+        profile.products = [item.model_dump() for item in payload.products or []]
+        first_product = (payload.products or [None])[0]
+        profile.technology_stack = first_product.technology_stack if first_product else None
+        profile.apis_integrations = first_product.apis_integrations if first_product else None
+        profile.product_domain = first_product.product_domain if first_product else None
+        profile.interface_details = first_product.interface_details if first_product else None
+
+    if "demo_video_link" in values:
+        profile.demo_video_link = str(payload.demo_video_link) if payload.demo_video_link else None
+
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
     return make_company_profile_response(profile, current_user)
