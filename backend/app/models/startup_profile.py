@@ -36,6 +36,10 @@ class StartupProfile(Base):
     # Basic startup identity
     startup_name: Mapped[str] = mapped_column(String(255), nullable=False)
     founder_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    company_logo: Mapped[str | None] = mapped_column(Text, nullable=True)
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    district: Mapped[str | None] = mapped_column(String(120), nullable=True)
     year_of_registration: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,
