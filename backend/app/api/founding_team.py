@@ -201,7 +201,7 @@ def delete_founding_team_photo(
     db: Session = Depends(get_db),
 ):
     get_startup_profile(db, current_user)
-    if not re.fullmatch(r"[a-f0-9]{32}\\.(jpg|png|webp)", filename):
+    if not re.fullmatch(r"[a-f0-9]{32}\.(jpg|png|webp)", filename):
         raise HTTPException(status_code=404, detail="Team photo not found.")
 
     owner_directory = (UPLOAD_ROOT / str(current_user.id)).resolve()
