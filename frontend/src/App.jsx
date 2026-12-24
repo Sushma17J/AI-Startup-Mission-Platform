@@ -1245,7 +1245,7 @@ function CompanyProfilePage({ user, token }) {
 
                 <div className="company-field">
                   <label htmlFor="solution_type">Type of solution <span className="required-star">*</span></label>
-                  <select id="solution_type" value={form.solution_type} onChange={(event) => updateField('solution_type', event.target.value)} required>
+                  <select id="solution_type" value={form.solution_type} onChange={(event) => { const nextType = event.target.value; updateField('solution_type', nextType); if (nextType === 'Product') setActiveProfileTab('innovation-showcase'); }} required>
                     <option value="">Select solution type</option>
                     <option value="Service">Service</option>
                     <option value="Product">Product</option>
@@ -1266,22 +1266,22 @@ function CompanyProfilePage({ user, token }) {
               </div></div>)}</div>
             </section>}
 
-            {(form.solution_type === 'Product' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
-              <div className="company-secondary-heading"><div><label>Products <span className="required-star">*</span></label><small>Add each product with its own technology and product information.</small></div>{editing && <button className="company-add-button" type="button" onClick={addProduct} disabled={form.products.length >= 20}><Plus size={16} /> Add Another Product</button>}</div>
+
+
+            </>}
+
+            {activeProfileTab === 'innovation-showcase' && <>
+                        {(form.solution_type === 'Product' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
+              <div className="company-form-title"><span className="company-section-icon"><Sparkles size={18} /></span><div><h2>Technology &amp; Product Details</h2><p>Add each product separately, with its own technology and product information.</p></div></div><div className="company-secondary-heading"><div><label>Products <span className="required-star">*</span></label><small>Manage multiple products and their details.</small></div>{editing && <button className="company-add-button" type="button" onClick={addProduct} disabled={form.products.length >= 20}><Plus size={16} /> Add Another Product</button>}</div>
               <div className="solution-repeatable-list">{form.products.map((product, index) => <div className="solution-item-card" key={index}><div className="solution-item-heading"><strong>Product {index + 1}</strong>{editing && <button className="company-remove-button" type="button" onClick={() => removeProduct(index)}><Trash2 size={15} /> Remove</button>}</div><div className="company-fields-grid">
                 <div className="company-field"><label>Product name <span className="required-star">*</span></label><input value={product.name} onChange={(event) => updateProduct(index, 'name', event.target.value)} placeholder="Enter product name" maxLength={255} required /></div>
                 <div className="company-field"><label>Product / application domain <span className="required-star">*</span></label><input value={product.product_domain} onChange={(event) => updateProduct(index, 'product_domain', event.target.value)} placeholder="e.g. AI, Healthcare, Agriculture" maxLength={255} required /></div>
                 <div className="company-field company-field-full"><label>Product description <span className="required-star">*</span></label><textarea value={product.description} onChange={(event) => updateProduct(index, 'description', event.target.value)} placeholder="Describe the product and what it does." rows={3} maxLength={3000} required /></div>
-                <div className="company-field company-field-full solution-product-subheading"><strong>Technology &amp; Product Details</strong></div>
                 <div className="company-field company-field-full"><label>Technology stack <span className="required-star">*</span></label><textarea value={product.technology_stack} onChange={(event) => updateProduct(index, 'technology_stack', event.target.value)} placeholder="List programming languages, frameworks, databases and tools." rows={3} maxLength={5000} required /></div>
                 <div className="company-field company-field-full"><label>APIs / integrations <span className="required-star">*</span></label><textarea value={product.apis_integrations} onChange={(event) => updateProduct(index, 'apis_integrations', event.target.value)} placeholder="List APIs and external services used, or write Not applicable." rows={3} maxLength={5000} required /></div>
                 <div className="company-field company-field-full"><label>Interface / product experience <span className="required-star">*</span></label><textarea value={product.interface_details} onChange={(event) => updateProduct(index, 'interface_details', event.target.value)} placeholder="Describe the user interface, workflow or prototype status." rows={4} maxLength={5000} required /></div>
               </div></div>)}</div>
             </section>}
-
-            </>}
-
-            {activeProfileTab === 'innovation-showcase' && <>
             <section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><FileText size={18} /></span>
