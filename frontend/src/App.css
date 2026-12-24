@@ -1653,6 +1653,14 @@ main { flex: 1; }
   padding: 0 10px;
 }
 
+.solution-product-subheading {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #e7eef0;
+  color: #284457;
+  font-size: 12px;
+}
+
 .solution-item-card .company-fields-grid {
   padding-top: 12px;
 }
