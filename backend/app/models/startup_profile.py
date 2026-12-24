@@ -58,6 +58,7 @@ class StartupProfile(Base):
 
     # Problems addressed by the startup
     main_problem: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ideal_customer_profile: Mapped[str | None] = mapped_column(Text, nullable=True)
     secondary_problems: Mapped[list[str]] = mapped_column(
         JSON,
         nullable=False,
