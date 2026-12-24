@@ -51,6 +51,7 @@ class StartupProfile(Base):
     company_website: Mapped[str | None] = mapped_column(String(500), nullable=True)
     linkedin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     social_media_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    social_links: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
 
     # Company contact details
     contact_person_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
