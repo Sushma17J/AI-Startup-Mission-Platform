@@ -28,6 +28,7 @@ function getErrorMessage(payload) {
 function createEmptyTeamMember() {
   return {
     name: '',
+    one_liner: '',
     gender: '',
     years_of_experience: '0',
     email: '',
@@ -378,6 +379,21 @@ export default function FoundingTeamTab({ token }) {
         <div className="founding-member-layout">
           <div className="founding-photo-panel">
             <FoundingTeamPhoto photoUrl={member.photo_url} token={token} title={title} />
+            {memberKey === 'founder' && (
+              <div className="team-field founder-one-liner-field">
+                <label htmlFor="founder-one-liner">Founder One-liner</label>
+                <input
+                  id="founder-one-liner"
+                  type="text"
+                  value={member.one_liner || ''}
+                  onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
+                  placeholder="A short introduction about the founder"
+                  maxLength={180}
+                  aria-describedby="founder-one-liner-help"
+                />
+                <small id="founder-one-liner-help">Add a short line that appears with the founder profile. Maximum 180 characters.</small>
+              </div>
+            )}
             <label className="founding-upload-label" htmlFor={photoId}>
               {editing ? 'Upload profile photo' : 'Profile photo'} {editing && <span className="required-star">*</span>}
             </label>
