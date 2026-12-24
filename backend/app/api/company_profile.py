@@ -79,6 +79,10 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         sdg_goals=profile.sdg_goals or [],
         company_website=profile.company_website,
         linkedin_url=profile.linkedin_url,
+        instagram_link=(profile.social_links or {}).get("instagram") or profile.social_media_link,
+        twitter_link=(profile.social_links or {}).get("twitter"),
+        facebook_link=(profile.social_links or {}).get("facebook"),
+        youtube_link=(profile.social_links or {}).get("youtube"),
         social_media_link=profile.social_media_link,
         contact_person_name=profile.contact_person_name,
         contact_email=profile.contact_email,
@@ -153,6 +157,13 @@ def update_company_profile(
     profile.social_media_link = (
         str(payload.social_media_link) if payload.social_media_link else None
     )
+
+    profile.social_links = {
+        "instagram": str(payload.instagram_link) if payload.instagram_link else None,
+        "twitter": str(payload.twitter_link) if payload.twitter_link else None,
+        "facebook": str(payload.facebook_link) if payload.facebook_link else None,
+        "youtube": str(payload.youtube_link) if payload.youtube_link else None,
+    }
 
     profile.contact_person_name = payload.contact_person_name
     profile.contact_email = str(payload.contact_email)
