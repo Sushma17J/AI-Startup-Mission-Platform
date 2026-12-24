@@ -13,6 +13,10 @@ class TeamMemberDetails(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
     one_liner: str = Field(default="", max_length=180)
     gender: GenderChoice
+    state: str = Field(..., min_length=2, max_length=120)
+    district: str = Field(..., min_length=2, max_length=120)
+    category: str = Field(default="", max_length=120)
+    shareholding_percentage: float | None = Field(default=None, ge=0, le=100)
     years_of_experience: int = Field(default=0, ge=0, le=80)
     email: EmailStr
     phone: str = Field(..., min_length=7, max_length=30)
@@ -31,7 +35,7 @@ class TeamMemberDetails(BaseModel):
         return value.strip()
 
     @field_validator(
-        "name", "education", "certifications", "experience",
+        "name", "state", "district", "education", "certifications", "experience",
         "company_work", "key_roles"
     )
     @classmethod
@@ -72,8 +76,12 @@ class TeamMemberDetails(BaseModel):
 
 
 class TeamMemberResponse(TeamMemberDetails):
-    # Older saved profiles may not yet have a gender value.
+    # Older saved profiles may not yet have these newly introduced fields.
     gender: GenderChoice | None = None
+    state: str = ""
+    district: str = ""
+    category: str = ""
+    shareholding_percentage: float | None = None
 
 
 class AdditionalTeamMember(BaseModel):
@@ -81,6 +89,10 @@ class AdditionalTeamMember(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
     one_liner: str = Field(default="", max_length=180)
     gender: GenderChoice | None = None
+    state: str = ""
+    district: str = ""
+    category: str = ""
+    shareholding_percentage: float | None = None
     years_of_experience: int = Field(default=0, ge=0, le=80)
     email: EmailStr | None = None
     phone: str = Field(default="", max_length=30)
