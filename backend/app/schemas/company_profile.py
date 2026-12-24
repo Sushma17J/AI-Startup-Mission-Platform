@@ -23,6 +23,7 @@ class CompanyProfileUpdate(BaseModel):
     contact_phone: str = Field(..., min_length=7, max_length=30)
 
     main_problem: str = Field(..., min_length=5, max_length=5000)
+    ideal_customer_profile: str | None = Field(default=None, max_length=5000)
     secondary_problems: list[str] = Field(..., min_length=1, max_length=10)
 
     solution_addressed_problems: list[str] = Field(..., min_length=1, max_length=11)
@@ -117,7 +118,7 @@ class CompanyProfileUpdate(BaseModel):
             return None
         return value
 
-    @field_validator("customer_feedback", "supporting_links", mode="before")
+    @field_validator("ideal_customer_profile", "customer_feedback", "supporting_links", mode="before")
     @classmethod
     def empty_optional_text_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
@@ -153,6 +154,7 @@ class CompanyProfileResponse(BaseModel):
     contact_email: str | None = None
     contact_phone: str | None = None
     main_problem: str | None = None
+    ideal_customer_profile: str | None = None
     secondary_problems: list[str] = Field(default_factory=list)
     solution_addressed_problems: list[str] = Field(default_factory=list)
     solution_brief: str | None = None
