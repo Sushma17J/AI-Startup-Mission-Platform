@@ -208,10 +208,6 @@ class CompanyProfileResponse(BaseModel):
     country: str | None = None
     state: str | None = None
     district: str | None = None
-    company_logo: str | None = None
-    country: str | None = None
-    state: str | None = None
-    district: str | None = None
     about_company: str | None = None
     industry_sector: str | None = None
     business_model: str | None = None
@@ -252,6 +248,10 @@ class CompanyProfileSectionUpdate(BaseModel):
     """Partial update payload used to save one Company Profile tab at a time."""
     startup_name: str | None = None
     year_of_registration: int | None = None
+    company_logo: str | None = None
+    country: str | None = None
+    state: str | None = None
+    district: str | None = None
     about_company: str | None = None
     industry_sector: str | None = None
     business_model: str | None = None
