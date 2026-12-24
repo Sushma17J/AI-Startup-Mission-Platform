@@ -717,6 +717,7 @@ function CompanyProfilePage({ user, token }) {
   const [profileCompleted, setProfileCompleted] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [activeProfileTab, setActiveProfileTab] = useState('company')
   const [foundingTeamTabOpened, setFoundingTeamTabOpened] = useState(false)
 
@@ -986,6 +987,34 @@ function CompanyProfilePage({ user, token }) {
     }
   }
 
+  async function handleDeleteStartup() {
+    const confirmed = window.confirm(
+      'Delete this startup profile permanently? This will remove the company profile, founding team details, startup pitch data and linked application records. Your login account will remain active. This action cannot be undone.'
+    )
+    if (!confirmed) return
+
+    setDeleting(true)
+    setError('')
+    setSuccess('')
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/company-profile/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(getErrorMessage(payload))
+      setForm(createEmptyCompanyForm())
+      setSavedForm(createEmptyCompanyForm())
+      setProfileCompleted(false)
+      setEditing(true)
+      setSuccess(payload.message || 'Startup profile deleted successfully.')
+    } catch (deleteError) {
+      setError(deleteError.message || 'Unable to delete the startup profile.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   const problemOptions = [
     ...(form.main_problem.trim() ? [form.main_problem.trim()] : []),
     ...form.secondary_problems.map((problem) => problem.trim()).filter(Boolean),
@@ -1005,6 +1034,11 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
+          {form.startup_name && (
+            <button type="button" className="company-edit-button" onClick={() => { setEditing(false); setError(''); setSuccess('') }}>
+              <Eye size={16} /> View Company Details
+            </button>
+          )}
         </div>
       </div>
 
@@ -1335,9 +1369,16 @@ function CompanyProfilePage({ user, token }) {
 
           <div className="company-form-actions">
             {!editing ? (
-              <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
-                <Pencil size={16} /> Edit {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
-              </button>
+              <div className="company-profile-view-actions">
+                <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
+                  <Pencil size={16} /> Edit {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
+                </button>
+                {activeProfileTab === 'company' && (
+                  <button className="company-delete-startup-button" type="button" onClick={handleDeleteStartup} disabled={deleting}>
+                    <Trash2 size={16} /> {deleting ? 'Deleting startup…' : 'Delete Startup'}
+                  </button>
+                )}
+              </div>
             ) : (
               <>
                 {profileCompleted && (
