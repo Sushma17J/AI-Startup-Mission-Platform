@@ -194,6 +194,25 @@ async def upload_founding_team_photo(
     }
 
 
+@router.delete("/photo/{filename}")
+def delete_founding_team_photo(
+    filename: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_startup_profile(db, current_user)
+    if not re.fullmatch(r"[a-f0-9]{32}\\.(jpg|png|webp)", filename):
+        raise HTTPException(status_code=404, detail="Team photo not found.")
+
+    owner_directory = (UPLOAD_ROOT / str(current_user.id)).resolve()
+    file_path = (owner_directory / filename).resolve()
+    if file_path.parent != owner_directory or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Team photo not found.")
+
+    file_path.unlink()
+    return {"message": "Profile photo deleted successfully."}
+
+
 @router.get("/photo/{filename}")
 def download_founding_team_photo(
     filename: str,
