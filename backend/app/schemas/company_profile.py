@@ -57,6 +57,10 @@ class ProductDetails(BaseModel):
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
     year_of_registration: int = Field(..., ge=1800, le=2100)
+    company_logo: str = Field(..., min_length=30, max_length=3000000)
+    country: str = Field(..., min_length=2, max_length=120)
+    state: str = Field(..., min_length=2, max_length=120)
+    district: str = Field(..., min_length=2, max_length=120)
     about_company: str = Field(..., min_length=5, max_length=5000)
     industry_sector: str = Field(..., min_length=2, max_length=150)
     business_model: str = Field(..., min_length=2, max_length=120)
@@ -200,6 +204,14 @@ class CompanyProfileResponse(BaseModel):
     startup_name: str
     founder_name: str
     year_of_registration: int | None = None
+    company_logo: str | None = None
+    country: str | None = None
+    state: str | None = None
+    district: str | None = None
+    company_logo: str | None = None
+    country: str | None = None
+    state: str | None = None
+    district: str | None = None
     about_company: str | None = None
     industry_sector: str | None = None
     business_model: str | None = None
