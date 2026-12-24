@@ -145,6 +145,10 @@ class StartupPitchUpdate(BaseModel):
 
     investors_not_applicable: bool = False
     investors: list[InvestorRecord] = Field(default_factory=list, max_length=50)
+    current_investor_equity_ratio: Decimal | None = Field(default=None, ge=0, le=100)
+    current_investor_fund_ask: str = Field(default="", max_length=4000)
+    current_investor_valuation: Decimal | None = Field(default=None, ge=0, le=999999999999999)
+    current_investor_equity_ready_to_dilute: Decimal | None = Field(default=None, ge=0, le=100)
 
     # Investor presentation materials: these links are shared with signed-in users.
     company_pitch_video_url: str = Field(default="", max_length=1000)
@@ -291,6 +295,10 @@ class StartupPitchResponse(BaseModel):
     revenues: list[RevenueRecord] = Field(default_factory=list)
     investors_not_applicable: bool = False
     investors: list[InvestorRecord] = Field(default_factory=list)
+    current_investor_equity_ratio: Decimal | None = None
+    current_investor_fund_ask: str = ""
+    current_investor_valuation: Decimal | None = None
+    current_investor_equity_ready_to_dilute: Decimal | None = None
     company_pitch_video_url: str = ""
     elevator_pitch_video_url: str = ""
     quick_pitch_video_url: str = ""
