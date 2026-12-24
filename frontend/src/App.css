@@ -1616,6 +1616,57 @@ main { flex: 1; }
   background: #fff0ef;
 }
 
+.problem-main-remove {
+  margin-top: 10px;
+  width: fit-content;
+  padding: 0 12px;
+}
+
+.solution-repeatable-card {
+  margin-top: 18px;
+}
+
+.solution-repeatable-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.solution-item-card {
+  padding: 18px;
+  border: 1px solid #e1eaed;
+  border-radius: 12px;
+  background: #fbfdfe;
+}
+
+.solution-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  color: #284457;
+  font-size: 12px;
+}
+
+.solution-item-heading .company-remove-button {
+  padding: 0 10px;
+}
+
+.solution-item-card .company-fields-grid {
+  padding-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .solution-item-card {
+    padding: 14px;
+  }
+
+  .solution-item-heading {
+    align-items: flex-start;
+  }
+}
+
 .company-problem-main {
   padding-top: 22px;
 }
