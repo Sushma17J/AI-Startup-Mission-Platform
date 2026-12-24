@@ -35,6 +35,17 @@ const PITCH_TABS = [
   { id: 'documents', label: 'Documents', icon: FileLock2, required: true },
 ]
 
+const PITCH_SECTION_FIELDS = {
+  overview: ['startup_brief', 'tam_market_size', 'tam_brief', 'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief', 'market_segment', 'ideal_customer_profile', 'customer_details', 'scaling_strategy'],
+  mentors: ['mentors_not_applicable', 'mentors', 'current_stage', 'gtm_strategy'],
+  innovation: ['solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits', 'no_direct_competitors', 'competitors'],
+  finance: ['no_achievements_yet', 'achievements', 'revenue_not_applicable', 'revenues', 'investors_not_applicable', 'investors', 'current_investor_equity_ratio', 'current_investor_fund_ask', 'current_investor_valuation', 'current_investor_equity_ready_to_dilute'],
+  'investor-materials': ['company_pitch_video_url', 'elevator_pitch_video_url', 'quick_pitch_video_url', 'team_profile_video_url', 'product_name', 'product_description', 'product_demo_url', 'product_demo_video_url'],
+  fundraising: ['fundraising_video_url', 'funding_not_applicable', 'funding_stage', 'funding_amount', 'company_valuation', 'equity_offered_percent', 'funding_timeline', 'investment_types', 'investor_types', 'fund_utilisation'],
+  'business-canvas': ['business_model_canvas'],
+  documents: ['documents_not_applicable'],
+}
+
 const DOCUMENT_TYPES = [
   { id: 'incubation_certificate', label: 'Incubation Certificate', hint: 'Certificate issued by an incubator.' },
   { id: 'dpiit_certificate', label: 'DPIIT Certificate', hint: 'Startup India recognition certificate.' },
@@ -368,60 +379,43 @@ export default function StartupPitchPage({ token }) {
     setSuccess('')
   }
 
-  function validatePitch() {
-    const requiredText = [
-      'startup_brief', 'tam_market_size', 'tam_brief',
-      'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief',
-      'market_segment', 'ideal_customer_profile', 'customer_details',
-      'scaling_strategy', 'current_stage', 'gtm_strategy',
-      'solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits',
-    ]
-    if (requiredText.some((field) => !String(form[field] || '').trim())) {
-      return 'Complete all compulsory fields in Overview, Market, Current Stage and Innovation.'
+  function validateActiveSection() {
+    const requiredTextBySection = {
+      overview: ['startup_brief', 'tam_market_size', 'tam_brief', 'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief', 'market_segment', 'ideal_customer_profile', 'customer_details', 'scaling_strategy'],
+      mentors: ['current_stage', 'gtm_strategy'],
+      innovation: ['solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits'],
     }
-    if (!form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim() || !item.mentor_type || !item.engagement_type || !item.mentorship_mode))) {
+    const requiredText = requiredTextBySection[activeTab] || []
+    if (requiredText.some((field) => !String(form[field] || '').trim())) {
+      return 'Complete all compulsory fields in this section before saving.'
+    }
+    if (activeTab === 'mentors' && !form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim() || !item.mentor_type || !item.engagement_type || !item.mentorship_mode))) {
       return 'Add mentor details or select Not applicable yet.'
     }
-    if (!form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.difference.trim()))) {
+    if (activeTab === 'innovation' && !form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.difference.trim()))) {
       return 'Add competitor details or select No direct competitors.'
     }
-    if (!form.no_achievements_yet && (!form.achievements.length || form.achievements.some((item) => !item.name.trim() || !item.details.trim() || !item.year))) {
-      return 'Add achievement details or select No achievements yet.'
+    if (activeTab === 'finance') {
+      if (!form.no_achievements_yet && (!form.achievements.length || form.achievements.some((item) => !item.name.trim() || !item.details.trim() || !item.year))) return 'Add achievement details or select No achievements yet.'
+      if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) return 'Add year-wise revenue or select Not applicable yet.'
+      if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) return 'Add investor details or select Not applicable yet.'
     }
-    if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) {
-      return 'Add year-wise revenue or select Not applicable yet.'
+    if (activeTab === 'investor-materials' && !uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
+      return 'Upload an Investor Pitch Deck or a Company One-Pager in this section.'
     }
-    if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) {
-      return 'Add investor details or select Not applicable yet.'
-    }
-    if (!uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
-      return 'Upload an Investor Pitch Deck or a Company One-Pager in Investor Materials.'
-    }
-    if (BUSINESS_CANVAS_BLOCKS.some((block) =>
-      !String(form.business_model_canvas?.[block.id] || '').split(/\r?\n/).some((entry) => entry.trim())
-    )) {
-      return 'Complete all nine Business Model Canvas blocks.'
-    }
-    if (!form.funding_not_applicable) {
-      if (!form.funding_stage || !form.funding_amount || Number(form.funding_amount) <= 0
-        || !form.company_valuation || Number(form.company_valuation) <= 0
-        || form.equity_offered_percent === '' || Number(form.equity_offered_percent) < 0
-        || Number(form.equity_offered_percent) > 100 || !form.funding_timeline
-        || !form.investment_types.length || !form.investor_types.length || !form.fund_utilisation.length
-        || form.fund_utilisation.some((item) => !item.category.trim() || !item.details.trim() || !item.percentage || Number(item.percentage) <= 0)
-      ) {
+    if (activeTab === 'fundraising' && !form.funding_not_applicable) {
+      if (!form.funding_stage || !form.funding_amount || Number(form.funding_amount) <= 0 || !form.company_valuation || Number(form.company_valuation) <= 0 || form.equity_offered_percent === '' || Number(form.equity_offered_percent) < 0 || Number(form.equity_offered_percent) > 100 || !form.funding_timeline || !form.investment_types.length || !form.investor_types.length || !form.fund_utilisation.length || form.fund_utilisation.some((item) => !item.category.trim() || !item.details.trim() || !item.percentage || Number(item.percentage) <= 0)) {
         return 'Complete the funding ask and every fund utilisation entry, or select Not raising funds currently.'
       }
       const totalUtilisation = form.fund_utilisation.reduce((total, item) => total + Number(item.percentage || 0), 0)
-      if (Math.abs(totalUtilisation - 100) > 0.001) {
-        return 'Fund utilisation percentages must add up to exactly 100%.'
-      }
+      if (Math.abs(totalUtilisation - 100) > 0.001) return 'Fund utilisation percentages must add up to exactly 100%.'
     }
-    const missingDocuments = DOCUMENT_TYPES.filter((item) =>
-      !uploadedDocumentTypes.has(item.id) && !form.documents_not_applicable.includes(item.id)
-    )
-    if (missingDocuments.length) {
-      return 'For each document, upload a file or mark it Not applicable: ' + missingDocuments.map((item) => item.label).join(', ')
+    if (activeTab === 'business-canvas' && BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').split(/\\r?\\n/).some((entry) => entry.trim()))) {
+      return 'Complete all nine Business Model Canvas blocks.'
+    }
+    if (activeTab === 'documents') {
+      const missingDocuments = DOCUMENT_TYPES.filter((item) => !uploadedDocumentTypes.has(item.id) && !form.documents_not_applicable.includes(item.id))
+      if (missingDocuments.length) return 'For each document, upload the file or mark it Not applicable: ' + missingDocuments.map((item) => item.label).join(', ')
     }
     return ''
   }
@@ -430,65 +424,38 @@ export default function StartupPitchPage({ token }) {
     event.preventDefault()
     setError('')
     setSuccess('')
-    const validationMessage = validatePitch()
+    const validationMessage = validateActiveSection()
     if (validationMessage) {
       setError(validationMessage)
-      const firstProblemTab =
-        !form.startup_brief.trim() || !form.tam_market_size.trim() || !form.market_segment.trim()
-          ? 'overview'
-          : (!form.current_stage || !form.gtm_strategy.trim() || (!form.mentors_not_applicable && !form.mentors.length))
-            ? 'mentors'
-            : (!form.solution_description.trim() || !form.usp.trim())
-              ? 'innovation'
-              : (!form.revenue_not_applicable && !form.revenues.length)
-                ? 'finance'
-                : (!uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager'))
-                  ? 'investor-materials'
-                  : (BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').trim()))
-                    ? 'business-canvas'
-                    : (!form.funding_not_applicable && (
-                        !form.funding_stage || !form.funding_amount || !form.company_valuation
-                        || form.equity_offered_percent === '' || !form.funding_timeline
-                        || !form.investment_types.length || !form.investor_types.length
-                        || !form.fund_utilisation.length
-                      ))
-                      ? 'fundraising'
-                      : 'documents'
-      setActiveTab(firstProblemTab)
       return
     }
 
     setSaving(true)
     try {
-      const payload = {
-        ...form,
-        current_investor_equity_ratio: form.current_investor_equity_ratio === '' ? null : Number(form.current_investor_equity_ratio),
-        current_investor_valuation: form.current_investor_valuation === '' ? null : Number(form.current_investor_valuation),
-        current_investor_equity_ready_to_dilute: form.current_investor_equity_ready_to_dilute === '' ? null : Number(form.current_investor_equity_ready_to_dilute),
-        funding_amount: form.funding_not_applicable ? null : Number(form.funding_amount),
-        company_valuation: form.funding_not_applicable ? null : Number(form.company_valuation),
-        equity_offered_percent: form.funding_not_applicable ? null : Number(form.equity_offered_percent),
-        investment_types: form.funding_not_applicable ? [] : form.investment_types,
-        investor_types: form.funding_not_applicable ? [] : form.investor_types,
-        fund_utilisation: form.funding_not_applicable ? [] : form.fund_utilisation.map((item) => ({
-          ...item,
-          percentage: Number(item.percentage),
-        })),
-        business_model_canvas: Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
-          block.id,
-          String(form.business_model_canvas[block.id] || '')
-            .split(/\r?\n/)
-            .map((entry) => entry.trim())
-            .filter(Boolean),
-        ])),
+      const sectionFields = PITCH_SECTION_FIELDS[activeTab] || []
+      const payload = Object.fromEntries(sectionFields.map((field) => [field, form[field]]))
+      if (activeTab === 'finance') {
+        payload.current_investor_equity_ratio = form.current_investor_equity_ratio === '' ? null : Number(form.current_investor_equity_ratio)
+        payload.current_investor_valuation = form.current_investor_valuation === '' ? null : Number(form.current_investor_valuation)
+        payload.current_investor_equity_ready_to_dilute = form.current_investor_equity_ready_to_dilute === '' ? null : Number(form.current_investor_equity_ready_to_dilute)
       }
-      delete payload.documents
-      const response = await fetch(API_BASE_URL + '/api/startup-pitch/', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
-        },
+      if (activeTab === 'fundraising') {
+        payload.funding_amount = form.funding_not_applicable ? null : Number(form.funding_amount)
+        payload.company_valuation = form.funding_not_applicable ? null : Number(form.company_valuation)
+        payload.equity_offered_percent = form.funding_not_applicable ? null : Number(form.equity_offered_percent)
+        payload.investment_types = form.funding_not_applicable ? [] : form.investment_types
+        payload.investor_types = form.funding_not_applicable ? [] : form.investor_types
+        payload.fund_utilisation = form.funding_not_applicable ? [] : form.fund_utilisation.map((item) => ({ ...item, percentage: Number(item.percentage) }))
+      }
+      if (activeTab === 'business-canvas') {
+        payload.business_model_canvas = Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
+          block.id,
+          String(form.business_model_canvas[block.id] || '').split(/\\r?\\n/).map((entry) => entry.trim()).filter(Boolean),
+        ]))
+      }
+      const response = await fetch(API_BASE_URL + '/api/startup-pitch/section/' + activeTab, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(payload),
       })
       const result = await response.json().catch(() => ({}))
@@ -497,10 +464,9 @@ export default function StartupPitchPage({ token }) {
       setForm(updated)
       setSavedForm(updated)
       setPitchCompleted(Boolean(result.pitch_completed))
-      setEditing(false)
-      setSuccess('Startup Pitch saved successfully.')
+      setSuccess((activeTabInfo?.label || 'Section') + ' saved successfully.')
     } catch (saveError) {
-      setError(saveError.message || 'Unable to save the Startup Pitch.')
+      setError(saveError.message || 'Unable to save this Startup Pitch section.')
     } finally {
       setSaving(false)
     }
@@ -1254,16 +1220,15 @@ export default function StartupPitchPage({ token }) {
               <ArrowLeft size={16} /> Previous
             </button>
             <span>Section {activeIndex + 1} of {visiblePitchTabs.length}</span>
-            {activeIndex < visiblePitchTabs.length - 1 ? (
-              <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(visiblePitchTabs[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>
-            ) : editing ? (
-              <div className="startup-pitch-save-actions">
-                {pitchCompleted && <button type="button" className="company-cancel-button" onClick={handleCancel} disabled={saving}><X size={16} /> Cancel</button>}
-                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? 'Saving pitch…' : 'Save Startup Pitch'}</button>
-              </div>
-            ) : (
-              <span className="startup-pitch-readonly-note">Your saved pitch is up to date.</span>
-            )}
+            <div className="startup-pitch-save-actions">
+              {pitchCompleted && editing && <button type="button" className="company-cancel-button" onClick={handleCancel} disabled={saving}><X size={16} /> Cancel</button>}
+              {editing ? (
+                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? 'Saving section…' : 'Save Section'}</button>
+              ) : (
+                <span className="startup-pitch-readonly-note">This section is saved.</span>
+              )}
+              {activeIndex < visiblePitchTabs.length - 1 && <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(visiblePitchTabs[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>}
+            </div>
           </div>
         </form>
       )}
