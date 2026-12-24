@@ -173,7 +173,8 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
           setForm(loadedForm)
           setSavedForm(loadedForm)
           setProfileCompleted(Boolean(payload.profile_completed))
-          setEditing(true)
+          // Respect the dashboard's requested view mode after the profile loads.
+          setEditing(viewRequest <= 0)
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -187,7 +188,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
 
     loadFoundingTeam()
     return () => { cancelled = true }
-  }, [token, reloadCount])
+  }, [token, reloadCount, viewRequest])
 
   function updateMember(memberKey, field, value) {
     setForm((current) => {
