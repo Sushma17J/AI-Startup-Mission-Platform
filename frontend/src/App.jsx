@@ -1276,8 +1276,8 @@ function CompanyProfilePage({ user, token }) {
         {foundingTeamTabOpened && <FoundingTeamTab token={token} />}
       </div>
 
-      {activeProfileTab === 'company' && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
-      {activeProfileTab === 'company' && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
+      {(activeProfileTab === 'company' || activeProfileTab === 'product-innovation') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {(activeProfileTab === 'company' || activeProfileTab === 'product-innovation') && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
 }
