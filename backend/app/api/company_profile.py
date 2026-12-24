@@ -255,3 +255,27 @@ def update_company_profile_section(
     db.commit()
     db.refresh(profile)
     return make_company_profile_response(profile, current_user)
+
+
+
+@router.delete("/", status_code=status.HTTP_200_OK)
+def delete_company_profile(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Delete the authenticated founder's startup profile and dependent applications."""
+    require_startup_user(current_user)
+    profile = db.scalar(
+        select(StartupProfile).where(StartupProfile.user_id == current_user.id)
+    )
+    if profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Startup profile not found."
+        )
+
+    db.delete(profile)
+    db.commit()
+    return {
+        "message": "Startup profile and its linked application records were deleted. Your login account remains active."
+    }
