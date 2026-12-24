@@ -11,6 +11,7 @@ GenderChoice = Literal["Male", "Female", "Other / Prefer not to say"]
 
 class TeamMemberDetails(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
+    one_liner: str = Field(default="", max_length=180)
     gender: GenderChoice
     years_of_experience: int = Field(default=0, ge=0, le=80)
     email: EmailStr
@@ -23,6 +24,11 @@ class TeamMemberDetails(BaseModel):
     company_work: str = Field(..., min_length=2, max_length=4000)
     key_roles: str = Field(..., min_length=2, max_length=3000)
     photo_url: str = Field(..., min_length=1, max_length=500)
+
+    @field_validator("one_liner")
+    @classmethod
+    def trim_one_liner(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator(
         "name", "education", "certifications", "experience",
