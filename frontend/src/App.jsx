@@ -741,7 +741,7 @@ function CompanyProfilePage({ user, token }) {
           setForm(loadedForm)
           setSavedForm(loadedForm)
           setProfileCompleted(Boolean(payload.profile_completed))
-          setEditing(!payload.profile_completed)
+          setEditing(true)
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -979,7 +979,7 @@ function CompanyProfilePage({ user, token }) {
       setForm(updatedForm)
       setSavedForm(updatedForm)
       setProfileCompleted(Boolean(payload.profile_completed))
-      setEditing(false)
+      setEditing(true)
       setSuccess(activeProfileTab === 'company' ? 'Company Details saved successfully.' : activeProfileTab === 'need-innovation' ? 'Need & Innovation saved successfully.' : 'Innovation Showcase saved successfully.')
     } catch (requestError) {
       setError(requestError.message || 'Unable to save your company profile.')
