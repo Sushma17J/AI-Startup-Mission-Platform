@@ -100,7 +100,7 @@ def update_founding_team(
 ):
     profile = get_startup_profile(db, current_user)
     owner_directory = (UPLOAD_ROOT / str(current_user.id)).resolve()
-    photo_members = [payload.founder_details, *payload.co_founders]
+    photo_members = [payload.founder_details, *payload.co_founders, *payload.team_members]
     for member in photo_members:
         photo_url = member.photo_url
         filename = Path(photo_url).name
