@@ -539,34 +539,19 @@ export default function StartupPitchPage({ token }) {
           <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {pitchUnavailable ? 'Shared materials' : pitchCompleted ? 'Pitch completed' : 'Pitch required'}
           </span>
-          {!pitchUnavailable && (
-            editing ? (
-              <button
-                type="button"
-                className="company-cancel-button"
-                onClick={() => {
-                  setEditing(false)
-                  setIsUpdating(false)
-                  setError('')
-                  setSuccess('')
-                }}
-              >
-                <Eye size={16} /> View {activeTabInfo.label}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="button-primary company-edit-button"
-                onClick={() => {
-                  setEditing(true)
-                  setIsUpdating(true)
-                  setError('')
-                  setSuccess('')
-                }}
-              >
-                Edit {activeTabInfo.label}
-              </button>
-            )
+          {!pitchUnavailable && editing && (
+            <button
+              type="button"
+              className="company-cancel-button"
+              onClick={() => {
+                setEditing(false)
+                setIsUpdating(false)
+                setError('')
+                setSuccess('')
+              }}
+            >
+              <Eye size={16} /> View {activeTabInfo.label}
+            </button>
           )}
         </div>
       </div>
