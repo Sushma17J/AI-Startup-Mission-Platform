@@ -601,7 +601,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
             <CheckCircle2 size={15} /> {profileCompleted ? 'Team details completed' : 'Team details required'}
           </span>
           {editing && !loading && !loadFailed && (
-            <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }}>
+            <button className="company-cancel-button" type="button" onClick={() => { setForm(savedForm); setEditing(false); setError(''); setSuccess('') }}>
               <Eye size={16} /> View Founding Team
             </button>
           )}
@@ -705,9 +705,6 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
               </div>
             ) : (
               <>
-                <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }} disabled={saving}>
-                  <Eye size={16} /> View Founding Team
-                </button>
                 {profileCompleted && (
                   <button className="company-cancel-button" type="button" onClick={handleCancelEdit} disabled={saving}>
                     <X size={16} /> Cancel
