@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   FileLock2,
   FileText,
+  Eye,
   Lightbulb,
   Plus,
   Save,
@@ -530,7 +531,7 @@ export default function StartupPitchPage({ token }) {
             editing ? (
               <button
                 type="button"
-                className="button-primary company-edit-button"
+                className="company-cancel-button"
                 onClick={() => {
                   setEditing(false)
                   setIsUpdating(false)
@@ -538,7 +539,7 @@ export default function StartupPitchPage({ token }) {
                   setSuccess('')
                 }}
               >
-                View {activeTabInfo.label}
+                <Eye size={16} /> View {activeTabInfo.label}
               </button>
             ) : (
               <button
