@@ -6,6 +6,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  Eye,
   Globe,
   Pencil,
   Plus,
