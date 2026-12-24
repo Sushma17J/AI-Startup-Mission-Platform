@@ -625,6 +625,9 @@ const SUSTAINABLE_DEVELOPMENT_GOALS = [
   { id: 17, name: 'Partnerships for the Goals', color: '#19486A' },
 ]
 
+function createEmptyService() { return { name: '', description: '', pricing_type: '', price_amount: '', currency: 'INR', pricing_details: '' } }
+function createEmptyProduct() { return { name: '', description: '', technology_stack: '', apis_integrations: '', product_domain: '', interface_details: '' } }
+
 function createEmptyCompanyForm() {
   return {
     startup_name: '',
@@ -644,11 +647,13 @@ function createEmptyCompanyForm() {
     contact_phone: '',
     main_problem: '',
     ideal_customer_profile: '',
-    secondary_problems: [''],
+    secondary_problems: [],
     solution_addressed_problems: [],
     solution_brief: '',
     impact_of_solution: '',
     solution_type: '',
+    services: [createEmptyService()],
+    products: [createEmptyProduct()],
     technology_stack: '',
     apis_integrations: '',
     product_domain: '',
@@ -678,11 +683,13 @@ function companyFormFromApi(payload) {
     contact_phone: payload.contact_phone || '',
     main_problem: payload.main_problem || '',
     ideal_customer_profile: payload.ideal_customer_profile || '',
-    secondary_problems: payload.secondary_problems?.length ? payload.secondary_problems : [''],
+    secondary_problems: payload.secondary_problems || [],
     solution_addressed_problems: payload.solution_addressed_problems || [],
     solution_brief: payload.solution_brief || '',
     impact_of_solution: payload.impact_of_solution || '',
     solution_type: payload.solution_type || '',
+    services: payload.services?.length ? payload.services : [createEmptyService()],
+    products: payload.products?.length ? payload.products : (payload.technology_stack || payload.apis_integrations || payload.product_domain || payload.interface_details ? [{ name: payload.product_domain || '', description: payload.interface_details || '', technology_stack: payload.technology_stack || '', apis_integrations: payload.apis_integrations || '', product_domain: payload.product_domain || '', interface_details: payload.interface_details || '' }] : [createEmptyProduct()]),
     technology_stack: payload.technology_stack || '',
     apis_integrations: payload.apis_integrations || '',
     product_domain: payload.product_domain || '',
@@ -753,6 +760,22 @@ function CompanyProfilePage({ user, token }) {
     setSuccess('')
   }
 
+  function updateService(index, field, value) { setForm((current) => ({ ...current, services: current.services.map((item, i) => i === index ? { ...item, [field]: value } : item) })); setSuccess('') }
+  function addService() { setForm((current) => current.services.length >= 20 ? current : { ...current, services: [...current.services, createEmptyService()] }) }
+  function removeService(index) { setForm((current) => ({ ...current, services: current.services.filter((_, i) => i !== index) })) }
+  function updateProduct(index, field, value) { setForm((current) => ({ ...current, products: current.products.map((item, i) => i === index ? { ...item, [field]: value } : item) })); setSuccess('') }
+  function addProduct() { setForm((current) => current.products.length >= 20 ? current : { ...current, products: [...current.products, createEmptyProduct()] }) }
+  function removeProduct(index) { setForm((current) => ({ ...current, products: current.products.filter((_, i) => i !== index) })) }
+  function removeMainProblem() {
+    setForm((current) => {
+      const remaining = current.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
+      if (!remaining.length) return current
+      const [promotedProblem, ...otherProblems] = remaining
+      return { ...current, main_problem: promotedProblem, secondary_problems: otherProblems, solution_addressed_problems: current.solution_addressed_problems.filter((problem) => problem !== current.main_problem) }
+    })
+    setSuccess('')
+  }
+
   function updateRegistrationYear(value) {
     const currentYear = new Date().getFullYear()
     const selectedYear = Number(value)
@@ -797,7 +820,7 @@ function CompanyProfilePage({ user, token }) {
       const remainingProblems = current.secondary_problems.filter((_, problemIndex) => problemIndex !== index)
       return {
         ...current,
-        secondary_problems: remainingProblems.length ? remainingProblems : [''],
+        secondary_problems: remainingProblems,
         solution_addressed_problems: current.solution_addressed_problems.filter(
           (problem) => problem !== removedProblem
         ),
@@ -845,19 +868,21 @@ function CompanyProfilePage({ user, token }) {
     }
 
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
+    const cleanServices = form.services.map((item) => ({ ...item, name: item.name.trim(), description: item.description.trim(), price_amount: item.price_amount.trim(), currency: (item.currency || 'INR').trim().toUpperCase(), pricing_details: item.pricing_details.trim() })).filter((item) => item.name || item.description || item.pricing_type)
+    const cleanProducts = form.products.map((item) => ({ ...item, name: item.name.trim(), description: item.description.trim(), technology_stack: item.technology_stack.trim(), apis_integrations: item.apis_integrations.trim(), product_domain: item.product_domain.trim(), interface_details: item.interface_details.trim() })).filter((item) => item.name || item.description || item.technology_stack || item.product_domain)
     if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
       || !form.year_of_registration || !form.about_company.trim()
       || !form.vision.trim() || !form.mission.trim()
       || !form.company_goals.trim() || !form.company_website.trim() || !form.linkedin_url.trim()
       || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
       || !form.main_problem.trim() || !form.solution_brief.trim()
-      || !form.impact_of_solution.trim() || !form.solution_type
-      || !form.technology_stack.trim() || !form.apis_integrations.trim()
-      || !form.product_domain.trim() || !form.interface_details.trim()
-      || secondaryProblems.length === 0) {
+      || !form.impact_of_solution.trim() || !form.solution_type) {
       setError('Please complete every compulsory field. Social media link is optional.')
       return
     }
+
+    if (['Service', 'Both'].includes(form.solution_type) && (!cleanServices.length || cleanServices.some((item) => !item.name || !item.description || !item.pricing_type || (['Fixed Price', 'Hourly Rate', 'Subscription'].includes(item.pricing_type) && (!item.price_amount || Number(item.price_amount) <= 0))))) { setError('Complete every service name, description and pricing. Paid pricing types need a valid amount.'); return }
+    if (['Product', 'Both'].includes(form.solution_type) && (!cleanProducts.length || cleanProducts.some((item) => !item.name || !item.description || !item.technology_stack || !item.apis_integrations || !item.product_domain || !item.interface_details))) { setError('Complete all product and technology details for every product.'); return }
 
     if (form.solution_addressed_problems.length === 0) {
       setError('Select at least one problem that your solution addresses.')
@@ -895,10 +920,12 @@ function CompanyProfilePage({ user, token }) {
         solution_addressed_problems: form.solution_addressed_problems,
         solution_brief: form.solution_brief.trim(),
         impact_of_solution: form.impact_of_solution.trim(),
-        technology_stack: form.technology_stack.trim(),
-        apis_integrations: form.apis_integrations.trim(),
-        product_domain: form.product_domain.trim(),
-        interface_details: form.interface_details.trim(),
+        services: cleanServices,
+        products: cleanProducts,
+        technology_stack: cleanProducts[0]?.technology_stack || '',
+        apis_integrations: cleanProducts[0]?.apis_integrations || '',
+        product_domain: cleanProducts[0]?.product_domain || '',
+        interface_details: cleanProducts[0]?.interface_details || '',
         customer_feedback: form.customer_feedback.trim() || null,
         demo_video_link: form.demo_video_link.trim() || null,
         supporting_links: form.supporting_links.trim() || null,
@@ -1120,6 +1147,7 @@ function CompanyProfilePage({ user, token }) {
               <div className="company-field company-field-full company-problem-main">
                 <label htmlFor="main_problem">Main problem <span className="required-star">*</span></label>
                 <textarea id="main_problem" value={form.main_problem} onChange={(event) => updateField('main_problem', event.target.value)} placeholder="Describe the main problem your target users or customers face." rows={4} maxLength={5000} required />
+                {editing && form.secondary_problems.some((problem) => problem.trim()) && <button className="company-remove-button problem-main-remove" type="button" onClick={removeMainProblem}><Trash2 size={15} /> Delete main problem (promote next problem)</button>}
               </div>
 
               <div className="company-field company-field-full">
@@ -1130,8 +1158,8 @@ function CompanyProfilePage({ user, token }) {
 
               <div className="company-secondary-heading">
                 <div>
-                  <label>Secondary problems <span className="required-star">*</span></label>
-                  <small>Add at least one secondary problem. You can add more when needed.</small>
+                  <label>Secondary problems <span className="optional-label">(Optional)</span></label>
+                  <small>Add, edit or remove additional problems. You can promote a secondary problem to become the main problem.</small>
                 </div>
                 {editing && form.secondary_problems.length < 10 && (
                   <button className="company-add-button" type="button" onClick={addSecondaryProblem}><Plus size={16} /> Add another</button>
@@ -1143,7 +1171,7 @@ function CompanyProfilePage({ user, token }) {
                   <div className="company-secondary-row" key={index}>
                     <span className="secondary-index">{String(index + 1).padStart(2, '0')}</span>
                     <input type="text" value={problem} onChange={(event) => updateSecondaryProblem(index, event.target.value)} placeholder={`Enter secondary problem ${index + 1}`} minLength={5} maxLength={5000} required />
-                    {editing && form.secondary_problems.length > 1 && (
+                    {editing && (
                       <button className="company-remove-button" type="button" onClick={() => removeSecondaryProblem(index)} aria-label={`Remove secondary problem ${index + 1}`}><Trash2 size={16} /></button>
                     )}
                   </div>
@@ -1203,41 +1231,32 @@ function CompanyProfilePage({ user, token }) {
               </div>
             </section>
 
+            {(form.solution_type === 'Service' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
+              <div className="company-secondary-heading"><div><label>Services <span className="required-star">*</span></label><small>Add each service separately, including its pricing.</small></div>{editing && <button className="company-add-button" type="button" onClick={addService}><Plus size={16} /> Add Another Service</button>}</div>
+              <div className="solution-repeatable-list">{form.services.map((service, index) => <div className="solution-item-card" key={index}><div className="solution-item-heading"><strong>Service {index + 1}</strong>{editing && form.services.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeService(index)}><Trash2 size={15} /> Remove</button>}</div><div className="company-fields-grid">
+                <div className="company-field"><label>Service name <span className="required-star">*</span></label><input value={service.name} onChange={(event) => updateService(index, 'name', event.target.value)} placeholder="Enter service name" maxLength={255} required /></div>
+                <div className="company-field"><label>Pricing type <span className="required-star">*</span></label><select value={service.pricing_type} onChange={(event) => updateService(index, 'pricing_type', event.target.value)} required><option value="">Select pricing</option><option>Free</option><option>Fixed Price</option><option>Hourly Rate</option><option>Subscription</option><option>Custom Pricing</option></select></div>
+                <div className="company-field company-field-full"><label>Service description <span className="required-star">*</span></label><textarea value={service.description} onChange={(event) => updateService(index, 'description', event.target.value)} placeholder="Describe what this service provides." rows={3} maxLength={3000} required /></div>
+                {['Fixed Price', 'Hourly Rate', 'Subscription'].includes(service.pricing_type) && <><div className="company-field"><label>Amount <span className="required-star">*</span></label><input type="number" min="0.01" step="0.01" value={service.price_amount} onChange={(event) => updateService(index, 'price_amount', event.target.value)} placeholder="Enter amount" required /></div><div className="company-field"><label>Currency <span className="required-star">*</span></label><input value={service.currency} onChange={(event) => updateService(index, 'currency', event.target.value)} maxLength={3} required /></div></>}
+                {service.pricing_type === 'Custom Pricing' && <div className="company-field company-field-full"><label>Pricing details</label><textarea value={service.pricing_details} onChange={(event) => updateService(index, 'pricing_details', event.target.value)} placeholder="Explain how custom pricing is determined." rows={2} maxLength={1000} /></div>}
+              </div></div>)}</div>
+            </section>}
+
+            {(form.solution_type === 'Product' || form.solution_type === 'Both') && <section className="company-form-card solution-repeatable-card">
+              <div className="company-secondary-heading"><div><label>Products <span className="required-star">*</span></label><small>Add each product with its own technology and product information.</small></div>{editing && <button className="company-add-button" type="button" onClick={addProduct}><Plus size={16} /> Add Another Product</button>}</div>
+              <div className="solution-repeatable-list">{form.products.map((product, index) => <div className="solution-item-card" key={index}><div className="solution-item-heading"><strong>Product {index + 1}</strong>{editing && form.products.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeProduct(index)}><Trash2 size={15} /> Remove</button>}</div><div className="company-fields-grid">
+                <div className="company-field"><label>Product name <span className="required-star">*</span></label><input value={product.name} onChange={(event) => updateProduct(index, 'name', event.target.value)} placeholder="Enter product name" maxLength={255} required /></div>
+                <div className="company-field"><label>Product / application domain <span className="required-star">*</span></label><input value={product.product_domain} onChange={(event) => updateProduct(index, 'product_domain', event.target.value)} placeholder="e.g. AI, Healthcare, Agriculture" maxLength={255} required /></div>
+                <div className="company-field company-field-full"><label>Product description <span className="required-star">*</span></label><textarea value={product.description} onChange={(event) => updateProduct(index, 'description', event.target.value)} placeholder="Describe the product and what it does." rows={3} maxLength={3000} required /></div>
+                <div className="company-field company-field-full"><label>Technology stack <span className="required-star">*</span></label><textarea value={product.technology_stack} onChange={(event) => updateProduct(index, 'technology_stack', event.target.value)} placeholder="List programming languages, frameworks, databases and tools." rows={3} maxLength={5000} required /></div>
+                <div className="company-field company-field-full"><label>APIs / integrations <span className="required-star">*</span></label><textarea value={product.apis_integrations} onChange={(event) => updateProduct(index, 'apis_integrations', event.target.value)} placeholder="List APIs and external services used, or write Not applicable." rows={3} maxLength={5000} required /></div>
+                <div className="company-field company-field-full"><label>Interface / product experience <span className="required-star">*</span></label><textarea value={product.interface_details} onChange={(event) => updateProduct(index, 'interface_details', event.target.value)} placeholder="Describe the user interface, workflow or prototype status." rows={4} maxLength={5000} required /></div>
+              </div></div>)}</div>
+            </section>}
+
             </>}
 
             {activeProfileTab === 'innovation-showcase' && <>
-            <section className="company-form-card">
-              <div className="company-form-title">
-                <span className="company-section-icon"><Globe size={18} /></span>
-                <div>
-                  <h2>Technology &amp; Product Details</h2>
-                  <p>Describe the technologies, integrations and product experience behind your solution.</p>
-                </div>
-              </div>
-
-              <div className="company-fields-grid">
-                <div className="company-field company-field-full">
-                  <label htmlFor="technology_stack">Technology stack <span className="required-star">*</span></label>
-                  <textarea id="technology_stack" value={form.technology_stack} onChange={(event) => updateField('technology_stack', event.target.value)} placeholder="List programming languages, frameworks, databases, platforms and tools used." rows={3} maxLength={5000} required />
-                </div>
-
-                <div className="company-field company-field-full">
-                  <label htmlFor="apis_integrations">APIs / integrations <span className="required-star">*</span></label>
-                  <textarea id="apis_integrations" value={form.apis_integrations} onChange={(event) => updateField('apis_integrations', event.target.value)} placeholder="List APIs and external services used, or write Not applicable." rows={3} maxLength={5000} required />
-                </div>
-
-                <div className="company-field">
-                  <label htmlFor="product_domain">Product / application domain <span className="required-star">*</span></label>
-                  <input id="product_domain" type="text" value={form.product_domain} onChange={(event) => updateField('product_domain', event.target.value)} placeholder="e.g. AI, Healthcare, Agriculture" maxLength={255} required />
-                </div>
-
-                <div className="company-field company-field-full">
-                  <label htmlFor="interface_details">Interface / product experience <span className="required-star">*</span></label>
-                  <textarea id="interface_details" value={form.interface_details} onChange={(event) => updateField('interface_details', event.target.value)} placeholder="Describe the user interface, main screens, workflow or current prototype status." rows={4} maxLength={5000} required />
-                </div>
-              </div>
-            </section>
-
             <section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><FileText size={18} /></span>
