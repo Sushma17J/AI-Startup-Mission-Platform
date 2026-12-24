@@ -641,7 +641,10 @@ function createEmptyCompanyForm() {
     sdg_goals: [],
     company_website: '',
     linkedin_url: '',
-    social_media_link: '',
+    instagram_link: '',
+    twitter_link: '',
+    facebook_link: '',
+    youtube_link: '',
     contact_person_name: '',
     contact_email: '',
     contact_phone: '',
@@ -677,7 +680,10 @@ function companyFormFromApi(payload) {
     sdg_goals: payload.sdg_goals || [],
     company_website: payload.company_website || '',
     linkedin_url: payload.linkedin_url || '',
-    social_media_link: payload.social_media_link || '',
+    instagram_link: payload.instagram_link || '',
+    twitter_link: payload.twitter_link || '',
+    facebook_link: payload.facebook_link || '',
+    youtube_link: payload.youtube_link || '',
     contact_person_name: payload.contact_person_name || '',
     contact_email: payload.contact_email || '',
     contact_phone: payload.contact_phone || '',
@@ -910,7 +916,10 @@ function CompanyProfilePage({ user, token }) {
         sdg_goals: form.sdg_goals,
         company_website: form.company_website.trim(),
         linkedin_url: form.linkedin_url.trim(),
-        social_media_link: form.social_media_link.trim() || null,
+        instagram_link: form.instagram_link.trim() || null,
+        twitter_link: form.twitter_link.trim() || null,
+        facebook_link: form.facebook_link.trim() || null,
+        youtube_link: form.youtube_link.trim() || null,
         contact_person_name: form.contact_person_name.trim(),
         contact_email: form.contact_email.trim().toLowerCase(),
         contact_phone: form.contact_phone.trim(),
@@ -1098,9 +1107,24 @@ function CompanyProfilePage({ user, token }) {
                   <div className="company-icon-input"><Globe size={17} /><input id="company_linkedin" type="url" value={form.linkedin_url} onChange={(event) => updateField('linkedin_url', event.target.value)} placeholder="https://linkedin.com/company/..." required /></div>
                 </div>
 
-                <div className="company-field company-field-full">
-                  <label htmlFor="company_social">Social media link <span className="optional-label">(Optional)</span></label>
-                  <input id="company_social" type="url" value={form.social_media_link} onChange={(event) => updateField('social_media_link', event.target.value)} placeholder="https://instagram.com/yourcompany" />
+                <div className="company-field">
+                  <label htmlFor="company_instagram">Instagram link <span className="optional-label">(Optional)</span></label>
+                  <input id="company_instagram" type="url" value={form.instagram_link} onChange={(event) => updateField('instagram_link', event.target.value)} placeholder="https://instagram.com/yourcompany" />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_twitter">Twitter link <span className="optional-label">(Optional)</span></label>
+                  <input id="company_twitter" type="url" value={form.twitter_link} onChange={(event) => updateField('twitter_link', event.target.value)} placeholder="https://twitter.com/yourcompany" />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_facebook">Facebook link <span className="optional-label">(Optional)</span></label>
+                  <input id="company_facebook" type="url" value={form.facebook_link} onChange={(event) => updateField('facebook_link', event.target.value)} placeholder="https://facebook.com/yourcompany" />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_youtube">YouTube link <span className="optional-label">(Optional)</span></label>
+                  <input id="company_youtube" type="url" value={form.youtube_link} onChange={(event) => updateField('youtube_link', event.target.value)} placeholder="https://youtube.com/@yourcompany" />
                 </div>
               </div>
             </section>
@@ -1116,7 +1140,7 @@ function CompanyProfilePage({ user, token }) {
 
               <div className="company-fields-grid">
                 <div className="company-field">
-                  <label htmlFor="contact_person">Contact person name <span className="required-star">*</span></label>
+                  <label htmlFor="contact_person">Person name <span className="required-star">*</span></label>
                   <input id="contact_person" type="text" value={form.contact_person_name} onChange={(event) => updateField('contact_person_name', event.target.value)} placeholder="Enter contact person's name" minLength={2} maxLength={255} required />
                 </div>
 
