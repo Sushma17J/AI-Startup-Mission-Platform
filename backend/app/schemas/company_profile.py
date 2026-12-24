@@ -26,13 +26,10 @@ class ServiceDetails(BaseModel):
 class ProductDetails(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
     description: str = Field(..., min_length=5, max_length=3000)
-    services: list[ServiceDetails] = Field(default_factory=list, max_length=20)
-    products: list[ProductDetails] = Field(default_factory=list, max_length=20)
-    technology_stack: str | None = Field(default=None, max_length=5000)
-    apis_integrations: str | None = Field(default=None, max_length=5000)
-    product_domain: str | None = Field(default=None, max_length=255)
-    interface_details: str | None = Field(default=None, max_length=5000)
-
+    technology_stack: str = Field(..., min_length=2, max_length=5000)
+    apis_integrations: str = Field(..., min_length=2, max_length=5000)
+    product_domain: str = Field(..., min_length=2, max_length=255)
+    interface_details: str = Field(..., min_length=5, max_length=5000)
 
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
@@ -61,10 +58,12 @@ class CompanyProfileUpdate(BaseModel):
     impact_of_solution: str = Field(..., min_length=5, max_length=5000)
     solution_type: Literal["Service", "Product", "Both"]
 
-    technology_stack: str = Field(..., min_length=2, max_length=5000)
-    apis_integrations: str = Field(..., min_length=2, max_length=5000)
-    product_domain: str = Field(..., min_length=2, max_length=255)
-    interface_details: str = Field(..., min_length=5, max_length=5000)
+    services: list[ServiceDetails] = Field(default_factory=list, max_length=20)
+    products: list[ProductDetails] = Field(default_factory=list, max_length=20)
+    technology_stack: str | None = Field(default=None, max_length=5000)
+    apis_integrations: str | None = Field(default=None, max_length=5000)
+    product_domain: str | None = Field(default=None, max_length=255)
+    interface_details: str | None = Field(default=None, max_length=5000)
 
     customer_feedback: str | None = Field(default=None, max_length=5000)
     demo_video_link: HttpUrl | None = None
