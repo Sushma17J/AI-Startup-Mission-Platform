@@ -8,7 +8,7 @@ from decimal import Decimal
 from PIL import Image, UnidentifiedImageError
 from pypdf import PdfReader
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -93,6 +93,45 @@ def validate_required_investor_materials(data: dict) -> None:
             detail="Upload an Investor Pitch Deck or a Company One-Pager before completing Startup Pitch."
         )
 
+
+
+PITCH_SECTION_FIELDS = {
+    "overview": {"startup_brief", "tam_market_size", "tam_brief", "sam_market_size", "sam_brief", "som_market_size", "som_brief", "market_segment", "ideal_customer_profile", "customer_details", "scaling_strategy"},
+    "mentors": {"mentors_not_applicable", "mentors", "current_stage", "gtm_strategy"},
+    "innovation": {"solution_description", "novelty", "innovation_details", "usp", "key_benefits", "no_direct_competitors", "competitors"},
+    "finance": {"no_achievements_yet", "achievements", "revenue_not_applicable", "revenues", "investors_not_applicable", "investors", "current_investor_equity_ratio", "current_investor_fund_ask", "current_investor_valuation", "current_investor_equity_ready_to_dilute"},
+    "investor-materials": {"company_pitch_video_url", "elevator_pitch_video_url", "quick_pitch_video_url", "team_profile_video_url", "product_name", "product_description", "product_demo_url", "product_demo_video_url"},
+    "fundraising": {"fundraising_video_url", "funding_not_applicable", "funding_stage", "funding_amount", "company_valuation", "equity_offered_percent", "funding_timeline", "investment_types", "investor_types", "fund_utilisation"},
+    "business-canvas": {"business_model_canvas"},
+    "documents": {"documents_not_applicable"},
+}
+PITCH_SECTION_IDS = set(PITCH_SECTION_FIELDS)
+
+
+@router.patch("/section/{section_id}", response_model=StartupPitchResponse)
+def update_startup_pitch_section(
+    section_id: str,
+    payload: dict = Body(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if section_id not in PITCH_SECTION_IDS:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Startup Pitch section not found.")
+    allowed_fields = PITCH_SECTION_FIELDS[section_id]
+    if not payload or set(payload) - allowed_fields:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid fields for this Startup Pitch section.")
+    profile = get_startup_profile(db, current_user)
+    updated = dict(profile.startup_pitch or {})
+    updated.update(payload)
+    saved_sections = set(updated.get("_saved_sections", []))
+    saved_sections.add(section_id)
+    updated["_saved_sections"] = sorted(saved_sections)
+    updated["pitch_completed"] = saved_sections >= PITCH_SECTION_IDS
+    profile.startup_pitch = updated
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return pitch_response(profile)
 
 @router.get("/", response_model=StartupPitchResponse)
 def get_startup_pitch(
