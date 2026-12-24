@@ -883,7 +883,7 @@ function CompanyProfilePage({ user, token }) {
       || !form.contact_person_name.trim() || !form.contact_email.trim() || !form.contact_phone.trim()
       || !form.main_problem.trim() || !form.solution_brief.trim()
       || !form.impact_of_solution.trim() || !form.solution_type) {
-      setError('Please complete every compulsory field. Social media link is optional.')
+      setError('Please complete all required fields.')
       return
     }
 
@@ -1108,22 +1108,22 @@ function CompanyProfilePage({ user, token }) {
                 </div>
 
                 <div className="company-field">
-                  <label htmlFor="company_instagram">Instagram link <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="company_instagram">Instagram link </label>
                   <input id="company_instagram" type="url" value={form.instagram_link} onChange={(event) => updateField('instagram_link', event.target.value)} placeholder="https://instagram.com/yourcompany" />
                 </div>
 
                 <div className="company-field">
-                  <label htmlFor="company_twitter">Twitter link <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="company_twitter">Twitter link </label>
                   <input id="company_twitter" type="url" value={form.twitter_link} onChange={(event) => updateField('twitter_link', event.target.value)} placeholder="https://twitter.com/yourcompany" />
                 </div>
 
                 <div className="company-field">
-                  <label htmlFor="company_facebook">Facebook link <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="company_facebook">Facebook link </label>
                   <input id="company_facebook" type="url" value={form.facebook_link} onChange={(event) => updateField('facebook_link', event.target.value)} placeholder="https://facebook.com/yourcompany" />
                 </div>
 
                 <div className="company-field">
-                  <label htmlFor="company_youtube">YouTube link <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="company_youtube">YouTube link </label>
                   <input id="company_youtube" type="url" value={form.youtube_link} onChange={(event) => updateField('youtube_link', event.target.value)} placeholder="https://youtube.com/@yourcompany" />
                 </div>
               </div>
@@ -1182,7 +1182,7 @@ function CompanyProfilePage({ user, token }) {
 
               <div className="company-secondary-heading">
                 <div>
-                  <label>Secondary problems <span className="optional-label">(Optional)</span></label>
+                  <label>Secondary problems </label>
                   <small>Add, edit or remove additional problems. You can promote a secondary problem to become the main problem.</small>
                 </div>
                 {editing && form.secondary_problems.length < 10 && (
@@ -1287,24 +1287,23 @@ function CompanyProfilePage({ user, token }) {
                 <span className="company-section-icon"><FileText size={18} /></span>
                 <div>
                   <h2>References &amp; Customer Validation</h2>
-                  <p>Optional supporting evidence, feedback and product links.</p>
+                  <p>Supporting evidence, feedback and product links.</p>
                 </div>
-                <span className="company-optional-section">OPTIONAL</span>
               </div>
 
               <div className="company-fields-grid">
                 <div className="company-field company-field-full">
-                  <label htmlFor="customer_feedback">Customer feedback <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="customer_feedback">Customer feedback </label>
                   <textarea id="customer_feedback" value={form.customer_feedback} onChange={(event) => updateField('customer_feedback', event.target.value)} placeholder="Add feedback, testimonials, survey findings or validation notes, if available." rows={4} maxLength={5000} />
                 </div>
 
                 <div className="company-field">
-                  <label htmlFor="demo_video_link">Demo / presentation video link <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="demo_video_link">Demo / presentation video link </label>
                   <input id="demo_video_link" type="url" value={form.demo_video_link} onChange={(event) => updateField('demo_video_link', event.target.value)} placeholder="https://youtube.com/..." />
                 </div>
 
                 <div className="company-field company-field-full">
-                  <label htmlFor="supporting_links">Google links / supporting references <span className="optional-label">(Optional)</span></label>
+                  <label htmlFor="supporting_links">Google links / supporting references </label>
                   <textarea id="supporting_links" value={form.supporting_links} onChange={(event) => updateField('supporting_links', event.target.value)} placeholder="Paste Google Drive, Google Docs, research or other supporting links. Add one link per line." rows={3} maxLength={5000} />
                 </div>
               </div>
