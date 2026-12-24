@@ -75,10 +75,12 @@ function foundingTeamFormFromApi(payload) {
         }))
       : empty.co_founders,
     intern_total_count: payload.intern_total_count ?? '',
-    team_members: payload.team_members || [],
-    experience_cards: payload.experience_cards?.length
-      ? payload.experience_cards.map((card) => ({ ...card }))
-      : empty.experience_cards,
+    team_members: (payload.team_members || []).map((member) => ({
+      ...empty.founder_details,
+      ...member,
+      years_of_experience: String(member.years_of_experience ?? 0),
+    })),
+    experience_cards: [],
   }
 }
 
@@ -179,6 +181,16 @@ export default function FoundingTeamTab({ token }) {
         }
       }
 
+      if (memberKey.startsWith('team-member-')) {
+        const index = Number(memberKey.replace('team-member-', ''))
+        return {
+          ...current,
+          team_members: current.team_members.map((member, memberIndex) =>
+            memberIndex === index ? { ...member, [field]: value } : member
+          ),
+        }
+      }
+
       const index = Number(memberKey.replace('cofounder-', ''))
       return {
         ...current,
@@ -238,7 +250,7 @@ export default function FoundingTeamTab({ token }) {
   function addTeamMember() {
     setForm((current) => current.team_members.length >= 500 ? current : ({
       ...current,
-      team_members: [...current.team_members, { name: '', gender: '' }],
+      team_members: [...current.team_members, createEmptyTeamMember()],
     }))
   }
 
@@ -310,14 +322,8 @@ export default function FoundingTeamTab({ token }) {
       setError('Enter a valid total number of interns. Enter 0 if there are no interns.')
       return
     }
-    if (form.team_members.some((member) => !member.name.trim() || !member.gender)) {
-      setError('Complete the name and gender for every additional team member.')
-      return
-    }
-    if (!form.experience_cards.length || form.experience_cards.some((card) =>
-      !card.experience_type || !card.role_title.trim() || !card.details.trim() || !card.key_roles.trim()
-    )) {
-      setError('Complete every experience card. Add at least one experience card.')
+    if (form.team_members.some((member) => !memberIsComplete(member))) {
+      setError('Complete every field and upload a profile photo for each additional team member.')
       return
     }
     setSaving(true)
@@ -326,13 +332,11 @@ export default function FoundingTeamTab({ token }) {
         founder_details: form.founder_details,
         co_founders: form.co_founders,
         intern_total_count: Number(form.intern_total_count),
-        team_members: form.team_members,
-        experience_cards: form.experience_cards.map((card) => ({
-          experience_type: card.experience_type,
-          role_title: card.role_title,
-          details: card.details,
-          key_roles: card.key_roles,
+        team_members: form.team_members.map((member) => ({
+          ...member,
+          years_of_experience: Number(member.years_of_experience),
         })),
+        experience_cards: [],
       }
 
       const response = await fetch(API_BASE_URL + '/api/founding-team/', {
@@ -562,86 +566,22 @@ export default function FoundingTeamTab({ token }) {
                 </div>
               </div>
 
-              <div className="founding-section-heading founding-team-roster-heading">
+                <div className="founding-section-heading founding-team-roster-heading">
                 <div>
                   <h3>Additional Team Members</h3>
-                  <p>Add each employee or team member by name and select their gender. Founder and co-founders are counted above automatically.</p>
+                  <p>Add each employee or team member with their individual profile, education and professional experience. Founder and co-founders are counted above automatically.</p>
                 </div>
                 {editing && form.team_members.length < 500 && (
                   <button className="company-add-button" type="button" onClick={addTeamMember}><Plus size={16} /> Add Team Member</button>
                 )}
               </div>
-              <div className="founding-roster-list">
-                {form.team_members.length ? form.team_members.map((member, index) => (
-                  <div className="founding-roster-row" key={'team-member-' + index}>
-                    <span className="founding-roster-index">{index + 1}</span>
-                    <div className="team-field">
-                      <label htmlFor={'roster-name-' + index}>Team member name <span className="required-star">*</span></label>
-                      <input id={'roster-name-' + index} value={member.name} onChange={(event) => updateListItem('team_members', index, 'name', event.target.value)} minLength={2} maxLength={255} required />
-                    </div>
-                    <div className="team-field">
-                      <label htmlFor={'roster-gender-' + index}>Gender <span className="required-star">*</span></label>
-                      <select id={'roster-gender-' + index} value={member.gender} onChange={(event) => updateListItem('team_members', index, 'gender', event.target.value)} required>
-                        <option value="">Select gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other / Prefer not to say">Other / Prefer not to say</option>
-                      </select>
-                    </div>
-                    {editing && (
-                      <button className="company-remove-button founding-roster-remove" type="button" onClick={() => removeTeamMember(index)} aria-label={'Remove team member ' + (index + 1)}><Trash2 size={15} /></button>
-                    )}
-                  </div>
-                )) : null}
-              </div>
-            </section>
-
-            <section className="company-form-card">
-              <div className="founding-section-heading">
-                <div className="company-form-title">
-                  <span className="company-section-icon"><Briefcase size={18} /></span>
-                  <div>
-                    <h2>Experience Cards</h2>
-                    <p>Add experience categories and role details. Include intern and recent graduate roles.</p>
-                  </div>
-                </div>
-                {editing && form.experience_cards.length < 30 && (
-                  <button className="company-add-button" type="button" onClick={addExperienceCard}><Plus size={16} /> Add Experience</button>
-                )}
-              </div>
               <div className="founding-repeat-list">
-                {form.experience_cards.map((card, index) => (
-                  <article className="founding-entry-card" key={'experience-' + index}>
-                    <div className="founding-entry-heading">
-                      <strong>Experience {index + 1}</strong>
-                      {editing && form.experience_cards.length > 1 && (
-                        <button className="company-remove-button" type="button" onClick={() => removeExperienceCard(index)}><Trash2 size={15} /> Remove</button>
-                      )}
-                    </div>
-                    <div className="team-fields-grid">
-                      <div className="team-field">
-                        <label htmlFor={'experience-type-' + index}>Experience type <span className="required-star">*</span></label>
-                        <select id={'experience-type-' + index} value={card.experience_type} onChange={(event) => updateListItem('experience_cards', index, 'experience_type', event.target.value)} required>
-                          <option value="">Select experience type</option>
-                          <option value="Intern">Intern</option>
-                          <option value="Recent Graduate">Recent Graduate</option>
-                          <option value="Experienced">Experienced</option>
-                        </select>
-                      </div>
-                      <div className="team-field">
-                        <label htmlFor={'experience-role-' + index}>Role / designation <span className="required-star">*</span></label>
-                        <input id={'experience-role-' + index} value={card.role_title} onChange={(event) => updateListItem('experience_cards', index, 'role_title', event.target.value)} required />
-                      </div>
-                      <div className="team-field team-field-full">
-                        <label htmlFor={'experience-details-' + index}>Experience details <span className="required-star">*</span></label>
-                        <textarea id={'experience-details-' + index} value={card.details} onChange={(event) => updateListItem('experience_cards', index, 'details', event.target.value)} rows={3} required />
-                      </div>
-                      <div className="team-field team-field-full">
-                        <label htmlFor={'experience-roles-' + index}>Key roles <span className="required-star">*</span></label>
-                        <textarea id={'experience-roles-' + index} value={card.key_roles} onChange={(event) => updateListItem('experience_cards', index, 'key_roles', event.target.value)} rows={2} required />
-                      </div>
-                    </div>
-                  </article>
+                {form.team_members.map((member, index) => renderMemberCard(
+                  member,
+                  'team-member-' + index,
+                  'Team Member ' + (index + 1),
+                  () => removeTeamMember(index),
+                  true
                 ))}
               </div>
             </section>
