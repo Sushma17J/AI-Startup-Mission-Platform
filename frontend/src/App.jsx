@@ -720,6 +720,7 @@ function CompanyProfilePage({ user, token }) {
   const [deleting, setDeleting] = useState(false)
   const [activeProfileTab, setActiveProfileTab] = useState('company')
   const [foundingTeamTabOpened, setFoundingTeamTabOpened] = useState(false)
+  const [foundingTeamViewRequested, setFoundingTeamViewRequested] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -1034,9 +1035,17 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
-          {form.startup_name && (
-            <button type="button" className="company-edit-button" onClick={() => { setEditing(false); setError(''); setSuccess('') }}>
-              <Eye size={16} /> View Company Details
+          {(form.startup_name || activeProfileTab === 'founding-team') && (
+            <button type="button" className="company-edit-button" onClick={() => {
+              if (activeProfileTab === 'founding-team') {
+                setFoundingTeamViewRequested((current) => current + 1)
+              } else {
+                setEditing(false)
+              }
+              setError('')
+              setSuccess('')
+            }}>
+              <Eye size={16} /> View {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'founding-team' ? 'Founding Team' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
             </button>
           )}
         </div>
@@ -1378,7 +1387,12 @@ function CompanyProfilePage({ user, token }) {
                     <Trash2 size={16} /> {deleting ? 'Deleting startup…' : 'Delete Startup'}
                   </button>
                 )}
-              </div>
+              {activeProfileTab === 'company' && !editing && (
+                <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true); setError(''); setSuccess('') }}>
+                  Next: Founding Team <ArrowRight size={16} />
+                </button>
+              )}
+            </div>
             ) : (
               <>
                 {profileCompleted && (
@@ -1397,7 +1411,7 @@ function CompanyProfilePage({ user, token }) {
       </div>
 
       <div hidden={activeProfileTab !== 'founding-team'}>
-        {foundingTeamTabOpened && <FoundingTeamTab token={token} />}
+        {foundingTeamTabOpened && <FoundingTeamTab token={token} viewRequest={foundingTeamViewRequested} onNext={() => setActiveProfileTab('need-innovation')} />}
       </div>
 
       {(activeProfileTab === 'company' || activeProfileTab === 'need-innovation' || activeProfileTab === 'innovation-showcase') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
