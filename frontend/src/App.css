@@ -2498,3 +2498,30 @@ main { flex: 1; }
   font-size: 11px;
   text-align: center;
 }
+
+
+/* Company identity logo upload and saved logo preview */
+.company-logo-preview {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid #e2e9ed;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+.company-saved-logo-wrap {
+  margin: 0 0 18px;
+}
+.company-saved-logo {
+  display: block;
+  width: 132px;
+  height: 132px;
+  padding: 9px;
+  border: 1px solid #e2e9ed;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
