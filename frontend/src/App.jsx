@@ -1101,7 +1101,8 @@ function CompanyProfilePage({ user, token }) {
 
                         </>}
 
-            {activeProfileTab === 'product-innovation' && <>\n<section className="company-form-card">
+            {activeProfileTab === 'product-innovation' && <>
+<section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><ClipboardList size={18} /></span>
                 <div>
