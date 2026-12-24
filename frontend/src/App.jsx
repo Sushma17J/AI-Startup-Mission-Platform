@@ -666,7 +666,7 @@ function createEmptyCompanyForm() {
 
 function companyFormFromApi(payload) {
   return {
-    startup_name: payload.profile_completed ? (payload.startup_name || '') : '',
+    startup_name: payload.startup_name || '',
     year_of_registration: payload.year_of_registration ?? '',
     about_company: payload.about_company || '',
     industry_sector: payload.industry_sector || '',
