@@ -66,6 +66,10 @@ class CompanyProfileUpdate(BaseModel):
     sdg_goals: list[int] = Field(default_factory=list, max_length=17)
     company_website: HttpUrl
     linkedin_url: HttpUrl
+    instagram_link: HttpUrl | None = None
+    twitter_link: HttpUrl | None = None
+    facebook_link: HttpUrl | None = None
+    youtube_link: HttpUrl | None = None
     social_media_link: HttpUrl | None = None
 
     contact_person_name: str = Field(..., min_length=2, max_length=255)
@@ -159,7 +163,7 @@ class CompanyProfileUpdate(BaseModel):
             raise ValueError("Selected problem descriptions cannot be empty")
         return cleaned
 
-    @field_validator("social_media_link", "demo_video_link", mode="before")
+    @field_validator("instagram_link", "twitter_link", "facebook_link", "youtube_link", "social_media_link", "demo_video_link", mode="before")
     @classmethod
     def empty_optional_url_to_none(cls, value):
         if isinstance(value, str) and not value.strip():
@@ -205,6 +209,10 @@ class CompanyProfileResponse(BaseModel):
     sdg_goals: list[int] = Field(default_factory=list)
     company_website: str | None = None
     linkedin_url: str | None = None
+    instagram_link: str | None = None
+    twitter_link: str | None = None
+    facebook_link: str | None = None
+    youtube_link: str | None = None
     social_media_link: str | None = None
     contact_person_name: str | None = None
     contact_email: str | None = None
