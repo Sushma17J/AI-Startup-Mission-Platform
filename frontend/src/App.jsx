@@ -719,6 +719,7 @@ function CompanyProfilePage({ user, token }) {
   const [success, setSuccess] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [activeProfileTab, setActiveProfileTab] = useState('company')
+  const [solutionProblemPickerOpen, setSolutionProblemPickerOpen] = useState(false)
   const [foundingTeamTabOpened, setFoundingTeamTabOpened] = useState(false)
   const [foundingTeamViewRequested, setFoundingTeamViewRequested] = useState(0)
 
@@ -1284,17 +1285,34 @@ function CompanyProfilePage({ user, token }) {
 
               <div className="company-field company-field-full">
                 <label>Which problem does your solution address? <span className="required-star">*</span></label>
-                <small className="company-helper-text">Select at least one problem. You can select more than one.</small>
                 {problemOptions.length ? (
-                  <div className="company-problem-options">
-                    {problemOptions.map((problem, index) => (
-                      <label className="company-problem-option" key={`${index}-${problem}`}>
-                        <input type="checkbox" checked={form.solution_addressed_problems.includes(problem)} onChange={(event) => toggleSolutionProblem(problem, event.target.checked)} />
-                        <span>{index === 0 && problem === form.main_problem.trim() ? 'Main problem' : `Secondary problem ${form.secondary_problems.map((item) => item.trim()).filter(Boolean).indexOf(problem) + 1}`}</span>
-                        <strong>{problem}</strong>
-                      </label>
-                    ))}
-                  </div>
+                  <>
+                    <button
+                      type="button"
+                      className="solution-problem-picker-trigger"
+                      onClick={() => setSolutionProblemPickerOpen((open) => !open)}
+                      aria-expanded={solutionProblemPickerOpen}
+                    >
+                      {solutionProblemPickerOpen ? 'Close problem list' : 'Select problems'}
+                      <span>{form.solution_addressed_problems.length} selected</span>
+                    </button>
+                    {solutionProblemPickerOpen && (
+                      <div className="company-problem-options">
+                        {problemOptions.map((problem, index) => (
+                          <label className="company-problem-option" key={`${index}-${problem}`}>
+                            <input type="checkbox" checked={form.solution_addressed_problems.includes(problem)} onChange={(event) => toggleSolutionProblem(problem, event.target.checked)} />
+                            <span>{index === 0 && problem === form.main_problem.trim() ? 'Main problem' : `Secondary problem ${form.secondary_problems.map((item) => item.trim()).filter(Boolean).indexOf(problem) + 1}`}</span>
+                            <strong>{problem}</strong>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    <div className="solution-selected-problems">
+                      {form.solution_addressed_problems.length ? form.solution_addressed_problems.map((problem) => (
+                        <div className="solution-selected-problem" key={problem}>{problem}</div>
+                      )) : <small className="company-helper-text">No problems selected yet.</small>}
+                    </div>
+                  </>
                 ) : (
                   <div className="company-empty-problems">Add your main and secondary problems first. They will appear here.</div>
                 )}
