@@ -410,7 +410,7 @@ export default function StartupPitchPage({ token }) {
       const totalUtilisation = form.fund_utilisation.reduce((total, item) => total + Number(item.percentage || 0), 0)
       if (Math.abs(totalUtilisation - 100) > 0.001) return 'Fund utilisation percentages must add up to exactly 100%.'
     }
-    if (activeTab === 'business-canvas' && BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').split(/\\r?\\n/).some((entry) => entry.trim()))) {
+    if (activeTab === 'business-canvas' && BUSINESS_CANVAS_BLOCKS.some((block) => !String(form.business_model_canvas?.[block.id] || '').split(/\r?\n/).some((entry) => entry.trim()))) {
       return 'Complete all nine Business Model Canvas blocks.'
     }
     if (activeTab === 'documents') {
@@ -450,7 +450,7 @@ export default function StartupPitchPage({ token }) {
       if (activeTab === 'business-canvas') {
         payload.business_model_canvas = Object.fromEntries(BUSINESS_CANVAS_BLOCKS.map((block) => [
           block.id,
-          String(form.business_model_canvas[block.id] || '').split(/\\r?\\n/).map((entry) => entry.trim()).filter(Boolean),
+          String(form.business_model_canvas[block.id] || '').split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean),
         ]))
       }
       const response = await fetch(API_BASE_URL + '/api/startup-pitch/section/' + activeTab, {
