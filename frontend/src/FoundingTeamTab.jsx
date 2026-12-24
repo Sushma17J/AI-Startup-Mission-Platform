@@ -165,7 +165,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
           setForm(loadedForm)
           setSavedForm(loadedForm)
           setProfileCompleted(Boolean(payload.profile_completed))
-          setEditing(!payload.profile_completed)
+          setEditing(true)
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -409,7 +409,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
       setForm(updatedForm)
       setSavedForm(updatedForm)
       setProfileCompleted(Boolean(payload.profile_completed))
-      setEditing(false)
+      setEditing(true)
       setSuccess('Founding team details saved successfully.')
     } catch (saveError) {
       setError(saveError.message || 'Unable to save the founding team.')
