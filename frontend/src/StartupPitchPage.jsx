@@ -81,7 +81,7 @@ const EMPTY_PITCH = {
   customer_details: '',
   scaling_strategy: '',
   mentors_not_applicable: false,
-  mentors: [{ name: '', designation: '', association: '' }],
+  mentors: [{ name: '', designation: '', association: '', mentor_type: '' }],
   current_stage: '',
   gtm_strategy: '',
   solution_description: '',
@@ -371,7 +371,7 @@ export default function StartupPitchPage({ token }) {
     if (requiredText.some((field) => !String(form[field] || '').trim())) {
       return 'Complete all compulsory fields in Overview, Market, Current Stage and Innovation.'
     }
-    if (!form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim()))) {
+    if (!form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim() || !item.mentor_type))) {
       return 'Add mentor details or select Not applicable yet.'
     }
     if (!form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.difference.trim()))) {
@@ -650,22 +650,23 @@ export default function StartupPitchPage({ token }) {
                       <div><h2>Mentors & Advisors</h2><p>Add mentors, advisors and their associations.</p></div>
                     </div>
                     {!form.mentors_not_applicable && editing && (
-                      <button className="company-add-button" type="button" onClick={() => addRow('mentors', { name: '', designation: '', association: '' })}><Plus size={16} /> Add Mentor</button>
+                      <button className="company-add-button" type="button" onClick={() => addRow('mentors', { name: '', designation: '', association: '', mentor_type: '' })}><Plus size={16} /> Add Mentor</button>
                     )}
                   </div>
                   <label className="pitch-na-toggle">
-                    <input type="checkbox" checked={form.mentors_not_applicable} onChange={(event) => toggleNotApplicable('mentors_not_applicable', 'mentors', event.target.checked, { name: '', designation: '', association: '' })} />
+                    <input type="checkbox" checked={form.mentors_not_applicable} onChange={(event) => toggleNotApplicable('mentors_not_applicable', 'mentors', event.target.checked, { name: '', designation: '', association: '', mentor_type: '' })} />
                     <span>Not applicable yet — we do not have mentors or advisors.</span>
                   </label>
                   {!form.mentors_not_applicable && (
                     <div className="pitch-repeat-list">
                       {form.mentors.map((item, index) => (
                         <article className="pitch-repeat-card" key={'mentor-' + index}>
-                          <div className="pitch-repeat-title"><strong>Mentor / Advisor {index + 1}</strong>{editing && form.mentors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('mentors', index, { name: '', designation: '', association: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-repeat-title"><strong>Mentor / Advisor {index + 1}</strong>{editing && form.mentors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('mentors', index, { name: '', designation: '', association: '', mentor_type: '' })}><Trash2 size={15} /> Remove</button>}</div>
                           <div className="pitch-fields-grid">
                             <div className="pitch-field"><label>Name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('mentors', index, 'name', event.target.value)} required /></div>
                             <div className="pitch-field"><label>Designation <span className="required-star">*</span></label><input value={item.designation} onChange={(event) => updateRow('mentors', index, 'designation', event.target.value)} required /></div>
-                            <div className="pitch-field pitch-field-full"><label>Association / Organisation <span className="required-star">*</span></label><input value={item.association} onChange={(event) => updateRow('mentors', index, 'association', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Association / Organisation <span className="required-star">*</span></label><input value={item.association} onChange={(event) => updateRow('mentors', index, 'association', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Mentor Type <span className="required-star">*</span></label><select value={item.mentor_type || ''} onChange={(event) => updateRow('mentors', index, 'mentor_type', event.target.value)} required><option value="">Select mentor type</option><option value="Product">Product</option><option value="Service">Service</option><option value="Both">Both</option></select></div>
                           </div>
                         </article>
                       ))}
