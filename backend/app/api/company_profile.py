@@ -74,6 +74,7 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         contact_email=profile.contact_email,
         contact_phone=profile.contact_phone,
         main_problem=profile.main_problem,
+        ideal_customer_profile=profile.ideal_customer_profile,
         secondary_problems=secondary_problems,
         solution_addressed_problems=solution_addressed_problems,
         solution_brief=profile.solution_brief,
@@ -146,6 +147,7 @@ def update_company_profile(
     profile.contact_phone = payload.contact_phone
 
     profile.main_problem = payload.main_problem
+    profile.ideal_customer_profile = payload.ideal_customer_profile
     profile.secondary_problems = payload.secondary_problems
     profile.solution_addressed_problems = payload.solution_addressed_problems
     profile.solution_brief = payload.solution_brief
