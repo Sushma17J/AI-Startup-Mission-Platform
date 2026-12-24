@@ -76,8 +76,26 @@ class TeamMemberResponse(TeamMemberDetails):
     gender: GenderChoice | None = None
 
 
-class AdditionalTeamMember(TeamMemberDetails):
-    """Full profile for an employee or additional team member."""
+class AdditionalTeamMember(BaseModel):
+    """Backward-compatible response model for saved team-member profiles."""
+    name: str = Field(..., min_length=2, max_length=255)
+    one_liner: str = Field(default="", max_length=180)
+    gender: GenderChoice | None = None
+    years_of_experience: int = Field(default=0, ge=0, le=80)
+    email: EmailStr | None = None
+    phone: str = Field(default="", max_length=30)
+    linkedin_url: HttpUrl | None = None
+    website_url: HttpUrl | None = None
+    education: str = Field(default="", max_length=2000)
+    certifications: str = Field(default="", max_length=3000)
+    experience: str = Field(default="", max_length=4000)
+    company_work: str = Field(default="", max_length=4000)
+    key_roles: str = Field(default="", max_length=3000)
+    photo_url: str = Field(default="", max_length=500)
+
+
+class AdditionalTeamMemberUpdate(TeamMemberDetails):
+    """Validated full profile required when saving an additional team member."""
 
 
 class TeamExperienceCard(BaseModel):
@@ -138,7 +156,7 @@ class TeamOpening(BaseModel):
 class FoundingTeamUpdate(BaseModel):
     founder_details: TeamMemberDetails
     co_founders: list[TeamMemberDetails] = Field(..., min_length=1, max_length=20)
-    team_members: list[AdditionalTeamMember] = Field(default_factory=list, max_length=500)
+    team_members: list[AdditionalTeamMemberUpdate] = Field(default_factory=list, max_length=500)
     intern_total_count: int = Field(..., ge=0, le=100000)
     experience_cards: list[TeamExperienceCard] = Field(default_factory=list, max_length=30)
 
