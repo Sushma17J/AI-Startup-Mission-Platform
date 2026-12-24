@@ -688,7 +688,7 @@ function companyFormFromApi(payload) {
     solution_brief: payload.solution_brief || '',
     impact_of_solution: payload.impact_of_solution || '',
     solution_type: payload.solution_type || '',
-    services: payload.services?.length ? payload.services : [createEmptyService()],
+    services: payload.services?.length ? payload.services.map((item) => ({ ...createEmptyService(), ...item, price_amount: item.price_amount ?? '', pricing_details: item.pricing_details ?? '', currency: item.currency || 'INR' })) : [createEmptyService()],
     products: payload.products?.length ? payload.products : (payload.technology_stack || payload.apis_integrations || payload.product_domain || payload.interface_details ? [{ name: payload.product_domain || '', description: payload.interface_details || '', technology_stack: payload.technology_stack || '', apis_integrations: payload.apis_integrations || '', product_domain: payload.product_domain || '', interface_details: payload.interface_details || '' }] : [createEmptyProduct()]),
     technology_stack: payload.technology_stack || '',
     apis_integrations: payload.apis_integrations || '',
@@ -868,7 +868,7 @@ function CompanyProfilePage({ user, token }) {
     }
 
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
-    const cleanServices = form.services.map((item) => ({ ...item, name: item.name.trim(), description: item.description.trim(), price_amount: item.price_amount.trim(), currency: (item.currency || 'INR').trim().toUpperCase(), pricing_details: item.pricing_details.trim() })).filter((item) => item.name || item.description || item.pricing_type)
+    const cleanServices = form.services.map((item) => ({ ...item, name: (item.name || '').trim(), description: (item.description || '').trim(), price_amount: (item.price_amount || '').trim(), currency: (item.currency || 'INR').trim().toUpperCase(), pricing_details: (item.pricing_details || '').trim() })).filter((item) => item.name || item.description || item.pricing_type)
     const cleanProducts = form.products.map((item) => ({ ...item, name: item.name.trim(), description: item.description.trim(), technology_stack: item.technology_stack.trim(), apis_integrations: item.apis_integrations.trim(), product_domain: item.product_domain.trim(), interface_details: item.interface_details.trim() })).filter((item) => item.name || item.description || item.technology_stack || item.product_domain)
     if (!form.startup_name.trim() || !form.industry_sector.trim() || !form.business_model.trim()
       || !form.year_of_registration || !form.about_company.trim()
