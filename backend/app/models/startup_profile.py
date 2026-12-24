@@ -11,6 +11,7 @@ from sqlalchemy import (
     Uuid,
     func
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -74,8 +75,8 @@ class StartupProfile(Base):
     solution_brief: Mapped[str | None] = mapped_column(Text, nullable=True)
     impact_of_solution: Mapped[str | None] = mapped_column(Text, nullable=True)
     solution_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
-    services: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
-    products: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    services: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
+    products: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
 
     # Legacy technology and product details retained for existing profile compatibility
     technology_stack: Mapped[str | None] = mapped_column(Text, nullable=True)
