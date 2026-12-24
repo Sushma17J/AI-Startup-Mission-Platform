@@ -135,7 +135,7 @@ function FoundingTeamPhoto({ photoUrl, token, title, previewUrl }) {
     : <div className="founding-photo-placeholder"><UserRound size={34} /></div>
 }
 
-export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDeleteProfile }) {
+export default function FoundingTeamTab({ token, viewRequest = 0, onViewProfile, onReturn, onDeleteProfile }) {
   const [form, setForm] = useState(() => createEmptyFoundingTeamForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyFoundingTeamForm())
   const [loading, setLoading] = useState(true)
@@ -601,7 +601,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
             <CheckCircle2 size={15} /> {profileCompleted ? 'Team details completed' : 'Team details required'}
           </span>
           {editing && !loading && !loadFailed && (
-            <button className="company-cancel-button" type="button" onClick={() => { setForm(savedForm); setEditing(false); setError(''); setSuccess('') }}>
+            <button className="company-cancel-button" type="button" onClick={onViewProfile}>
               <Eye size={16} /> View Founding Team
             </button>
           )}
