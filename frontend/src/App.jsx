@@ -706,7 +706,33 @@ function companyFormFromApi(payload) {
   }
 }
 
-function CompanyProfileView({ form, onEdit, onDelete, deleting, onReturn }) {
+function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn }) {
+  const [teamData, setTeamData] = useState(null)
+  const [teamLoading, setTeamLoading] = useState(true)
+  const [teamError, setTeamError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadTeamDetails() {
+      setTeamLoading(true)
+      setTeamError('')
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/founding-team/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(getErrorMessage(payload))
+        if (!cancelled) setTeamData(payload)
+      } catch (requestError) {
+        if (!cancelled) setTeamError(requestError.message || 'Unable to load founding team details.')
+      } finally {
+        if (!cancelled) setTeamLoading(false)
+      }
+    }
+    loadTeamDetails()
+    return () => { cancelled = true }
+  }, [token])
+
   const display = (value) => {
     if (Array.isArray(value)) return value.length ? value.filter(Boolean).join(', ') : 'Not provided'
     return value === null || value === undefined || String(value).trim() === '' ? 'Not provided' : String(value)
@@ -751,6 +777,73 @@ function CompanyProfileView({ form, onEdit, onDelete, deleting, onReturn }) {
           ['Contact person', form.contact_person_name], ['Contact email', form.contact_email],
           ['Contact phone', form.contact_phone],
         ])}
+      </section>
+      <section className="company-form-card company-saved-team-section">
+        <h2>Founding Team</h2>
+        {teamLoading ? (
+          <p>Loading founding team details…</p>
+        ) : teamError ? (
+          <p>{teamError}</p>
+        ) : (
+          <>
+            <div className="company-saved-grid">
+              <div className="company-saved-item">
+                <span>Total interns</span>
+                <p>{display(teamData?.intern_total_count)}</p>
+              </div>
+              <div className="company-saved-item">
+                <span>Total team members</span>
+                <p>{display(teamData?.total_team_members)}</p>
+              </div>
+            </div>
+            {teamData?.founder_details && (
+              <div className="company-saved-subcard">
+                <h3>Founder Details</h3>
+                {fields([
+                  ['Name', teamData.founder_details.name], ['Introduction', teamData.founder_details.one_liner],
+                  ['Gender', teamData.founder_details.gender], ['Years of experience', teamData.founder_details.years_of_experience],
+                  ['Email', teamData.founder_details.email], ['Phone', teamData.founder_details.phone],
+                  ['LinkedIn', teamData.founder_details.linkedin_url], ['Website / portfolio', teamData.founder_details.website_url],
+                  ['Education', teamData.founder_details.education], ['Certifications', teamData.founder_details.certifications],
+                  ['Professional experience', teamData.founder_details.experience],
+                  ['Company work / contributions', teamData.founder_details.company_work],
+                  ['Key roles and responsibilities', teamData.founder_details.key_roles],
+                ])}
+              </div>
+            )}
+            {(teamData?.co_founders || []).map((member, index) => (
+              <div className="company-saved-subcard" key={member.email || index}>
+                <h3>Co-founder {index + 1}: {display(member.name)}</h3>
+                {fields([
+                  ['Introduction', member.one_liner], ['Gender', member.gender],
+                  ['Years of experience', member.years_of_experience], ['Email', member.email],
+                  ['Phone', member.phone], ['LinkedIn', member.linkedin_url],
+                  ['Website / portfolio', member.website_url], ['Education', member.education],
+                  ['Certifications', member.certifications], ['Professional experience', member.experience],
+                  ['Company work / contributions', member.company_work],
+                  ['Key roles and responsibilities', member.key_roles],
+                ])}
+              </div>
+            ))}
+            {(teamData?.team_members || []).map((member, index) => (
+              <div className="company-saved-subcard" key={member.email || index}>
+                <h3>Team Member {index + 1}: {display(member.name)}</h3>
+                {fields([
+                  ['Introduction', member.one_liner], ['Gender', member.gender],
+                  ['Years of experience', member.years_of_experience], ['Email', member.email],
+                  ['Phone', member.phone], ['LinkedIn', member.linkedin_url],
+                  ['Website / portfolio', member.website_url], ['Education', member.education],
+                  ['Certifications', member.certifications], ['Professional experience', member.experience],
+                  ['Company work / contributions', member.company_work],
+                  ['Key roles and responsibilities', member.key_roles],
+                ])}
+              </div>
+            ))}
+            {!teamData?.founder_details && !(teamData?.co_founders || []).length && !(teamData?.team_members || []).length && (
+              <p>Founding team details have not been added yet.</p>
+            )}
+          </>
+        )}
       </section>
       <section className="company-form-card">
         <h2>Problem addressed</h2>
@@ -1132,7 +1225,7 @@ function CompanyProfilePage({ user, token }) {
   const fieldDisabled = !editing
 
   if (viewingProfile) {
-    return <CompanyProfileView form={savedForm} onEdit={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} onDelete={handleDeleteStartup} deleting={deleting} onReturn={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} />
+    return <CompanyProfileView form={savedForm} token={token} onEdit={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} onDelete={handleDeleteStartup} deleting={deleting} onReturn={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} />
   }
 
   return (
