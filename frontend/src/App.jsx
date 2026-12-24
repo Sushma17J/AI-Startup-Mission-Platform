@@ -706,6 +706,109 @@ function companyFormFromApi(payload) {
   }
 }
 
+function CompanyProfileView({ form, onEdit, onDelete, deleting }) {
+  const display = (value) => {
+    if (Array.isArray(value)) return value.length ? value.filter(Boolean).join(', ') : 'Not provided'
+    return value === null || value === undefined || String(value).trim() === '' ? 'Not provided' : String(value)
+  }
+  const fields = (items) => (
+    <div className="company-saved-grid">
+      {items.map(([label, value]) => (
+        <div className="company-saved-item" key={label}>
+          <span>{label}</span>
+          <p>{display(value)}</p>
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <main className="dashboard-page company-profile-page company-saved-view">
+      <div className="company-saved-heading">
+        <span className="eyebrow">SAVED INFORMATION</span>
+        <h1>{display(form.startup_name)}</h1>
+        <p>{display(form.industry_sector)} · {display(form.business_model)}</p>
+      </div>
+      <section className="company-form-card">
+        <h2>Company information</h2>
+        {fields([
+          ['Startup name', form.startup_name], ['Year of registration', form.year_of_registration],
+          ['Brief about company', form.about_company], ['Industry sector', form.industry_sector],
+          ['Business model', form.business_model], ['Vision', form.vision], ['Mission', form.mission],
+          ['Company goals', form.company_goals], ['SDG goals', form.sdg_goals],
+        ])}
+      </section>
+      <section className="company-form-card">
+        <h2>Website and social media</h2>
+        {fields([
+          ['Website', form.company_website], ['LinkedIn', form.linkedin_url],
+          ['Instagram', form.instagram_link], ['Facebook', form.facebook_link],
+          ['YouTube', form.youtube_link], ['X (Twitter)', form.twitter_link],
+        ])}
+      </section>
+      <section className="company-form-card">
+        <h2>Contact information</h2>
+        {fields([
+          ['Contact person', form.contact_person_name], ['Contact email', form.contact_email],
+          ['Contact phone', form.contact_phone],
+        ])}
+      </section>
+      <section className="company-form-card">
+        <h2>Problem addressed</h2>
+        {fields([
+          ['Main problem', form.main_problem], ['Ideal customer profile', form.ideal_customer_profile],
+          ['Secondary problems', form.secondary_problems],
+        ])}
+      </section>
+      <section className="company-form-card">
+        <h2>Solution details</h2>
+        {fields([
+          ['Problems addressed by solution', form.solution_addressed_problems],
+          ['Detailed solution', form.solution_brief], ['Impact of solution', form.impact_of_solution],
+          ['Type of solution', form.solution_type],
+        ])}
+        {form.services?.some((item) => item.name || item.description) && (
+          <>
+            <h3>Services</h3>
+            {form.services.filter((item) => item.name || item.description).map((item, index) => (
+              <div className="company-saved-subcard" key={index}>
+                <h4>Service {index + 1}: {display(item.name)}</h4>
+                {fields([['Description', item.description], ['Pricing type', item.pricing_type], ['Amount', item.price_amount], ['Pricing details', item.pricing_details]])}
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+      <section className="company-form-card">
+        <h2>Technology and product details</h2>
+        {form.products?.some((item) => item.name || item.description || item.technology_stack) ? form.products.filter((item) => item.name || item.description || item.technology_stack).map((item, index) => (
+          <div className="company-saved-subcard" key={index}>
+            <h3>Product {index + 1}: {display(item.name)}</h3>
+            {fields([
+              ['Product description', item.description], ['Product domain', item.product_domain],
+              ['Technology stack', item.technology_stack], ['APIs / integrations', item.apis_integrations],
+              ['Interface / product experience', item.interface_details],
+            ])}
+          </div>
+        )) : fields([
+          ['Technology stack', form.technology_stack], ['APIs / integrations', form.apis_integrations],
+          ['Product domain', form.product_domain], ['Interface details', form.interface_details],
+        ])}
+      </section>
+      <section className="company-form-card">
+        <h2>References and customer validation</h2>
+        {fields([
+          ['Customer feedback', form.customer_feedback], ['Demo / presentation video', form.demo_video_link],
+          ['Supporting links', form.supporting_links],
+        ])}
+      </section>
+      <div className="company-profile-view-actions company-saved-view-actions">
+        <button className="button-primary company-edit-button" type="button" onClick={onEdit}><Pencil size={16} /> Edit Profile</button>
+        <button className="company-delete-startup-button" type="button" onClick={onDelete} disabled={deleting}><Trash2 size={16} /> {deleting ? 'Deleting profile…' : 'Delete Profile'}</button>
+      </div>
+    </main>
+  )
+}
+
 function CompanyProfilePage({ user, token }) {
   const [form, setForm] = useState(() => createEmptyCompanyForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyCompanyForm())
@@ -714,6 +817,7 @@ function CompanyProfilePage({ user, token }) {
   const [reloadCount, setReloadCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(true)
+  const [viewingProfile, setViewingProfile] = useState(false)
   const [profileCompleted, setProfileCompleted] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -1024,6 +1128,10 @@ function CompanyProfilePage({ user, token }) {
 
   const fieldDisabled = !editing
 
+  if (viewingProfile) {
+    return <CompanyProfileView form={savedForm} onEdit={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} onDelete={handleDeleteStartup} deleting={deleting} />
+  }
+
   return (
     <main className="dashboard-page company-profile-page">
       <div className="company-profile-topline">
@@ -1037,7 +1145,7 @@ function CompanyProfilePage({ user, token }) {
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
           {activeProfileTab !== 'founding-team' && editing && (
-            <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setForm(savedForm); setError(''); setSuccess('') }} disabled={saving}>
+            <button className="company-cancel-button" type="button" onClick={() => { setForm(savedForm); setEditing(false); setViewingProfile(true); setError(''); setSuccess('') }} disabled={saving}>
               <Eye size={16} /> View Profile
             </button>
           )}
