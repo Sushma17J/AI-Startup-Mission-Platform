@@ -26,6 +26,17 @@ def require_startup_user(user: User) -> None:
 def make_company_profile_response(profile: StartupProfile, user: User) -> CompanyProfileResponse:
     secondary_problems = profile.secondary_problems or []
     solution_addressed_problems = profile.solution_addressed_problems or []
+    services = profile.services or []
+    products = profile.products or []
+    if not products and any((profile.technology_stack, profile.apis_integrations, profile.product_domain, profile.interface_details)):
+        products = [{
+            "name": profile.product_domain or "Existing product",
+            "description": profile.interface_details or "Existing product details",
+            "technology_stack": profile.technology_stack or "Legacy technology details",
+            "apis_integrations": profile.apis_integrations or "Not applicable",
+            "product_domain": profile.product_domain or "General",
+            "interface_details": profile.interface_details or "Existing product experience"
+        }]
 
     required_values = [
         profile.startup_name,
@@ -44,15 +55,14 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         profile.main_problem,
         profile.solution_brief,
         profile.impact_of_solution,
-        profile.solution_type,
-        profile.technology_stack,
-        profile.apis_integrations,
-        profile.product_domain,
-        profile.interface_details
+        profile.solution_type
     ]
+    services_complete = profile.solution_type not in {"Service", "Both"} or bool(services)
+    products_complete = profile.solution_type not in {"Product", "Both"} or bool(products)
     profile_completed = (
         all(value is not None and str(value).strip() for value in required_values)
-        and len(secondary_problems) >= 1
+        and services_complete
+        and products_complete
         and len(solution_addressed_problems) >= 1
     )
 
@@ -80,6 +90,8 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         solution_brief=profile.solution_brief,
         impact_of_solution=profile.impact_of_solution,
         solution_type=profile.solution_type,
+        services=services,
+        products=products,
         technology_stack=profile.technology_stack,
         apis_integrations=profile.apis_integrations,
         product_domain=profile.product_domain,
@@ -153,11 +165,14 @@ def update_company_profile(
     profile.solution_brief = payload.solution_brief
     profile.impact_of_solution = payload.impact_of_solution
     profile.solution_type = payload.solution_type
+    profile.services = [item.model_dump() for item in payload.services]
+    profile.products = [item.model_dump() for item in payload.products]
 
-    profile.technology_stack = payload.technology_stack
-    profile.apis_integrations = payload.apis_integrations
-    profile.product_domain = payload.product_domain
-    profile.interface_details = payload.interface_details
+    first_product = payload.products[0] if payload.products else None
+    profile.technology_stack = first_product.technology_stack if first_product else None
+    profile.apis_integrations = first_product.apis_integrations if first_product else None
+    profile.product_domain = first_product.product_domain if first_product else None
+    profile.interface_details = first_product.interface_details if first_product else None
 
     profile.customer_feedback = payload.customer_feedback
     profile.demo_video_link = str(payload.demo_video_link) if payload.demo_video_link else None
