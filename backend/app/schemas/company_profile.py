@@ -234,3 +234,51 @@ class CompanyProfileResponse(BaseModel):
     demo_video_link: str | None = None
     supporting_links: str | None = None
     profile_completed: bool = False
+
+
+class CompanyProfileSectionUpdate(BaseModel):
+    """Partial update payload used to save one Company Profile tab at a time."""
+    startup_name: str | None = None
+    year_of_registration: int | None = None
+    about_company: str | None = None
+    industry_sector: str | None = None
+    business_model: str | None = None
+    vision: str | None = None
+    mission: str | None = None
+    company_goals: str | None = None
+    sdg_goals: list[int] | None = None
+    company_website: HttpUrl | None = None
+    linkedin_url: HttpUrl | None = None
+    instagram_link: HttpUrl | None = None
+    twitter_link: HttpUrl | None = None
+    facebook_link: HttpUrl | None = None
+    youtube_link: HttpUrl | None = None
+    contact_person_name: str | None = None
+    contact_email: EmailStr | None = None
+    contact_phone: str | None = None
+    main_problem: str | None = None
+    ideal_customer_profile: str | None = None
+    secondary_problems: list[str] | None = None
+    solution_addressed_problems: list[str] | None = None
+    solution_brief: str | None = None
+    impact_of_solution: str | None = None
+    solution_type: Literal["Service", "Product", "Both"] | None = None
+    services: list[ServiceDetails] | None = None
+    products: list[ProductDetails] | None = None
+    customer_feedback: str | None = None
+    demo_video_link: HttpUrl | None = None
+    supporting_links: str | None = None
+
+    @field_validator("instagram_link", "twitter_link", "facebook_link", "youtube_link", "demo_video_link", mode="before")
+    @classmethod
+    def empty_optional_section_url_to_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("ideal_customer_profile", "customer_feedback", "supporting_links", mode="before")
+    @classmethod
+    def empty_optional_section_text_to_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
