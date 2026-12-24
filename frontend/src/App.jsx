@@ -643,6 +643,7 @@ function createEmptyCompanyForm() {
     contact_email: '',
     contact_phone: '',
     main_problem: '',
+    ideal_customer_profile: '',
     secondary_problems: [''],
     solution_addressed_problems: [],
     solution_brief: '',
@@ -676,6 +677,7 @@ function companyFormFromApi(payload) {
     contact_email: payload.contact_email || '',
     contact_phone: payload.contact_phone || '',
     main_problem: payload.main_problem || '',
+    ideal_customer_profile: payload.ideal_customer_profile || '',
     secondary_problems: payload.secondary_problems?.length ? payload.secondary_problems : [''],
     solution_addressed_problems: payload.solution_addressed_problems || [],
     solution_brief: payload.solution_brief || '',
@@ -888,6 +890,7 @@ function CompanyProfilePage({ user, token }) {
         contact_email: form.contact_email.trim().toLowerCase(),
         contact_phone: form.contact_phone.trim(),
         main_problem: form.main_problem.trim(),
+        ideal_customer_profile: form.ideal_customer_profile.trim() || null,
         secondary_problems: secondaryProblems,
         solution_addressed_problems: form.solution_addressed_problems,
         solution_brief: form.solution_brief.trim(),
@@ -951,11 +954,11 @@ function CompanyProfilePage({ user, token }) {
         <button type="button" role="tab" aria-selected={activeProfileTab === 'company'} className={activeProfileTab === 'company' ? 'active' : ''} onClick={() => setActiveProfileTab('company')}>
           <Building2 size={17} /> Company Details
         </button>
-        <button type="button" role="tab" aria-selected={activeProfileTab === 'product-innovation'} className={activeProfileTab === 'product-innovation' ? 'active' : ''} onClick={() => setActiveProfileTab('product-innovation')}>
-          <Sparkles size={17} /> Product &amp; Innovation
-        </button>
         <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true) }}>
           <UserRound size={17} /> Founding Team
+        </button>
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'product-innovation'} className={activeProfileTab === 'product-innovation' ? 'active' : ''} onClick={() => setActiveProfileTab('product-innovation')}>
+          <Sparkles size={17} /> Product &amp; Innovation
         </button>
       </div>
 
@@ -1114,6 +1117,12 @@ function CompanyProfilePage({ user, token }) {
               <div className="company-field company-field-full company-problem-main">
                 <label htmlFor="main_problem">Main problem <span className="required-star">*</span></label>
                 <textarea id="main_problem" value={form.main_problem} onChange={(event) => updateField('main_problem', event.target.value)} placeholder="Describe the main problem your target users or customers face." rows={4} maxLength={5000} required />
+              </div>
+
+              <div className="company-field company-field-full">
+                <label htmlFor="ideal_customer_profile">Ideal Customer Profile</label>
+                <textarea id="ideal_customer_profile" value={form.ideal_customer_profile} onChange={(event) => updateField('ideal_customer_profile', event.target.value)} placeholder="Describe who is most likely to need or benefit from your solution, such as customer groups, industries, age groups, locations or specific user needs." rows={3} maxLength={5000} />
+                <small className="company-helper-text">Identify your primary target customers or users and explain who experiences the problem most.</small>
               </div>
 
               <div className="company-secondary-heading">
