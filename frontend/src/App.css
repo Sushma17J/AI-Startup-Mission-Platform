@@ -2444,3 +2444,27 @@ main { flex: 1; }
 .founding-team-return-actions {
   justify-content: flex-start !important;
 }
+
+
+.company-saved-view-footer,
+.founding-team-view-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0 12px;
+}
+.company-saved-return-button {
+  margin-left: auto;
+}
+@media (max-width: 700px) {
+  .company-saved-view-footer,
+  .founding-team-view-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .company-saved-return-button {
+    margin-left: 0;
+  }
+}
