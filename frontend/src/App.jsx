@@ -844,7 +844,11 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
                 <div className="company-saved-team-person-heading"><SavedFoundingTeamPhoto photoUrl={teamData.founder_details.photo_url} token={token} label="Founder" /><h3>Founder Details</h3></div>
                 {fields([
                   ['Name', teamData.founder_details.name], ['Introduction', teamData.founder_details.one_liner],
-                  ['Gender', teamData.founder_details.gender], ['Years of experience', teamData.founder_details.years_of_experience],
+                  ['Gender', teamData.founder_details.gender],
+                  ['State', teamData.founder_details.state], ['District', teamData.founder_details.district],
+                  ['Category', teamData.founder_details.category],
+                  ['Shareholding in company (%)', teamData.founder_details.shareholding_percentage],
+                  ['Years of experience', teamData.founder_details.years_of_experience],
                   ['Email', teamData.founder_details.email], ['Phone', teamData.founder_details.phone],
                   ['LinkedIn', teamData.founder_details.linkedin_url], ['Website / portfolio', teamData.founder_details.website_url],
                   ['Education', teamData.founder_details.education], ['Certifications', teamData.founder_details.certifications],
@@ -859,6 +863,8 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
                 <div className="company-saved-team-person-heading"><SavedFoundingTeamPhoto photoUrl={member.photo_url} token={token} label="Co-founder" /><h3>Co-founder {index + 1}: {display(member.name)}</h3></div>
                 {fields([
                   ['Introduction', member.one_liner], ['Gender', member.gender],
+                  ['State', member.state], ['District', member.district], ['Category', member.category],
+                  ['Shareholding in company (%)', member.shareholding_percentage],
                   ['Years of experience', member.years_of_experience], ['Email', member.email],
                   ['Phone', member.phone], ['LinkedIn', member.linkedin_url],
                   ['Website / portfolio', member.website_url], ['Education', member.education],
