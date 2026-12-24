@@ -1275,7 +1275,7 @@ function CompanyProfilePage({ user, token }) {
           </span>
           {activeProfileTab !== 'founding-team' && editing && (
             <button className="company-cancel-button" type="button" onClick={() => { setForm(savedForm); setEditing(false); setViewingProfile(true); setError(''); setSuccess('') }} disabled={saving}>
-              <Eye size={16} /> View Profile
+              <Eye size={16} /> {activeProfileTab === 'company' ? 'View Company Details' : activeProfileTab === 'need-innovation' ? 'View Need & Innovation' : 'View Innovation Showcase'}
             </button>
           )}
         </div>
