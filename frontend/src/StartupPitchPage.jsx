@@ -97,6 +97,10 @@ const EMPTY_PITCH = {
   revenues: [{ financial_year: '', amount: '', description: '' }],
   investors_not_applicable: false,
   investors: [{ name: '', invested_amount: '', investment_year: '' }],
+  current_investor_equity_ratio: '',
+  current_investor_fund_ask: '',
+  current_investor_valuation: '',
+  current_investor_equity_ready_to_dilute: '',
   company_pitch_video_url: '',
   elevator_pitch_video_url: '',
   quick_pitch_video_url: '',
@@ -136,6 +140,10 @@ function pitchFromApi(payload) {
     achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
     revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
     investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
+    current_investor_equity_ratio: payload.current_investor_equity_ratio ?? '',
+    current_investor_fund_ask: payload.current_investor_fund_ask ?? '',
+    current_investor_valuation: payload.current_investor_valuation ?? '',
+    current_investor_equity_ready_to_dilute: payload.current_investor_equity_ready_to_dilute ?? '',
     funding_amount: payload.funding_amount ?? '',
     company_valuation: payload.company_valuation ?? '',
     equity_offered_percent: payload.equity_offered_percent ?? '',
@@ -454,6 +462,9 @@ export default function StartupPitchPage({ token }) {
     try {
       const payload = {
         ...form,
+        current_investor_equity_ratio: form.current_investor_equity_ratio === '' ? null : Number(form.current_investor_equity_ratio),
+        current_investor_valuation: form.current_investor_valuation === '' ? null : Number(form.current_investor_valuation),
+        current_investor_equity_ready_to_dilute: form.current_investor_equity_ready_to_dilute === '' ? null : Number(form.current_investor_equity_ready_to_dilute),
         funding_amount: form.funding_not_applicable ? null : Number(form.funding_amount),
         company_valuation: form.funding_not_applicable ? null : Number(form.company_valuation),
         equity_offered_percent: form.funding_not_applicable ? null : Number(form.equity_offered_percent),
@@ -833,6 +844,24 @@ export default function StartupPitchPage({ token }) {
                       ))}
                     </div>
                   )}
+                  <div className="pitch-fields-grid" style={{ marginTop: '18px' }}>
+                    <div className="pitch-field">
+                      <label>Equity Ratio (%)</label>
+                      <input type="number" min="0" max="100" step="0.01" value={form.current_investor_equity_ratio} onChange={(event) => updateField('current_investor_equity_ratio', event.target.value)} />
+                    </div>
+                    <div className="pitch-field">
+                      <label>Valuation (INR)</label>
+                      <input type="number" min="0" step="0.01" value={form.current_investor_valuation} onChange={(event) => updateField('current_investor_valuation', event.target.value)} />
+                    </div>
+                    <div className="pitch-field">
+                      <label>Equity Ready to Dilute (%)</label>
+                      <input type="number" min="0" max="100" step="0.01" value={form.current_investor_equity_ready_to_dilute} onChange={(event) => updateField('current_investor_equity_ready_to_dilute', event.target.value)} />
+                    </div>
+                    <div className="pitch-field pitch-field-full">
+                      <label>Fund Ask</label>
+                      <textarea rows={3} value={form.current_investor_fund_ask} onChange={(event) => updateField('current_investor_fund_ask', event.target.value)} />
+                    </div>
+                  </div>
                 </section>
               </>
             )}
