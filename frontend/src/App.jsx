@@ -1120,9 +1120,9 @@ function CompanyProfilePage({ user, token }) {
               </div>
 
               <div className="company-field company-field-full">
-                <label htmlFor="ideal_customer_profile">Ideal Customer Profile</label>
-                <textarea id="ideal_customer_profile" value={form.ideal_customer_profile} onChange={(event) => updateField('ideal_customer_profile', event.target.value)} placeholder="Describe who is most likely to need or benefit from your solution, such as customer groups, industries, age groups, locations or specific user needs." rows={3} maxLength={5000} />
-                <small className="company-helper-text">Identify your primary target customers or users and explain who experiences the problem most.</small>
+                <label htmlFor="ideal_customer_profile">Target Users</label>
+                <textarea id="ideal_customer_profile" value={form.ideal_customer_profile} onChange={(event) => updateField('ideal_customer_profile', event.target.value)} placeholder="Describe the people or organisations your product or service is designed for, such as students, farmers, small businesses or healthcare providers." rows={3} maxLength={5000} />
+                <small className="company-helper-text">Describe the specific people, groups or organisations who will use or benefit from your solution.</small>
               </div>
 
               <div className="company-secondary-heading">
