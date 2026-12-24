@@ -32,6 +32,10 @@ function createEmptyTeamMember() {
     name: '',
     one_liner: '',
     gender: '',
+    state: '',
+    district: '',
+    category: '',
+    shareholding_percentage: '',
     years_of_experience: '0',
     email: '',
     phone: '',
@@ -68,12 +72,14 @@ function foundingTeamFormFromApi(payload) {
       ...empty.founder_details,
       ...(payload.founder_details || {}),
       years_of_experience: String(payload.founder_details?.years_of_experience ?? 0),
+      shareholding_percentage: payload.founder_details?.shareholding_percentage ?? '',
     },
     co_founders: payload.co_founders?.length
       ? payload.co_founders.map((member) => ({
           ...empty.founder_details,
           ...member,
           years_of_experience: String(member.years_of_experience ?? 0),
+          shareholding_percentage: member.shareholding_percentage ?? '',
         }))
       : empty.co_founders,
     intern_total_count: payload.intern_total_count ?? '',
@@ -81,6 +87,7 @@ function foundingTeamFormFromApi(payload) {
       ...empty.founder_details,
       ...member,
       years_of_experience: String(member.years_of_experience ?? 0),
+      shareholding_percentage: member.shareholding_percentage ?? '',
     })),
     experience_cards: [],
   }
@@ -348,7 +355,7 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
 
   function memberIsComplete(member) {
     return [
-      'name', 'gender', 'years_of_experience', 'email', 'phone', 'linkedin_url', 'website_url',
+      'name', 'gender', 'state', 'district', 'years_of_experience', 'email', 'phone', 'linkedin_url', 'website_url',
       'education', 'certifications', 'experience', 'company_work',
       'key_roles', 'photo_url',
     ].every((field) => String(member[field] || '').trim())
@@ -384,14 +391,18 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
     }
     setSaving(true)
     try {
+      const prepareMember = (member) => ({
+        ...member,
+        years_of_experience: Number(member.years_of_experience),
+        shareholding_percentage: member.shareholding_percentage === '' || member.shareholding_percentage === null
+          ? null
+          : Number(member.shareholding_percentage),
+      })
       const requestBody = {
-        founder_details: form.founder_details,
-        co_founders: form.co_founders,
+        founder_details: prepareMember(form.founder_details),
+        co_founders: form.co_founders.map(prepareMember),
         intern_total_count: Number(form.intern_total_count),
-        team_members: form.team_members.map((member) => ({
-          ...member,
-          years_of_experience: Number(member.years_of_experience),
-        })),
+        team_members: form.team_members.map(prepareMember),
         experience_cards: [],
       }
 
@@ -504,6 +515,23 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
               <div className="team-field">
                 <label htmlFor={memberKey + '-phone'}>Phone <span className="required-star">*</span></label>
                 <input id={memberKey + '-phone'} type="tel" value={member.phone} onChange={(event) => updateMember(memberKey, 'phone', event.target.value)} minLength={7} maxLength={30} required />
+              </div>
+              <div className="team-field">
+                <label htmlFor={memberKey + '-state'}>State <span className="required-star">*</span></label>
+                <input id={memberKey + '-state'} type="text" value={member.state || ''} onChange={(event) => updateMember(memberKey, 'state', event.target.value)} placeholder="Enter state" maxLength={120} required />
+              </div>
+              <div className="team-field">
+                <label htmlFor={memberKey + '-district'}>District <span className="required-star">*</span></label>
+                <input id={memberKey + '-district'} type="text" value={member.district || ''} onChange={(event) => updateMember(memberKey, 'district', event.target.value)} placeholder="Enter district" maxLength={120} required />
+              </div>
+              <div className="team-field">
+                <label htmlFor={memberKey + '-category'}>Category <span className="optional-field-label">(Optional)</span></label>
+                <input id={memberKey + '-category'} type="text" value={member.category || ''} onChange={(event) => updateMember(memberKey, 'category', event.target.value)} placeholder="e.g. Founder, Director" maxLength={120} />
+              </div>
+              <div className="team-field">
+                <label htmlFor={memberKey + '-shareholding'}>Shareholding in company (%) <span className="optional-field-label">(Optional)</span></label>
+                <input id={memberKey + '-shareholding'} type="number" min="0" max="100" step="0.01" value={member.shareholding_percentage ?? ''} onChange={(event) => updateMember(memberKey, 'shareholding_percentage', event.target.value)} placeholder="e.g. 25" />
+                <small>Enter a percentage from 0 to 100.</small>
               </div>
               <div className="team-field">
                 <label htmlFor={memberKey + '-linkedin'}>LinkedIn profile <span className="required-star">*</span></label>
