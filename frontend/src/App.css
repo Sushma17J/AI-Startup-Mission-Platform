@@ -2468,3 +2468,33 @@ main { flex: 1; }
     margin-left: 0;
   }
 }
+
+
+.company-saved-team-person-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.company-saved-team-person-heading h3 {
+  margin: 0;
+  color: #26364b;
+}
+.company-saved-team-photo,
+.company-saved-team-photo-placeholder {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e6ebf2;
+}
+.company-saved-team-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #718096;
+  background: #f3f6fa;
+  font-size: 11px;
+  text-align: center;
+}
