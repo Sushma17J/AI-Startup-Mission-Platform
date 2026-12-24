@@ -382,16 +382,28 @@ export default function FoundingTeamTab({ token }) {
             {memberKey === 'founder' && (
               <div className="team-field founder-one-liner-field">
                 <label htmlFor="founder-one-liner">Founder One-liner</label>
-                <textarea
-                  id="founder-one-liner"
-                  value={member.one_liner || ''}
-                  onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
-                  placeholder="Write a short introduction about the founder. Press Enter to start a new line."
-                  rows={2}
-                  maxLength={180}
-                  aria-describedby="founder-one-liner-help"
-                />
-                <small id="founder-one-liner-help">Write a short founder introduction. You can use Enter for a line break. Maximum 180 characters.</small>
+{editing ? (
+                  <>
+                    <input
+                      id="founder-one-liner"
+                      type="text"
+                      value={member.one_liner || ''}
+                      onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          event.currentTarget.form?.requestSubmit()
+                        }
+                      }}
+                      placeholder="Write a short introduction and press Enter to save."
+                      maxLength={180}
+                      aria-describedby="founder-one-liner-help"
+                    />
+                    <small id="founder-one-liner-help">Press Enter to save the founding team and display this introduction. Maximum 180 characters.</small>
+                  </>
+                ) : (
+                  <p className="founder-one-liner-display">{member.one_liner || 'No founder introduction added.'}</p>
+                )}
               </div>
             )}
             <label className="founding-upload-label" htmlFor={photoId}>
