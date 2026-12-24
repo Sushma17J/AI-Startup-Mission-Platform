@@ -260,7 +260,7 @@ export default function FoundingTeamTab({ token }) {
     setError('')
     setPhotoDeletes((current) => ({ ...current, [memberKey]: true }))
     try {
-      if (/^[a-f0-9]{32}\\.(jpg|png|webp)$/.test(filename)) {
+      if (/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(filename)) {
         const response = await fetch(API_BASE_URL + '/api/founding-team/photo/' + filename, {
           method: 'DELETE',
           headers: { Authorization: 'Bearer ' + token },
