@@ -106,6 +106,18 @@
   color: #7a919e;
   background: linear-gradient(145deg, #edf4f5, #e5eff0);
 }
+.founder-one-liner-display {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e5ecef;
+  border-radius: 8px;
+  color: #263f52;
+  background: #f7f9fa;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .founding-upload-label {
   color: #405768;
   font-size: 11px;
