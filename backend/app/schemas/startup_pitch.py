@@ -8,6 +8,7 @@ class MentorRecord(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
     designation: str = Field(..., min_length=2, max_length=255)
     association: str = Field(..., min_length=2, max_length=255)
+    mentor_type: Literal["Product", "Service", "Both"]
 
     @field_validator("name", "designation", "association")
     @classmethod
