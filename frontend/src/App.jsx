@@ -887,8 +887,8 @@ function CompanyProfilePage({ user, token }) {
       return
     }
 
-    if (['Service', 'Both'].includes(form.solution_type) && (!cleanServices.length || cleanServices.some((item) => !item.name || !item.description || !item.pricing_type || (['Fixed Price', 'Hourly Rate', 'Subscription'].includes(item.pricing_type) && (!item.price_amount || Number(item.price_amount) <= 0))))) { setError('Complete every service name, description and pricing. Paid pricing types need a valid amount.'); return }
-    if (['Product', 'Both'].includes(form.solution_type) && (!cleanProducts.length || cleanProducts.some((item) => !item.name || !item.description || !item.technology_stack || !item.apis_integrations || !item.product_domain || !item.interface_details))) { setError('Complete all product and technology details for every product.'); return }
+    if (['Service', 'Both'].includes(form.solution_type) && (!cleanServices.length || cleanServices.some((item) => !item.name || !item.description || !item.pricing_type || (['Fixed Price', 'Hourly Rate', 'Subscription'].includes(item.pricing_type) && (!item.price_amount || Number(item.price_amount) <= 0))))) { setActiveProfileTab('need-innovation'); setError('Complete every service name, description and pricing. Paid pricing types need a valid amount.'); return }
+    if (['Product', 'Both'].includes(form.solution_type) && (!cleanProducts.length || cleanProducts.some((item) => !item.name || !item.description || !item.technology_stack || !item.apis_integrations || !item.product_domain || !item.interface_details))) { setActiveProfileTab('innovation-showcase'); setError('Complete all product and technology details for every product.'); return }
 
     if (form.solution_addressed_problems.length === 0) {
       setError('Select at least one problem that your solution addresses.')
@@ -1245,7 +1245,7 @@ function CompanyProfilePage({ user, token }) {
 
                 <div className="company-field">
                   <label htmlFor="solution_type">Type of solution <span className="required-star">*</span></label>
-                  <select id="solution_type" value={form.solution_type} onChange={(event) => { const nextType = event.target.value; updateField('solution_type', nextType); if (nextType === 'Product') setActiveProfileTab('innovation-showcase'); }} required>
+                  <select id="solution_type" value={form.solution_type} onChange={(event) => { const nextType = event.target.value; updateField('solution_type', nextType); if (nextType === 'Product') setActiveProfileTab('innovation-showcase'); else if (nextType === 'Service' || nextType === 'Both') setActiveProfileTab('need-innovation'); }} required>
                     <option value="">Select solution type</option>
                     <option value="Service">Service</option>
                     <option value="Product">Product</option>
