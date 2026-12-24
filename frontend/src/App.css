@@ -2433,3 +2433,14 @@ main { flex: 1; }
     width: 100%;
   }
 }
+
+
+/* Return navigation for read-only profile screens */
+.company-saved-view-footer {
+  display: flex;
+  justify-content: flex-start;
+  padding: 18px 0 12px;
+}
+.founding-team-return-actions {
+  justify-content: flex-start !important;
+}
