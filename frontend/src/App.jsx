@@ -1712,7 +1712,7 @@ function CompanyProfilePage({ user, token }) {
       </div>
 
       <div hidden={activeProfileTab !== 'founding-team'}>
-        {foundingTeamTabOpened && <FoundingTeamTab token={token} viewRequest={foundingTeamViewRequested} onDeleteProfile={handleDeleteStartup} onReturn={() => { setActiveProfileTab('company'); setEditing(true) }} />}
+        {foundingTeamTabOpened && <FoundingTeamTab token={token} viewRequest={foundingTeamViewRequested} onViewProfile={() => { setForm(savedForm); setViewingProfile(true); setError(''); setSuccess('') }} onDeleteProfile={handleDeleteStartup} onReturn={() => { setActiveProfileTab('company'); setEditing(true) }} />}
       </div>
 
       {(activeProfileTab === 'company' || activeProfileTab === 'need-innovation' || activeProfileTab === 'innovation-showcase') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
