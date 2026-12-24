@@ -525,9 +525,17 @@ export default function StartupPitchPage({ token }) {
           <span className={pitchCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {pitchUnavailable ? 'Shared materials' : pitchCompleted ? 'Pitch completed' : 'Pitch required'}
           </span>
-          {pitchCompleted && !editing && (
-            <button type="button" className="button-primary company-edit-button" onClick={() => setEditing(true)}>
-              Edit Pitch
+          {!pitchUnavailable && (
+            <button
+              type="button"
+              className="button-primary company-edit-button"
+              onClick={() => {
+                setEditing((current) => !current)
+                setError('')
+                setSuccess('')
+              }}
+            >
+              {editing ? `View ${activeTabInfo.label}` : `Edit ${activeTabInfo.label}`}
             </button>
           )}
         </div>
