@@ -1,4 +1,5 @@
 from datetime import datetime
+from math import isfinite
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model_validator
@@ -29,7 +30,8 @@ class ServiceDetails(BaseModel):
     def validate_pricing(self):
         if self.pricing_type in {"Fixed Price", "Hourly Rate", "Subscription"}:
             try:
-                if self.price_amount is None or float(self.price_amount) <= 0:
+                amount = float(self.price_amount)
+                if not isfinite(amount) or amount <= 0:
                     raise ValueError("Enter a valid positive price amount")
             except (TypeError, ValueError) as error:
                 raise ValueError("Enter a valid positive price amount") from error
