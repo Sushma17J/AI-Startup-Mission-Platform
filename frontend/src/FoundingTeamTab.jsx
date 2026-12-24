@@ -666,6 +666,9 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
               </div>
             ) : (
               <>
+                <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }} disabled={saving}>
+                  <Eye size={16} /> View Founding Team
+                </button>
                 {profileCompleted && (
                   <button className="company-cancel-button" type="button" onClick={handleCancelEdit} disabled={saving}>
                     <X size={16} /> Cancel
