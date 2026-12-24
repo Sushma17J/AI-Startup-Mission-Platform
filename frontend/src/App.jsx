@@ -1036,19 +1036,6 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
-          {(form.startup_name || activeProfileTab === 'founding-team') && (
-            <button type="button" className="company-edit-button" onClick={() => {
-              if (activeProfileTab === 'founding-team') {
-                setFoundingTeamViewRequested((current) => current + 1)
-              } else {
-                setEditing(false)
-              }
-              setError('')
-              setSuccess('')
-            }}>
-              <Eye size={16} /> View {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'founding-team' ? 'Founding Team' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
-            </button>
-          )}
         </div>
       </div>
 
@@ -1418,6 +1405,9 @@ function CompanyProfilePage({ user, token }) {
             </div>
             ) : (
               <>
+                <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }} disabled={saving}>
+                  <Eye size={16} /> View {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
+                </button>
                 {profileCompleted && (
                   <button className="company-cancel-button" type="button" onClick={handleCancelEdit} disabled={saving}>
                     <X size={16} /> Cancel
