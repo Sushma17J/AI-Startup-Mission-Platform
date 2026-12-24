@@ -1395,16 +1395,6 @@ function CompanyProfilePage({ user, token }) {
                 <button className="company-delete-startup-button" type="button" onClick={handleDeleteStartup} disabled={deleting}>
                   <Trash2 size={16} /> {deleting ? 'Deleting startup…' : 'Delete Profile'}
                 </button>
-                {activeProfileTab === 'company' && (
-                  <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true); setError(''); setSuccess('') }}>
-                    Next: Founding Team <ArrowRight size={16} />
-                  </button>
-                )}
-                {activeProfileTab === 'need-innovation' && (
-                  <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('innovation-showcase'); setError(''); setSuccess('') }}>
-                    Next: Innovation Showcase <ArrowRight size={16} />
-                  </button>
-                )}
               </div>
             ) : (
               <>
