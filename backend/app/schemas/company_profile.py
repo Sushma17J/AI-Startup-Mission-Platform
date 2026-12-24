@@ -4,6 +4,36 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, HttpUrl, field_validator, model_validator
 
 
+class ServiceDetails(BaseModel):
+    name: str = Field(..., min_length=2, max_length=255)
+    description: str = Field(..., min_length=5, max_length=3000)
+    pricing_type: Literal["Free", "Fixed Price", "Hourly Rate", "Subscription", "Custom Pricing"]
+    price_amount: str | None = Field(default=None, max_length=40)
+    currency: str = Field(default="INR", min_length=3, max_length=3)
+    pricing_details: str | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def validate_pricing(self):
+        if self.pricing_type in {"Fixed Price", "Hourly Rate", "Subscription"}:
+            try:
+                if self.price_amount is None or float(self.price_amount) <= 0:
+                    raise ValueError("Enter a valid positive price amount")
+            except (TypeError, ValueError) as error:
+                raise ValueError("Enter a valid positive price amount") from error
+        return self
+
+
+class ProductDetails(BaseModel):
+    name: str = Field(..., min_length=2, max_length=255)
+    description: str = Field(..., min_length=5, max_length=3000)
+    services: list[ServiceDetails] = Field(default_factory=list, max_length=20)
+    products: list[ProductDetails] = Field(default_factory=list, max_length=20)
+    technology_stack: str | None = Field(default=None, max_length=5000)
+    apis_integrations: str | None = Field(default=None, max_length=5000)
+    product_domain: str | None = Field(default=None, max_length=255)
+    interface_details: str | None = Field(default=None, max_length=5000)
+
+
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
     year_of_registration: int = Field(..., ge=1800, le=2100)
@@ -24,7 +54,7 @@ class CompanyProfileUpdate(BaseModel):
 
     main_problem: str = Field(..., min_length=5, max_length=5000)
     ideal_customer_profile: str | None = Field(default=None, max_length=5000)
-    secondary_problems: list[str] = Field(..., min_length=1, max_length=10)
+    secondary_problems: list[str] = Field(default_factory=list, max_length=10)
 
     solution_addressed_problems: list[str] = Field(..., min_length=1, max_length=11)
     solution_brief: str = Field(..., min_length=5, max_length=5000)
@@ -51,11 +81,7 @@ class CompanyProfileUpdate(BaseModel):
         "contact_person_name",
         "main_problem",
         "solution_brief",
-        "impact_of_solution",
-        "technology_stack",
-        "apis_integrations",
-        "product_domain",
-        "interface_details"
+        "impact_of_solution"
     )
     @classmethod
     def trim_required_text(cls, value: str) -> str:
@@ -126,6 +152,14 @@ class CompanyProfileUpdate(BaseModel):
         return value
 
     @model_validator(mode="after")
+    def validate_solution_items(self):
+        if self.solution_type in {"Service", "Both"} and not self.services:
+            raise ValueError("Add at least one service")
+        if self.solution_type in {"Product", "Both"} and not self.products:
+            raise ValueError("Add at least one product")
+        return self
+
+    @model_validator(mode="after")
     def solution_must_reference_entered_problems(self):
         available = {
             self.main_problem.casefold(),
@@ -160,6 +194,8 @@ class CompanyProfileResponse(BaseModel):
     solution_brief: str | None = None
     impact_of_solution: str | None = None
     solution_type: str | None = None
+    services: list[ServiceDetails] = Field(default_factory=list)
+    products: list[ProductDetails] = Field(default_factory=list)
     technology_stack: str | None = None
     apis_integrations: str | None = None
     product_domain: str | None = None
