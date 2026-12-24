@@ -951,12 +951,15 @@ function CompanyProfilePage({ user, token }) {
         <button type="button" role="tab" aria-selected={activeProfileTab === 'company'} className={activeProfileTab === 'company' ? 'active' : ''} onClick={() => setActiveProfileTab('company')}>
           <Building2 size={17} /> Company Details
         </button>
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'product-innovation'} className={activeProfileTab === 'product-innovation' ? 'active' : ''} onClick={() => setActiveProfileTab('product-innovation')}>
+          <Sparkles size={17} /> Product &amp; Innovation
+        </button>
         <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true) }}>
           <UserRound size={17} /> Founding Team
         </button>
       </div>
 
-      <div hidden={activeProfileTab !== 'company'}>
+      <div hidden={activeProfileTab === 'founding-team'}>
       {loading ? (
         <section className="company-form-card">
           <div className="company-loading">Loading your company information…</div>
@@ -970,7 +973,7 @@ function CompanyProfilePage({ user, token }) {
       ) : (
         <form className="company-profile-form" onSubmit={handleSave}>
           <fieldset className="company-profile-fieldset" disabled={fieldDisabled}>
-            <section className="company-form-card">
+                        {activeProfileTab === 'company' && <>\n<section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><Building2 size={18} /></span>
                 <div>
@@ -1095,7 +1098,7 @@ function CompanyProfilePage({ user, token }) {
               </div>
             </section>
 
-            <section className="company-form-card">
+                        </>}\n\n            {activeProfileTab === 'product-innovation' && <>\n<section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><ClipboardList size={18} /></span>
                 <div>
@@ -1241,7 +1244,7 @@ function CompanyProfilePage({ user, token }) {
                 </div>
               </div>
             </section>
-          </fieldset>
+            </>}\n          </fieldset>
 
           <div className="company-form-actions">
             {!editing ? (
