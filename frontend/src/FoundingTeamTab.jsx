@@ -382,16 +382,16 @@ export default function FoundingTeamTab({ token }) {
             {memberKey === 'founder' && (
               <div className="team-field founder-one-liner-field">
                 <label htmlFor="founder-one-liner">Founder One-liner</label>
-                <input
+                <textarea
                   id="founder-one-liner"
-                  type="text"
                   value={member.one_liner || ''}
                   onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
-                  placeholder="A short introduction about the founder"
+                  placeholder="Write a short introduction about the founder. Press Enter to start a new line."
+                  rows={2}
                   maxLength={180}
                   aria-describedby="founder-one-liner-help"
                 />
-                <small id="founder-one-liner-help">Add a short line that appears with the founder profile. Maximum 180 characters.</small>
+                <small id="founder-one-liner-help">Write a short founder introduction. You can use Enter for a line break. Maximum 180 characters.</small>
               </div>
             )}
             <label className="founding-upload-label" htmlFor={photoId}>
