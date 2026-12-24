@@ -14,11 +14,29 @@ from app.api.opportunities import router as opportunities_router
 from app.db.session import engine
 
 
+def ensure_solution_item_columns() -> None:
+    # Additive PostgreSQL migration: existing startup profile data is preserved.
+    with engine.begin() as connection:
+        connection.execute(text(
+            "ALTER TABLE IF EXISTS startup_profiles "
+            "ADD COLUMN IF NOT EXISTS services JSONB NOT NULL DEFAULT '[]'::jsonb"
+        ))
+        connection.execute(text(
+            "ALTER TABLE IF EXISTS startup_profiles "
+            "ADD COLUMN IF NOT EXISTS products JSONB NOT NULL DEFAULT '[]'::jsonb"
+        ))
+
+
 app = FastAPI(
     title="AI Startup Mission Platform",
     description="Startup and Incubator Facilitation Platform",
     version="1.0.0"
 )
+
+@app.on_event("startup")
+def migrate_solution_item_columns():
+    ensure_solution_item_columns()
+
 
 app.add_middleware(
     CORSMiddleware,
