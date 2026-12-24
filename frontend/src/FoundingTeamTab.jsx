@@ -128,7 +128,7 @@ function FoundingTeamPhoto({ photoUrl, token, title, previewUrl }) {
     : <div className="founding-photo-placeholder"><UserRound size={34} /></div>
 }
 
-export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
+export default function FoundingTeamTab({ token, viewRequest = 0, onReturn }) {
   const [form, setForm] = useState(() => createEmptyFoundingTeamForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyFoundingTeamForm())
   const [loading, setLoading] = useState(true)
@@ -657,12 +657,9 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
 
           <div className="company-form-actions">
             {!editing ? (
-              <div className="company-profile-view-actions">
-                <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
-                  <Pencil size={16} /> Edit Founding Team
-                </button>
-                <button className="company-add-button" type="button" onClick={onNext}>
-                  Next: Need &amp; Innovation <ArrowRight size={16} />
+              <div className="company-profile-view-actions founding-team-return-actions">
+                <button className="company-cancel-button" type="button" onClick={onReturn}>
+                  Return
                 </button>
               </div>
             ) : (
