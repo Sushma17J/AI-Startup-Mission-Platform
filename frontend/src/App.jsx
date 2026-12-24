@@ -706,6 +706,39 @@ function companyFormFromApi(payload) {
   }
 }
 
+function SavedFoundingTeamPhoto({ photoUrl, token, label }) {
+  const [imageUrl, setImageUrl] = useState('')
+  const filename = String(photoUrl || '').split('/').pop()
+  useEffect(() => {
+    let cancelled = false
+    let objectUrl = ''
+    if (!token || !/^[a-f0-9]{32}\\.(jpg|png|webp)$/.test(filename)) {
+      setImageUrl('')
+      return () => { cancelled = true }
+    }
+    fetch(API_BASE_URL + '/api/founding-team/photo/' + filename, {
+      headers: { Authorization: 'Bearer ' + token },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Photo unavailable')
+        return response.blob()
+      })
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setImageUrl(objectUrl)
+      })
+      .catch(() => { if (!cancelled) setImageUrl('') })
+    return () => {
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [filename, token])
+  return imageUrl
+    ? <img className="company-saved-team-photo" src={imageUrl} alt={label + ' profile'} />
+    : <div className="company-saved-team-photo-placeholder">No photo</div>
+}
+
 function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn }) {
   const [teamData, setTeamData] = useState(null)
   const [teamLoading, setTeamLoading] = useState(true)
@@ -798,7 +831,7 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
             </div>
             {teamData?.founder_details && (
               <div className="company-saved-subcard">
-                <h3>Founder Details</h3>
+                <div className="company-saved-team-person-heading"><SavedFoundingTeamPhoto photoUrl={teamData.founder_details.photo_url} token={token} label="Founder" /><h3>Founder Details</h3></div>
                 {fields([
                   ['Name', teamData.founder_details.name], ['Introduction', teamData.founder_details.one_liner],
                   ['Gender', teamData.founder_details.gender], ['Years of experience', teamData.founder_details.years_of_experience],
@@ -813,7 +846,7 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
             )}
             {(teamData?.co_founders || []).map((member, index) => (
               <div className="company-saved-subcard" key={member.email || index}>
-                <h3>Co-founder {index + 1}: {display(member.name)}</h3>
+                <div className="company-saved-team-person-heading"><SavedFoundingTeamPhoto photoUrl={member.photo_url} token={token} label="Co-founder" /><h3>Co-founder {index + 1}: {display(member.name)}</h3></div>
                 {fields([
                   ['Introduction', member.one_liner], ['Gender', member.gender],
                   ['Years of experience', member.years_of_experience], ['Email', member.email],
@@ -827,7 +860,7 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
             ))}
             {(teamData?.team_members || []).map((member, index) => (
               <div className="company-saved-subcard" key={member.email || index}>
-                <h3>Team Member {index + 1}: {display(member.name)}</h3>
+                <div className="company-saved-team-person-heading"><SavedFoundingTeamPhoto photoUrl={member.photo_url} token={token} label="Team member" /><h3>Team Member {index + 1}: {display(member.name)}</h3></div>
                 {fields([
                   ['Introduction', member.one_liner], ['Gender', member.gender],
                   ['Years of experience', member.years_of_experience], ['Email', member.email],
