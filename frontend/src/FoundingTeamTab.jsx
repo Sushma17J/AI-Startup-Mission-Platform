@@ -126,7 +126,7 @@ function FoundingTeamPhoto({ photoUrl, token, title, previewUrl }) {
     : <div className="founding-photo-placeholder"><UserRound size={34} /></div>
 }
 
-export default function FoundingTeamTab({ token }) {
+export default function FoundingTeamTab({ token, viewRequest = 0, onNext }) {
   const [form, setForm] = useState(() => createEmptyFoundingTeamForm())
   const [savedForm, setSavedForm] = useState(() => createEmptyFoundingTeamForm())
   const [loading, setLoading] = useState(true)
@@ -138,6 +138,10 @@ export default function FoundingTeamTab({ token }) {
   const [photoUploads, setPhotoUploads] = useState({})
   const [photoPreviews, setPhotoPreviews] = useState({})
   const [photoDeletes, setPhotoDeletes] = useState({})
+
+  useEffect(() => {
+    if (viewRequest > 0) setEditing(false)
+  }, [viewRequest])
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -651,9 +655,14 @@ export default function FoundingTeamTab({ token }) {
 
           <div className="company-form-actions">
             {!editing ? (
-              <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
-                <Pencil size={16} /> Edit Founding Team
-              </button>
+              <div className="company-profile-view-actions">
+                <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
+                  <Pencil size={16} /> Edit Founding Team
+                </button>
+                <button className="company-add-button" type="button" onClick={onNext}>
+                  Next: Need &amp; Innovation <ArrowRight size={16} />
+                </button>
+              </div>
             ) : (
               <>
                 {profileCompleted && (
