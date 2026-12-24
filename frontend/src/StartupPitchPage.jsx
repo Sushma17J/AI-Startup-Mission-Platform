@@ -591,28 +591,69 @@ export default function StartupPitchPage({ token }) {
           <p>{error || 'Check your connection and try again. Your saved data has not been changed.'}</p>
           <button type="button" className="button-primary company-save-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
         </section>
-      ) : !editing && activeTab === 'overview' ? (
+      ) : !editing && !pitchUnavailable ? (
         <main className="dashboard-page company-profile-page company-saved-view startup-pitch-saved-view">
           <div className="company-saved-heading">
             <span className="eyebrow">SAVED INFORMATION</span>
-            <h1>Overview &amp; Market</h1>
-            <p>Saved startup introduction and market opportunity details.</p>
+            <h1>{activeTabInfo.label}</h1>
+            <p>Saved information for this Startup Pitch section.</p>
           </div>
           <section className="company-form-card">
-            <h2>Startup overview and market details</h2>
-            <div className="company-saved-grid">
-              {overviewFields.map(([label, value]) => (
-                <div className="company-saved-item" key={label}>
-                  <span>{label}</span><p>{displayPitchValue(value)}</p>
-                </div>
-              ))}
-            </div>
+            <h2>{activeTabInfo.label} details</h2>
+            {activeTab === 'business-canvas' ? (
+              <div className="pitch-business-canvas-grid">
+                {BUSINESS_CANVAS_BLOCKS.map((block) => (
+                  <article className="pitch-canvas-block" key={block.id}>
+                    <div className="pitch-canvas-block-heading"><strong>{block.title}</strong></div>
+                    <p>{block.hint}</p>
+                    <div className="company-saved-item"><p>{displayPitchValue(form.business_model_canvas?.[block.id])}</p></div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="company-saved-grid">
+                {(PITCH_SECTION_FIELDS[activeTab] || []).filter((field) => !['business_model_canvas', 'documents_not_applicable'].includes(field)).map((field) => {
+                  const value = form[field]
+                  const label = field.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+                  if (Array.isArray(value)) {
+                    return (
+                      <div className="company-saved-item" key={field}>
+                        <span>{label}</span>
+                        {value.length ? value.map((item, index) => (
+                          <div className="company-saved-subcard" key={index}>
+                            <strong>{label} {index + 1}</strong>
+                            {typeof item === 'object' && item !== null ? Object.entries(item).filter(([, entry]) => entry !== null && entry !== '').map(([key, entry]) => (
+                              <p key={key}><strong>{key.replaceAll('_', ' ')}:</strong> {displayPitchValue(entry)}</p>
+                            )) : <p>{displayPitchValue(item)}</p>}
+                          </div>
+                        )) : <p>Not provided</p>}
+                      </div>
+                    )
+                  }
+                  if (typeof value === 'boolean') return <div className="company-saved-item" key={field}><span>{label}</span><p>{value ? 'Yes' : 'No'}</p></div>
+                  return <div className="company-saved-item" key={field}><span>{label}</span><p>{displayPitchValue(value)}</p></div>
+                })}
+              </div>
+            )}
+            {(activeTab === 'investor-materials' || activeTab === 'documents') && (
+              <div className="pitch-document-list">
+                <h3>Uploaded documents</h3>
+                {form.documents.filter((item) => activeTab === 'documents' ? !INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type) : INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)).map((item) => (
+                  <article className="pitch-document-row" key={item.document_id}>
+                    <div className="pitch-document-copy"><strong>{item.display_name || item.original_filename}</strong><small>{item.original_filename}</small></div>
+                    <button type="button" className="company-cancel-button" onClick={() => openDocument(item.document_id, item.original_filename)}>Download / View</button>
+                  </article>
+                ))}
+                {!form.documents.some((item) => activeTab === 'documents' ? !INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type) : INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)) && <p>Not provided</p>}
+                {activeTab === 'documents' && form.documents_not_applicable.length > 0 && <p>Marked not applicable: {form.documents_not_applicable.map((id) => DOCUMENT_TYPES.find((type) => type.id === id)?.label || id).join(', ')}</p>}
+              </div>
+            )}
           </section>
           <div className="company-saved-view-footer">
             <div className="company-profile-view-actions">
-              <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setIsUpdating(true); setError(""); setSuccess("") }}>Edit Overview &amp; Market</button>
+              <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setIsUpdating(true); setError(''); setSuccess('') }}>Edit {activeTabInfo.label}</button>
             </div>
-            <button className="company-cancel-button company-saved-return-button" type="button" onClick={() => { setEditing(true); setIsUpdating(false); setError(""); setSuccess("") }}>Return</button>
+            <button className="company-cancel-button company-saved-return-button" type="button" onClick={() => { setEditing(true); setIsUpdating(false); setError(''); setSuccess('') }}>Return</button>
           </div>
         </main>
       ) : (
