@@ -567,9 +567,16 @@ export default function FoundingTeamTab({ token, viewRequest = 0, onReturn, onDe
           <h2>Founding Team</h2>
           <p>Add founder and co-founder profiles, team experience and current openings.</p>
         </div>
-        <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
-          <CheckCircle2 size={15} /> {profileCompleted ? 'Team details completed' : 'Team details required'}
-        </span>
+        <div className="founding-team-intro-actions">
+          <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
+            <CheckCircle2 size={15} /> {profileCompleted ? 'Team details completed' : 'Team details required'}
+          </span>
+          {editing && !loading && !loadFailed && (
+            <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }}>
+              <Eye size={16} /> View Profile
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (
