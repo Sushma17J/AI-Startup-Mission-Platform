@@ -1036,6 +1036,11 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
+          {activeProfileTab !== 'founding-team' && editing && (
+            <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setForm(savedForm); setError(''); setSuccess('') }} disabled={saving}>
+              <Eye size={16} /> View Profile
+            </button>
+          )}
         </div>
       </div>
 
@@ -1384,30 +1389,25 @@ function CompanyProfilePage({ user, token }) {
           <div className="company-form-actions">
             {!editing ? (
               <div className="company-profile-view-actions">
-                <button className="button-primary company-edit-button" type="button" onClick={() => setEditing(true)}>
-                  <Pencil size={16} /> Edit {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
+                <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setError(''); setSuccess('') }}>
+                  <Pencil size={16} /> Edit Profile
+                </button>
+                <button className="company-delete-startup-button" type="button" onClick={handleDeleteStartup} disabled={deleting}>
+                  <Trash2 size={16} /> {deleting ? 'Deleting startup…' : 'Delete Profile'}
                 </button>
                 {activeProfileTab === 'company' && (
-                  <button className="company-delete-startup-button" type="button" onClick={handleDeleteStartup} disabled={deleting}>
-                    <Trash2 size={16} /> {deleting ? 'Deleting startup…' : 'Delete Startup'}
+                  <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true); setError(''); setSuccess('') }}>
+                    Next: Founding Team <ArrowRight size={16} />
                   </button>
                 )}
-              {activeProfileTab === 'company' && (
-                <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true); setError(''); setSuccess('') }}>
-                  Next: Founding Team <ArrowRight size={16} />
-                </button>
-              )}
-              {activeProfileTab === 'need-innovation' && (
-                <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('innovation-showcase'); setError(''); setSuccess('') }}>
-                  Next: Innovation Showcase <ArrowRight size={16} />
-                </button>
-              )}
-            </div>
+                {activeProfileTab === 'need-innovation' && (
+                  <button className="company-add-button" type="button" onClick={() => { setActiveProfileTab('innovation-showcase'); setError(''); setSuccess('') }}>
+                    Next: Innovation Showcase <ArrowRight size={16} />
+                  </button>
+                )}
+              </div>
             ) : (
               <>
-                <button className="company-cancel-button" type="button" onClick={() => { setEditing(false); setError(''); setSuccess('') }} disabled={saving}>
-                  <Eye size={16} /> View {activeProfileTab === 'company' ? 'Company Details' : activeProfileTab === 'need-innovation' ? 'Need & Innovation' : 'Innovation Showcase'}
-                </button>
                 {profileCompleted && (
                   <button className="company-cancel-button" type="button" onClick={handleCancelEdit} disabled={saving}>
                     <X size={16} /> Cancel
