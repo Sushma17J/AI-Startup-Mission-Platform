@@ -455,9 +455,7 @@ export default function FoundingTeamTab({ token }) {
                     }}
                     placeholder="Write a short introduction and press Enter to save."
                     maxLength={180}
-                    aria-describedby="founder-one-liner-help"
                   />
-                  <small id="founder-one-liner-help">Press Enter to save the founding team and display this introduction below the founder photo. Maximum 180 characters.</small>
                 </div>
               )}
               <div className="team-field team-field-full">
