@@ -76,17 +76,8 @@ class TeamMemberResponse(TeamMemberDetails):
     gender: GenderChoice | None = None
 
 
-class AdditionalTeamMember(BaseModel):
-    name: str = Field(..., min_length=2, max_length=255)
-    gender: GenderChoice
-
-    @field_validator("name")
-    @classmethod
-    def trim_name(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Team member name is required")
-        return cleaned
+class AdditionalTeamMember(TeamMemberDetails):
+    """Full profile for an employee or additional team member."""
 
 
 class TeamExperienceCard(BaseModel):
@@ -149,7 +140,7 @@ class FoundingTeamUpdate(BaseModel):
     co_founders: list[TeamMemberDetails] = Field(..., min_length=1, max_length=20)
     team_members: list[AdditionalTeamMember] = Field(default_factory=list, max_length=500)
     intern_total_count: int = Field(..., ge=0, le=100000)
-    experience_cards: list[TeamExperienceCard] = Field(..., min_length=1, max_length=30)
+    experience_cards: list[TeamExperienceCard] = Field(default_factory=list, max_length=30)
 
 
 class FoundingTeamResponse(BaseModel):
