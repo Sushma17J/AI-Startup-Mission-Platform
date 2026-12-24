@@ -598,57 +598,159 @@ export default function StartupPitchPage({ token }) {
             <h1>{activeTabInfo.label}</h1>
             <p>Saved information for this Startup Pitch section.</p>
           </div>
-          <section className="company-form-card">
-            <h2>{activeTabInfo.label} details</h2>
-            {activeTab === 'business-canvas' ? (
-              <div className="pitch-business-canvas-grid">
-                {BUSINESS_CANVAS_BLOCKS.map((block) => (
-                  <article className="pitch-canvas-block" key={block.id}>
-                    <div className="pitch-canvas-block-heading"><strong>{block.title}</strong></div>
-                    <p>{block.hint}</p>
-                    <div className="company-saved-item"><p>{displayPitchValue(form.business_model_canvas?.[block.id])}</p></div>
-                  </article>
+          {activeTab === 'overview' && (
+            <section className="company-form-card">
+              <h2>Startup overview and market details</h2>
+              <div className="company-saved-grid">
+                {overviewFields.map(([label, value]) => (
+                  <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>
                 ))}
               </div>
-            ) : (
-              <div className="company-saved-grid">
-                {(PITCH_SECTION_FIELDS[activeTab] || []).filter((field) => !['business_model_canvas', 'documents_not_applicable'].includes(field)).map((field) => {
-                  const value = form[field]
-                  const label = field.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
-                  if (Array.isArray(value)) {
-                    return (
-                      <div className="company-saved-item" key={field}>
-                        <span>{label}</span>
-                        {value.length ? value.map((item, index) => (
-                          <div className="company-saved-subcard" key={index}>
-                            <strong>{label} {index + 1}</strong>
-                            {typeof item === 'object' && item !== null ? Object.entries(item).filter(([, entry]) => entry !== null && entry !== '').map(([key, entry]) => (
-                              <p key={key}><strong>{key.replaceAll('_', ' ')}:</strong> {displayPitchValue(entry)}</p>
-                            )) : <p>{displayPitchValue(item)}</p>}
-                          </div>
-                        )) : <p>Not provided</p>}
+            </section>
+          )}
+
+          {activeTab === 'mentors' && (
+            <>
+              <section className="company-form-card">
+                <h2>Mentor details</h2>
+                {form.mentors_not_applicable ? <p>Mentorship is marked as not applicable yet.</p> : form.mentors?.some((item) => item.name || item.designation || item.association) ? (
+                  form.mentors.filter((item) => item.name || item.designation || item.association).map((item, index) => (
+                    <div className="company-saved-subcard" key={index}>
+                      <h3>Mentor {index + 1}: {displayPitchValue(item.name)}</h3>
+                      <div className="company-saved-grid">
+                        {[['Designation', item.designation], ['Association', item.association], ['Mentor type', item.mentor_type], ['Engagement type', item.engagement_type], ['Mentorship mode', item.mentorship_mode]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
                       </div>
-                    )
-                  }
-                  if (typeof value === 'boolean') return <div className="company-saved-item" key={field}><span>{label}</span><p>{value ? 'Yes' : 'No'}</p></div>
-                  return <div className="company-saved-item" key={field}><span>{label}</span><p>{displayPitchValue(value)}</p></div>
+                    </div>
+                  ))
+                ) : <p>Not provided</p>}
+              </section>
+              <section className="company-form-card">
+                <h2>Startup stage and go-to-market strategy</h2>
+                <div className="company-saved-grid">
+                  <div className="company-saved-item"><span>Current startup stage</span><p>{displayPitchValue(form.current_stage)}</p></div>
+                  <div className="company-saved-item"><span>Go-to-market strategy</span><p>{displayPitchValue(form.gtm_strategy)}</p></div>
+                </div>
+              </section>
+            </>
+          )}
+
+          {activeTab === 'innovation' && (
+            <>
+              <section className="company-form-card">
+                <h2>Solution and innovation</h2>
+                <div className="company-saved-grid">
+                  {[['Solution description', form.solution_description], ['Novelty', form.novelty], ['Innovation details', form.innovation_details], ['Unique selling proposition (USP)', form.usp], ['Key benefits', form.key_benefits]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                </div>
+              </section>
+              <section className="company-form-card">
+                <h2>Competition</h2>
+                {form.no_direct_competitors ? <p>No direct competitors has been selected.</p> : form.competitors?.some((item) => item.name || item.difference) ? form.competitors.filter((item) => item.name || item.difference).map((item, index) => (
+                  <div className="company-saved-subcard" key={index}>
+                    <h3>Competitor {index + 1}: {displayPitchValue(item.name)}</h3>
+                    <div className="company-saved-item"><span>How the solution is different</span><p>{displayPitchValue(item.difference)}</p></div>
+                  </div>
+                )) : <p>Not provided</p>}
+              </section>
+            </>
+          )}
+
+          {activeTab === 'finance' && (
+            <>
+              <section className="company-form-card">
+                <h2>Achievements</h2>
+                {form.no_achievements_yet ? <p>No achievements yet.</p> : form.achievements?.some((item) => item.name || item.details) ? form.achievements.filter((item) => item.name || item.details).map((item, index) => (
+                  <div className="company-saved-subcard" key={index}><h3>Achievement {index + 1}: {displayPitchValue(item.name)}</h3><div className="company-saved-grid">
+                    {[['Category', item.category], ['Year', item.year], ['Details', item.details]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                  </div></div>
+                )) : <p>Not provided</p>}
+              </section>
+              <section className="company-form-card">
+                <h2>Revenue details</h2>
+                {form.revenue_not_applicable ? <p>Revenue details are marked as not applicable.</p> : form.revenues?.some((item) => item.financial_year || item.amount || item.description) ? form.revenues.filter((item) => item.financial_year || item.amount || item.description).map((item, index) => (
+                  <div className="company-saved-subcard" key={index}><h3>Revenue {index + 1}</h3><div className="company-saved-grid">
+                    {[['Financial year', item.financial_year], ['Revenue amount', item.amount], ['Description', item.description]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                  </div></div>
+                )) : <p>Not provided</p>}
+              </section>
+              <section className="company-form-card">
+                <h2>Investor details</h2>
+                {form.investors_not_applicable ? <p>Investor details are marked as not applicable.</p> : form.investors?.some((item) => item.name || item.invested_amount || item.investment_year) ? form.investors.filter((item) => item.name || item.invested_amount || item.investment_year).map((item, index) => (
+                  <div className="company-saved-subcard" key={index}><h3>Investor {index + 1}: {displayPitchValue(item.name)}</h3><div className="company-saved-grid">
+                    {[['Invested amount', item.invested_amount], ['Investment year', item.investment_year]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                  </div></div>
+                )) : <p>Not provided</p>}
+                <div className="company-saved-grid">
+                  {[['Current investor equity ratio', form.current_investor_equity_ratio], ['Current investor fund ask', form.current_investor_fund_ask], ['Current investor valuation', form.current_investor_valuation], ['Equity ready to dilute (%)', form.current_investor_equity_ready_to_dilute]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                </div>
+              </section>
+            </>
+          )}
+
+          {activeTab === 'investor-materials' && (
+            <>
+              <section className="company-form-card">
+                <h2>Pitch and team videos</h2>
+                <div className="company-saved-grid">
+                  {[['Company pitch video', form.company_pitch_video_url], ['Elevator pitch video', form.elevator_pitch_video_url], ['Quick pitch video', form.quick_pitch_video_url], ['Team profile video', form.team_profile_video_url]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span>{value ? <a href={value} target="_blank" rel="noreferrer">Open video</a> : <p>Not provided</p>}</div>)}
+                </div>
+              </section>
+              <section className="company-form-card">
+                <h2>Product details and demonstration</h2>
+                <div className="company-saved-grid">
+                  {[['Product name', form.product_name], ['Product description', form.product_description], ['Product demo link', form.product_demo_url], ['Product demo video', form.product_demo_video_url]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span>{String(value || '').startsWith('http') ? <a href={value} target="_blank" rel="noreferrer">Open link</a> : <p>{displayPitchValue(value)}</p>}</div>)}
+                </div>
+              </section>
+              <section className="company-form-card">
+                <h2>Uploaded investor materials</h2>
+                {form.documents.filter((item) => INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)).length ? form.documents.filter((item) => INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)).map((item) => (
+                  <article className="pitch-document-row" key={item.document_id}><div className="pitch-document-copy"><strong>{item.display_name || item.original_filename}</strong><small>{item.original_filename}</small></div><button type="button" className="company-cancel-button" onClick={() => openDocument(item.document_id, item.original_filename)}>Download / View</button></article>
+                )) : <p>Not provided</p>}
+              </section>
+            </>
+          )}
+
+          {activeTab === 'fundraising' && (
+            <>
+              <section className="company-form-card">
+                <h2>Funding ask and investment details</h2>
+                {form.funding_not_applicable ? <p>Not raising funds at present.</p> : <div className="company-saved-grid">
+                  {[['Funding stage', form.funding_stage], ['Funding amount (INR)', form.funding_amount], ['Company valuation (INR)', form.company_valuation], ['Equity offered (%)', form.equity_offered_percent], ['Funding timeline', form.funding_timeline], ['Investment types', form.investment_types], ['Target investor types', form.investor_types]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                </div>}
+                <div className="company-saved-item"><span>Fundraising video</span>{form.fundraising_video_url ? <a href={form.fundraising_video_url} target="_blank" rel="noreferrer">Open video</a> : <p>Not provided</p>}</div>
+              </section>
+              {!form.funding_not_applicable && <section className="company-form-card">
+                <h2>Fund utilisation</h2>
+                {form.fund_utilisation?.length ? form.fund_utilisation.map((item, index) => <div className="company-saved-subcard" key={index}><h3>Allocation {index + 1}: {displayPitchValue(item.category)}</h3><div className="company-saved-grid">
+                  {[['Allocation (%)', item.percentage], ['How funds will be used', item.details]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                </div></div>) : <p>Not provided</p>}
+              </section>}
+            </>
+          )}
+
+          {activeTab === 'business-canvas' && (
+            <section className="company-form-card">
+              <h2>Business Model Canvas</h2>
+              <div className="company-saved-grid">
+                {BUSINESS_CANVAS_BLOCKS.map((block) => <div className="company-saved-item" key={block.id}><span>{block.title}</span><p>{displayPitchValue(form.business_model_canvas?.[block.id])}</p></div>)}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'documents' && (
+            <section className="company-form-card">
+              <h2>Documents and verification</h2>
+              <div className="company-saved-grid">
+                {DOCUMENT_TYPES.map((document) => {
+                  const uploaded = form.documents.find((item) => item.document_type === document.id)
+                  const notApplicable = form.documents_not_applicable.includes(document.id)
+                  return <div className="company-saved-item" key={document.id}><span>{document.label}</span>
+                    {uploaded ? <><p>{uploaded.original_filename || uploaded.display_name || 'Uploaded'}</p><button type="button" className="company-cancel-button" onClick={() => openDocument(uploaded.document_id, uploaded.original_filename)}>Download / View</button></> : <p>{notApplicable ? 'Not applicable' : 'Not uploaded'}</p>}
+                  </div>
                 })}
               </div>
-            )}
-            {(activeTab === 'investor-materials' || activeTab === 'documents') && (
-              <div className="pitch-document-list">
-                <h3>Uploaded documents</h3>
-                {form.documents.filter((item) => activeTab === 'documents' ? !INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type) : INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)).map((item) => (
-                  <article className="pitch-document-row" key={item.document_id}>
-                    <div className="pitch-document-copy"><strong>{item.display_name || item.original_filename}</strong><small>{item.original_filename}</small></div>
-                    <button type="button" className="company-cancel-button" onClick={() => openDocument(item.document_id, item.original_filename)}>Download / View</button>
-                  </article>
-                ))}
-                {!form.documents.some((item) => activeTab === 'documents' ? !INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type) : INVESTOR_MATERIAL_TYPES.some((type) => type.id === item.document_type)) && <p>Not provided</p>}
-                {activeTab === 'documents' && form.documents_not_applicable.length > 0 && <p>Marked not applicable: {form.documents_not_applicable.map((id) => DOCUMENT_TYPES.find((type) => type.id === id)?.label || id).join(', ')}</p>}
-              </div>
-            )}
-          </section>
+            </section>
+          )}
+
           <div className="company-saved-view-footer">
             <div className="company-profile-view-actions">
               <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setIsUpdating(true); setError(''); setSuccess('') }}>Edit {activeTabInfo.label}</button>
