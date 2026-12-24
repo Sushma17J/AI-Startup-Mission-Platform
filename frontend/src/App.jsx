@@ -957,8 +957,11 @@ function CompanyProfilePage({ user, token }) {
         <button type="button" role="tab" aria-selected={activeProfileTab === 'founding-team'} className={activeProfileTab === 'founding-team' ? 'active' : ''} onClick={() => { setActiveProfileTab('founding-team'); setFoundingTeamTabOpened(true) }}>
           <UserRound size={17} /> Founding Team
         </button>
-        <button type="button" role="tab" aria-selected={activeProfileTab === 'product-innovation'} className={activeProfileTab === 'product-innovation' ? 'active' : ''} onClick={() => setActiveProfileTab('product-innovation')}>
-          <Sparkles size={17} /> Product &amp; Innovation
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'need-innovation'} className={activeProfileTab === 'need-innovation' ? 'active' : ''} onClick={() => setActiveProfileTab('need-innovation')}>
+          <ClipboardList size={17} /> Need &amp; Innovation
+        </button>
+        <button type="button" role="tab" aria-selected={activeProfileTab === 'innovation-showcase'} className={activeProfileTab === 'innovation-showcase' ? 'active' : ''} onClick={() => setActiveProfileTab('innovation-showcase')}>
+          <Sparkles size={17} /> Innovation Showcase
         </button>
       </div>
 
@@ -1104,7 +1107,7 @@ function CompanyProfilePage({ user, token }) {
 
                         </>}
 
-            {activeProfileTab === 'product-innovation' && <>
+            {activeProfileTab === 'need-innovation' && <>
 <section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><ClipboardList size={18} /></span>
@@ -1198,6 +1201,9 @@ function CompanyProfilePage({ user, token }) {
               </div>
             </section>
 
+            </>}
+
+            {activeProfileTab === 'innovation-showcase' && <>
             <section className="company-form-card">
               <div className="company-form-title">
                 <span className="company-section-icon"><Globe size={18} /></span>
@@ -1286,7 +1292,7 @@ function CompanyProfilePage({ user, token }) {
         {foundingTeamTabOpened && <FoundingTeamTab token={token} />}
       </div>
 
-      {(activeProfileTab === 'company' || activeProfileTab === 'product-innovation') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
+      {(activeProfileTab === 'company' || activeProfileTab === 'need-innovation' || activeProfileTab === 'innovation-showcase') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
       {(activeProfileTab === 'company' || activeProfileTab === 'product-innovation') && success && <div className="success-alert company-feedback" role="status"><CheckCircle2 size={17} /> {success}</div>}
     </main>
   )
