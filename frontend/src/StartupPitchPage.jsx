@@ -514,6 +514,18 @@ export default function StartupPitchPage({ token }) {
   const activeTabInfo = visiblePitchTabs[activeIndex]
   const ActiveIcon = activeTabInfo.icon
   const fieldDisabled = !editing
+  const displayPitchValue = (value) => {
+    if (Array.isArray(value)) return value.length ? value.filter(Boolean).join(', ') : 'Not provided'
+    return value === null || value === undefined || String(value).trim() === '' ? 'Not provided' : String(value)
+  }
+  const overviewFields = [
+    ['Brief about the startup', form.startup_brief],
+    ['TAM - Total Addressable Market', form.tam_market_size], ['TAM details', form.tam_brief],
+    ['SAM - Serviceable Available Market', form.sam_market_size], ['SAM details', form.sam_brief],
+    ['SOM - Serviceable Obtainable Market', form.som_market_size], ['SOM details', form.som_brief],
+    ['Market segment', form.market_segment], ['Ideal customer profile', form.ideal_customer_profile],
+    ['Customer details', form.customer_details], ['Scaling strategy', form.scaling_strategy],
+  ]
 
   return (
     <main className="dashboard-page startup-pitch-page">
@@ -579,6 +591,30 @@ export default function StartupPitchPage({ token }) {
           <p>{error || 'Check your connection and try again. Your saved data has not been changed.'}</p>
           <button type="button" className="button-primary company-save-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
         </section>
+      ) : !editing && activeTab === 'overview' ? (
+        <main className="dashboard-page company-profile-page company-saved-view startup-pitch-saved-view">
+          <div className="company-saved-heading">
+            <span className="eyebrow">SAVED INFORMATION</span>
+            <h1>Overview &amp; Market</h1>
+            <p>Saved startup introduction and market opportunity details.</p>
+          </div>
+          <section className="company-form-card">
+            <h2>Startup overview and market details</h2>
+            <div className="company-saved-grid">
+              {overviewFields.map(([label, value]) => (
+                <div className="company-saved-item" key={label}>
+                  <span>{label}</span><p>{displayPitchValue(value)}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className="company-saved-view-footer">
+            <div className="company-profile-view-actions">
+              <button className="button-primary company-edit-button" type="button" onClick={() => { setEditing(true); setIsUpdating(true); setError(""); setSuccess("") }}>Edit Overview &amp; Market</button>
+            </div>
+            <button className="company-cancel-button company-saved-return-button" type="button" onClick={() => { setEditing(true); setIsUpdating(false); setError(""); setSuccess("") }}>Return</button>
+          </div>
+        </main>
       ) : (
         <form className="startup-pitch-form" onSubmit={handleSave}>
           <fieldset className="startup-pitch-fieldset" disabled={fieldDisabled}>
