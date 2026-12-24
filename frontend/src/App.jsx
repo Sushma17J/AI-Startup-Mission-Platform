@@ -866,11 +866,13 @@ function CompanyProfilePage({ user, token }) {
     setError('')
     setSuccess('')
 
-    const currentYear = new Date().getFullYear()
-    const registrationYear = Number(form.year_of_registration)
-    if (!Number.isInteger(registrationYear) || registrationYear < 1800 || registrationYear > currentYear) {
-      setError(`Enter a valid registration year between 1800 and ${currentYear}. Future years are not allowed.`)
-      return
+    if (activeProfileTab === 'company') {
+      const currentYear = new Date().getFullYear()
+      const registrationYear = Number(form.year_of_registration)
+      if (!Number.isInteger(registrationYear) || registrationYear < 1800 || registrationYear > currentYear) {
+        setError(`Enter a valid registration year between 1800 and ${currentYear}. Future years are not allowed.`)
+        return
+      }
     }
 
     const secondaryProblems = form.secondary_problems.map((problem) => problem.trim()).filter(Boolean)
