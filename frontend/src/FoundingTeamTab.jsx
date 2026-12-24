@@ -84,7 +84,7 @@ function foundingTeamFormFromApi(payload) {
   }
 }
 
-function FoundingTeamPhoto({ photoUrl, token, title }) {
+function FoundingTeamPhoto({ photoUrl, token, title, previewUrl }) {
   const [imageUrl, setImageUrl] = useState('')
   const filename = String(photoUrl || '').split('/').pop()
 
@@ -119,8 +119,10 @@ function FoundingTeamPhoto({ photoUrl, token, title }) {
     }
   }, [filename, token])
 
-  return imageUrl
-    ? <img className="founding-member-photo" src={imageUrl} alt={title + ' profile'} />
+  const displayedImage = previewUrl || imageUrl
+
+  return displayedImage
+    ? <img className="founding-member-photo" src={displayedImage} alt={title + ' profile'} />
     : <div className="founding-photo-placeholder"><UserRound size={34} /></div>
 }
 
@@ -134,6 +136,8 @@ export default function FoundingTeamTab({ token }) {
   const [editing, setEditing] = useState(true)
   const [profileCompleted, setProfileCompleted] = useState(false)
   const [photoUploads, setPhotoUploads] = useState({})
+  const [photoPreviews, setPhotoPreviews] = useState({})
+  const [photoDeletes, setPhotoDeletes] = useState({})
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -214,6 +218,10 @@ export default function FoundingTeamTab({ token }) {
     }
 
     setError('')
+    setPhotoPreviews((current) => {
+      if (current[memberKey]) URL.revokeObjectURL(current[memberKey])
+      return { ...current, [memberKey]: URL.createObjectURL(file) }
+    })
     setPhotoUploads((current) => ({ ...current, [memberKey]: true }))
     try {
       const uploadData = new FormData()
@@ -227,9 +235,51 @@ export default function FoundingTeamTab({ token }) {
       if (!response.ok) throw new Error(getErrorMessage(payload))
       updateMember(memberKey, 'photo_url', payload.photo_url)
     } catch (uploadError) {
+      setPhotoPreviews((current) => {
+        if (current[memberKey]) URL.revokeObjectURL(current[memberKey])
+        const next = { ...current }
+        delete next[memberKey]
+        return next
+      })
       setError(uploadError.message || 'Unable to upload the photo.')
     } finally {
       setPhotoUploads((current) => ({ ...current, [memberKey]: false }))
+    }
+  }
+
+  async function deleteMemberPhoto(memberKey) {
+    const member = memberKey === 'founder'
+      ? form.founder_details
+      : memberKey.startsWith('team-member-')
+        ? form.team_members[Number(memberKey.replace('team-member-', ''))]
+        : form.co_founders[Number(memberKey.replace('cofounder-', ''))]
+    const photoUrl = member?.photo_url || ''
+    const filename = photoUrl.split('/').pop()
+
+    if (!photoUrl) return
+    setError('')
+    setPhotoDeletes((current) => ({ ...current, [memberKey]: true }))
+    try {
+      if (/^[a-f0-9]{32}\\.(jpg|png|webp)$/.test(filename)) {
+        const response = await fetch(API_BASE_URL + '/api/founding-team/photo/' + filename, {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + token },
+        })
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(getErrorMessage(payload))
+      }
+      updateMember(memberKey, 'photo_url', '')
+      setPhotoPreviews((current) => {
+        if (current[memberKey]) URL.revokeObjectURL(current[memberKey])
+        const next = { ...current }
+        delete next[memberKey]
+        return next
+      })
+      setSuccess('Profile photo removed. Upload another photo or save your changes.')
+    } catch (deleteError) {
+      setError(deleteError.message || 'Unable to delete the photo.')
+    } finally {
+      setPhotoDeletes((current) => ({ ...current, [memberKey]: false }))
     }
   }
 
@@ -382,7 +432,7 @@ export default function FoundingTeamTab({ token }) {
 
         <div className="founding-member-layout">
           <div className="founding-photo-panel">
-            <FoundingTeamPhoto photoUrl={member.photo_url} token={token} title={title} />
+            <FoundingTeamPhoto photoUrl={member.photo_url} token={token} title={title} previewUrl={photoPreviews[memberKey]} />
             {memberKey === 'founder' && !editing && (
               <p className="founder-one-liner-display">{member.one_liner || 'No founder introduction added.'}</p>
             )}
@@ -401,6 +451,16 @@ export default function FoundingTeamTab({ token }) {
             <small>JPG, PNG or WEBP · Up to 5 MB</small>
             {photoUploads[memberKey] && <span className="founding-upload-status">Uploading photo…</span>}
             {member.photo_url && !photoUploads[memberKey] && <span className="founding-upload-status complete">Photo uploaded</span>}
+            {editing && member.photo_url && (
+              <button
+                className="company-remove-button founding-photo-delete"
+                type="button"
+                onClick={() => deleteMemberPhoto(memberKey)}
+                disabled={Boolean(photoDeletes[memberKey]) || Boolean(photoUploads[memberKey])}
+              >
+                <Trash2 size={14} /> {photoDeletes[memberKey] ? 'Deleting…' : 'Delete photo'}
+              </button>
+            )}
           </div>
 
           <div className="founding-member-fields">
@@ -601,7 +661,7 @@ export default function FoundingTeamTab({ token }) {
                     <X size={16} /> Cancel
                   </button>
                 )}
-                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(photoUploads).some(Boolean)}>
+                <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(photoUploads).some(Boolean) || Object.values(photoDeletes).some(Boolean)}>
                   <Save size={17} /> {saving ? 'Saving founding team…' : 'Save Founding Team'}
                 </button>
               </>
