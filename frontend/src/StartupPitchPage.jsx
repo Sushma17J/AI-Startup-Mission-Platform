@@ -464,6 +464,7 @@ export default function StartupPitchPage({ token }) {
       setForm(updated)
       setSavedForm(updated)
       setPitchCompleted(Boolean(result.pitch_completed))
+      if (result.pitch_completed) setEditing(false)
       setSuccess((activeTabInfo?.label || 'Section') + ' saved successfully.')
     } catch (saveError) {
       setError(saveError.message || 'Unable to save this Startup Pitch section.')
