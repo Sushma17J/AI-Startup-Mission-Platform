@@ -12,6 +12,14 @@ class ServiceDetails(BaseModel):
     currency: str = Field(default="INR", min_length=3, max_length=3)
     pricing_details: str | None = Field(default=None, max_length=1000)
 
+    @field_validator("name", "description", "currency")
+    @classmethod
+    def trim_service_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This service field is required")
+        return cleaned.upper() if len(cleaned) == 3 and value == value.upper() else cleaned
+
     @model_validator(mode="after")
     def validate_pricing(self):
         if self.pricing_type in {"Fixed Price", "Hourly Rate", "Subscription"}:
@@ -30,6 +38,14 @@ class ProductDetails(BaseModel):
     apis_integrations: str = Field(..., min_length=2, max_length=5000)
     product_domain: str = Field(..., min_length=2, max_length=255)
     interface_details: str = Field(..., min_length=5, max_length=5000)
+
+    @field_validator("name", "description", "technology_stack", "apis_integrations", "product_domain", "interface_details")
+    @classmethod
+    def trim_product_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This product field is required")
+        return cleaned
 
 class CompanyProfileUpdate(BaseModel):
     startup_name: str = Field(..., min_length=2, max_length=255)
