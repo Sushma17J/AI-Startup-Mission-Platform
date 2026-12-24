@@ -42,6 +42,10 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
     required_values = [
         profile.startup_name,
         profile.year_of_registration,
+        profile.company_logo,
+        profile.country,
+        profile.state,
+        profile.district,
         profile.about_company,
         profile.industry_sector,
         profile.business_model,
