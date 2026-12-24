@@ -1330,7 +1330,21 @@ export default function StartupPitchPage({ token }) {
               {editing ? (
                 <button className="button-primary company-save-button" type="submit" disabled={saving || Object.values(uploading).some(Boolean)}><Save size={17} /> {saving ? (isUpdating ? 'Updating section…' : 'Saving section…') : (isUpdating ? 'Update Section' : 'Save Section')}</button>
               ) : (
-                <span className="startup-pitch-readonly-note">This section is saved.</span>
+                <span className="startup-pitch-readonly-note">
+                  {(() => {
+                    const sectionFields = PITCH_SECTION_FIELDS[activeTab] || []
+                    const hasSavedValue = (value) => {
+                      if (typeof value === 'boolean') return value
+                      if (Array.isArray(value)) return value.some((item) => hasSavedValue(item))
+                      if (value && typeof value === 'object') return Object.values(value).some((item) => hasSavedValue(item))
+                      return value !== null && value !== undefined && String(value).trim() !== ''
+                    }
+                    const saved = activeTab === 'documents'
+                      ? Boolean(form.documents?.length || form.documents_not_applicable?.length)
+                      : sectionFields.some((field) => hasSavedValue(form[field]))
+                    return saved ? 'This section is saved.' : 'This section has not been saved yet.'
+                  })()}
+                </span>
               )}
               {activeIndex < visiblePitchTabs.length - 1 && <button type="button" className="button-primary pitch-next-button" onClick={() => setActiveTab(visiblePitchTabs[activeIndex + 1].id)}>Next <ArrowRight size={16} /></button>}
             </div>
