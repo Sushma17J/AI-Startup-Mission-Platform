@@ -706,7 +706,7 @@ function companyFormFromApi(payload) {
   }
 }
 
-function CompanyProfileView({ form, onEdit, onDelete, deleting }) {
+function CompanyProfileView({ form, onReturn }) {
   const display = (value) => {
     if (Array.isArray(value)) return value.length ? value.filter(Boolean).join(', ') : 'Not provided'
     return value === null || value === undefined || String(value).trim() === '' ? 'Not provided' : String(value)
@@ -801,9 +801,8 @@ function CompanyProfileView({ form, onEdit, onDelete, deleting }) {
           ['Supporting links', form.supporting_links],
         ])}
       </section>
-      <div className="company-profile-view-actions company-saved-view-actions">
-        <button className="button-primary company-edit-button" type="button" onClick={onEdit}><Pencil size={16} /> Edit Profile</button>
-        <button className="company-delete-startup-button" type="button" onClick={onDelete} disabled={deleting}><Trash2 size={16} /> {deleting ? 'Deleting profile…' : 'Delete Profile'}</button>
+      <div className="company-saved-view-footer">
+        <button className="company-cancel-button" type="button" onClick={onReturn}>Return</button>
       </div>
     </main>
   )
@@ -1129,7 +1128,7 @@ function CompanyProfilePage({ user, token }) {
   const fieldDisabled = !editing
 
   if (viewingProfile) {
-    return <CompanyProfileView form={savedForm} onEdit={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} onDelete={handleDeleteStartup} deleting={deleting} />
+    return <CompanyProfileView form={savedForm} onReturn={() => { setForm(savedForm); setEditing(true); setViewingProfile(false); setError(''); setSuccess('') }} />
   }
 
   return (
@@ -1522,7 +1521,7 @@ function CompanyProfilePage({ user, token }) {
       </div>
 
       <div hidden={activeProfileTab !== 'founding-team'}>
-        {foundingTeamTabOpened && <FoundingTeamTab token={token} viewRequest={foundingTeamViewRequested} onNext={() => setActiveProfileTab('need-innovation')} />}
+        {foundingTeamTabOpened && <FoundingTeamTab token={token} viewRequest={foundingTeamViewRequested} onReturn={() => { setActiveProfileTab('company'); setEditing(true) }} />}
       </div>
 
       {(activeProfileTab === 'company' || activeProfileTab === 'need-innovation' || activeProfileTab === 'innovation-showcase') && error && !loadFailed && <div className="form-alert company-feedback" role="alert">{error}</div>}
