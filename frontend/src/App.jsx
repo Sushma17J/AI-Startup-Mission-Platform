@@ -1160,6 +1160,11 @@ function CompanyProfilePage({ user, token }) {
                 </div>
               </div>
 
+                <div className="company-field company-field-full">
+                  <label htmlFor="solution_brief">Detailed solution <span className="required-star">*</span></label>
+                  <textarea id="solution_brief" value={form.solution_brief} onChange={(event) => updateField('solution_brief', event.target.value)} placeholder="Explain in detail how your product or service solves the selected problem(s)." rows={5} maxLength={5000} required />
+                </div>
+
               <div className="company-field company-field-full">
                 <label>Which problem does your solution address? <span className="required-star">*</span></label>
                 <small className="company-helper-text">Select at least one problem. You can select more than one.</small>
@@ -1179,10 +1184,7 @@ function CompanyProfilePage({ user, token }) {
               </div>
 
               <div className="company-fields-grid solution-fields">
-                <div className="company-field company-field-full">
-                  <label htmlFor="solution_brief">Detailed solution <span className="required-star">*</span></label>
-                  <textarea id="solution_brief" value={form.solution_brief} onChange={(event) => updateField('solution_brief', event.target.value)} placeholder="Explain in detail how your product or service solves the selected problem(s)." rows={5} maxLength={5000} required />
-                </div>
+
 
                 <div className="company-field company-field-full">
                   <label htmlFor="impact_of_solution">Impact of solution <span className="required-star">*</span></label>
