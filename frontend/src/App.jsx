@@ -712,7 +712,7 @@ function SavedFoundingTeamPhoto({ photoUrl, token, label }) {
   useEffect(() => {
     let cancelled = false
     let objectUrl = ''
-    if (!token || !/^[a-f0-9]{32}\\.(jpg|png|webp)$/.test(filename)) {
+    if (!token || !/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(filename)) {
       setImageUrl('')
       return () => { cancelled = true }
     }
