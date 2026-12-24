@@ -379,32 +379,8 @@ export default function FoundingTeamTab({ token }) {
         <div className="founding-member-layout">
           <div className="founding-photo-panel">
             <FoundingTeamPhoto photoUrl={member.photo_url} token={token} title={title} />
-            {memberKey === 'founder' && (
-              <div className="team-field founder-one-liner-field">
-                <label htmlFor="founder-one-liner">Founder One-liner</label>
-{editing ? (
-                  <>
-                    <input
-                      id="founder-one-liner"
-                      type="text"
-                      value={member.one_liner || ''}
-                      onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                          event.preventDefault()
-                          event.currentTarget.form?.requestSubmit()
-                        }
-                      }}
-                      placeholder="Write a short introduction and press Enter to save."
-                      maxLength={180}
-                      aria-describedby="founder-one-liner-help"
-                    />
-                    <small id="founder-one-liner-help">Press Enter to save the founding team and display this introduction. Maximum 180 characters.</small>
-                  </>
-                ) : (
-                  <p className="founder-one-liner-display">{member.one_liner || 'No founder introduction added.'}</p>
-                )}
-              </div>
+            {memberKey === 'founder' && !editing && (
+              <p className="founder-one-liner-display">{member.one_liner || 'No founder introduction added.'}</p>
             )}
             <label className="founding-upload-label" htmlFor={photoId}>
               {editing ? 'Upload profile photo' : 'Profile photo'} {editing && <span className="required-star">*</span>}
@@ -463,6 +439,27 @@ export default function FoundingTeamTab({ token }) {
                 <label htmlFor={memberKey + '-linkedin'}>LinkedIn profile <span className="required-star">*</span></label>
                 <input id={memberKey + '-linkedin'} type="url" value={member.linkedin_url} onChange={(event) => updateMember(memberKey, 'linkedin_url', event.target.value)} placeholder="https://linkedin.com/in/..." required />
               </div>
+              {memberKey === 'founder' && editing && (
+                <div className="team-field team-field-full founder-one-liner-field">
+                  <label htmlFor="founder-one-liner">Founder One-liner</label>
+                  <input
+                    id="founder-one-liner"
+                    type="text"
+                    value={member.one_liner || ''}
+                    onChange={(event) => updateMember(memberKey, 'one_liner', event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        event.currentTarget.form?.requestSubmit()
+                      }
+                    }}
+                    placeholder="Write a short introduction and press Enter to save."
+                    maxLength={180}
+                    aria-describedby="founder-one-liner-help"
+                  />
+                  <small id="founder-one-liner-help">Press Enter to save the founding team and display this introduction below the founder photo. Maximum 180 characters.</small>
+                </div>
+              )}
               <div className="team-field team-field-full">
                 <label htmlFor={memberKey + '-website'}>Website / portfolio <span className="required-star">*</span></label>
                 <input id={memberKey + '-website'} type="url" value={member.website_url} onChange={(event) => updateMember(memberKey, 'website_url', event.target.value)} placeholder="https://..." required />
