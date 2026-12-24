@@ -71,6 +71,10 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
         startup_name=profile.startup_name,
         founder_name=profile.founder_name,
         year_of_registration=profile.year_of_registration,
+        company_logo=profile.company_logo,
+        country=profile.country,
+        state=profile.state,
+        district=profile.district,
         about_company=profile.about_company,
         industry_sector=profile.industry_sector,
         business_model=profile.business_model,
@@ -146,6 +150,10 @@ def update_company_profile(
 
     profile.startup_name = payload.startup_name
     profile.year_of_registration = payload.year_of_registration
+    profile.company_logo = payload.company_logo
+    profile.country = payload.country
+    profile.state = payload.state
+    profile.district = payload.district
     profile.about_company = payload.about_company
     profile.industry_sector = payload.industry_sector
     profile.business_model = payload.business_model
@@ -216,7 +224,7 @@ def update_company_profile_section(
 
     values = payload.model_dump(exclude_unset=True)
     simple_fields = {
-        "startup_name", "year_of_registration", "about_company", "industry_sector",
+        "startup_name", "year_of_registration", "company_logo", "country", "state", "district", "about_company", "industry_sector",
         "business_model", "vision", "mission", "company_goals", "sdg_goals",
         "contact_person_name", "contact_email", "contact_phone", "main_problem",
         "ideal_customer_profile", "secondary_problems", "solution_addressed_problems",
