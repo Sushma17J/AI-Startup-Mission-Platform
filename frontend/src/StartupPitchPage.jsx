@@ -214,7 +214,7 @@ export default function StartupPitchPage({ token }) {
             setForm(loaded)
             setSavedForm(loaded)
             setPitchCompleted(Boolean(payload.pitch_completed))
-            setEditing(!payload.pitch_completed)
+            setEditing(true)
           }
         }
         try {
@@ -465,7 +465,7 @@ export default function StartupPitchPage({ token }) {
       setForm((current) => ({ ...current, ...savedSectionValues, documents: updated.documents, documents_not_applicable: updated.documents_not_applicable }))
       setSavedForm((current) => ({ ...current, ...savedSectionValues, documents: updated.documents, documents_not_applicable: updated.documents_not_applicable }))
       setPitchCompleted(Boolean(result.pitch_completed))
-      if (result.pitch_completed) setEditing(false)
+      setEditing(true)
       setSuccess((activeTabInfo?.label || 'Section') + ' saved successfully.')
     } catch (saveError) {
       setError(saveError.message || 'Unable to save this Startup Pitch section.')
