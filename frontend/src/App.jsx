@@ -631,6 +631,10 @@ function createEmptyProduct() { return { name: '', description: '', technology_s
 function createEmptyCompanyForm() {
   return {
     startup_name: '',
+    company_logo: '',
+    country: '',
+    state: '',
+    district: '',
     year_of_registration: '',
     about_company: '',
     industry_sector: '',
@@ -670,6 +674,10 @@ function createEmptyCompanyForm() {
 function companyFormFromApi(payload) {
   return {
     startup_name: payload.startup_name || '',
+    company_logo: payload.company_logo || '',
+    country: payload.country || '',
+    state: payload.state || '',
+    district: payload.district || '',
     year_of_registration: payload.year_of_registration ?? '',
     about_company: payload.about_company || '',
     industry_sector: payload.industry_sector || '',
@@ -789,8 +797,10 @@ function CompanyProfileView({ form, token, onEdit, onDelete, deleting, onReturn 
       </div>
       <section className="company-form-card">
         <h2>Company information</h2>
+        {form.company_logo && <div className="company-saved-logo-wrap"><img className="company-saved-logo" src={form.company_logo} alt="Company logo" /></div>}
         {fields([
           ['Startup name', form.startup_name], ['Year of registration', form.year_of_registration],
+          ['Country', form.country], ['State', form.state], ['District', form.district],
           ['Brief about company', form.about_company], ['Industry sector', form.industry_sector],
           ['Business model', form.business_model], ['Vision', form.vision], ['Mission', form.mission],
           ['Company goals', form.company_goals], ['SDG goals', form.sdg_goals],
@@ -991,6 +1001,25 @@ function CompanyProfilePage({ user, token }) {
     return () => { cancelled = true }
   }, [token, user, reloadCount])
 
+  function handleCompanyLogoChange(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('Upload the company logo as PNG, JPG or WEBP.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Company logo must be 2 MB or smaller.')
+      event.target.value = ''
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => { updateField('company_logo', String(reader.result || '')); setError('') }
+    reader.onerror = () => setError('Unable to read the company logo. Please try again.')
+    reader.readAsDataURL(file)
+  }
+
   function updateField(field, value) {
     setForm((current) => ({
       ...current,
@@ -1115,7 +1144,7 @@ function CompanyProfilePage({ user, token }) {
     const cleanServices = form.services.map((item) => ({ ...item, name: (item.name || '').trim(), description: (item.description || '').trim(), price_amount: (item.price_amount || '').trim(), currency: (item.currency || 'INR').trim().toUpperCase(), pricing_details: (item.pricing_details || '').trim() })).filter((item) => item.name || item.description || item.pricing_type)
     const cleanProducts = form.products.map((item) => ({ ...item, name: (item.name || '').trim(), description: (item.description || '').trim(), technology_stack: (item.technology_stack || '').trim(), apis_integrations: (item.apis_integrations || '').trim(), product_domain: (item.product_domain || '').trim(), interface_details: (item.interface_details || '').trim() })).filter((item) => item.name || item.description || item.technology_stack || item.product_domain)
     if (activeProfileTab === 'company') {
-      if (!form.startup_name.trim() || !form.year_of_registration || !form.about_company.trim()
+      if (!form.startup_name.trim() || !form.company_logo || !form.country.trim() || !form.state.trim() || !form.district.trim() || !form.year_of_registration || !form.about_company.trim()
         || !form.industry_sector.trim() || !form.business_model.trim()
         || !form.vision.trim() || !form.mission.trim() || !form.company_goals.trim()
         || !form.company_website.trim() || !form.linkedin_url.trim()
@@ -1157,6 +1186,10 @@ function CompanyProfilePage({ user, token }) {
         ...form,
         startup_name: form.startup_name.trim(),
         year_of_registration: Number(form.year_of_registration),
+        company_logo: form.company_logo,
+        country: form.country.trim(),
+        state: form.state.trim(),
+        district: form.district.trim(),
         about_company: form.about_company.trim(),
         industry_sector: form.industry_sector.trim(),
         business_model: form.business_model.trim(),
@@ -1191,7 +1224,7 @@ function CompanyProfilePage({ user, token }) {
       }
 
       const sectionFieldGroups = {
-        company: ['startup_name', 'year_of_registration', 'about_company', 'industry_sector', 'business_model', 'vision', 'mission', 'company_goals', 'sdg_goals', 'company_website', 'linkedin_url', 'instagram_link', 'twitter_link', 'facebook_link', 'youtube_link', 'contact_person_name', 'contact_email', 'contact_phone'],
+        company: ['startup_name', 'year_of_registration', 'company_logo', 'country', 'state', 'district', 'about_company', 'industry_sector', 'business_model', 'vision', 'mission', 'company_goals', 'sdg_goals', 'company_website', 'linkedin_url', 'instagram_link', 'twitter_link', 'facebook_link', 'youtube_link', 'contact_person_name', 'contact_email', 'contact_phone'],
         'need-innovation': ['main_problem', 'ideal_customer_profile', 'secondary_problems', 'solution_addressed_problems', 'solution_brief', 'impact_of_solution', 'solution_type', 'services'],
         'innovation-showcase': ['products', 'customer_feedback', 'demo_video_link', 'supporting_links'],
       }
@@ -1324,6 +1357,28 @@ function CompanyProfilePage({ user, token }) {
                 <div className="company-field">
                   <label htmlFor="company_startup_name">Startup name <span className="required-star">*</span></label>
                   <input id="company_startup_name" type="text" value={form.startup_name} onChange={(event) => updateField('startup_name', event.target.value)} placeholder="Enter your startup name" minLength={2} maxLength={255} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_logo">Company logo <span className="required-star">*</span></label>
+                  <input id="company_logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={handleCompanyLogoChange} required={!form.company_logo} />
+                  <small>PNG, JPG or WEBP · Maximum 2 MB.</small>
+                  {form.company_logo && <img className="company-logo-preview" src={form.company_logo} alt="Company logo preview" />}
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_country">Country <span className="required-star">*</span></label>
+                  <input id="company_country" type="text" value={form.country} onChange={(event) => updateField('country', event.target.value)} placeholder="Enter country" maxLength={120} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_state">State <span className="required-star">*</span></label>
+                  <input id="company_state" type="text" value={form.state} onChange={(event) => updateField('state', event.target.value)} placeholder="Enter state" maxLength={120} required />
+                </div>
+
+                <div className="company-field">
+                  <label htmlFor="company_district">District <span className="required-star">*</span></label>
+                  <input id="company_district" type="text" value={form.district} onChange={(event) => updateField('district', event.target.value)} placeholder="Enter district" maxLength={120} required />
                 </div>
 
                 <div className="company-field">
