@@ -12,13 +12,18 @@ class ServiceDetails(BaseModel):
     currency: str = Field(default="INR", min_length=3, max_length=3)
     pricing_details: str | None = Field(default=None, max_length=1000)
 
-    @field_validator("name", "description", "currency")
+    @field_validator("name", "description")
     @classmethod
     def trim_service_text(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("This service field is required")
-        return cleaned.upper() if len(cleaned) == 3 and value == value.upper() else cleaned
+        return cleaned
+
+    @field_validator("currency")
+    @classmethod
+    def normalize_currency(cls, value: str) -> str:
+        return value.strip().upper()
 
     @model_validator(mode="after")
     def validate_pricing(self):
