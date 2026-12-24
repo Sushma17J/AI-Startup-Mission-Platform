@@ -59,8 +59,10 @@ def is_founding_team_complete(profile: StartupProfile) -> bool:
     return bool(
         founder
         and founder.get("gender")
+        and founder.get("state")
+        and founder.get("district")
         and co_founders
-        and all(member.get("gender") for member in co_founders)
+        and all(member.get("gender") and member.get("state") and member.get("district") for member in co_founders)
         and profile.intern_total_count is not None
     )
 
