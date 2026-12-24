@@ -67,7 +67,7 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
     )
 
     return CompanyProfileResponse(
-        startup_name=profile.startup_name if profile_completed else '',
+        startup_name=profile.startup_name,
         founder_name=profile.founder_name,
         year_of_registration=profile.year_of_registration,
         about_company=profile.about_company,
