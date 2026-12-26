@@ -407,6 +407,7 @@ export default function StartupPitchPage({ token }) {
       if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || !item.investor_type || item.invested_amount === '' || !item.investment_month || !item.investment_year || Number(item.investment_year) > new Date().getFullYear() || (Number(item.investment_year) === new Date().getFullYear() && Number(item.investment_month) > new Date().getMonth() + 1)))) return 'Complete each current investor\'s name, type, amount, month and year. Future investment dates are not allowed.'
     }
     if (!form.impact_not_applicable && (!form.impacts.length || form.impacts.some((item) => !item.impact_type || !item.problem_addressed.trim() || !item.beneficiaries.trim() || !item.impact_created.trim() || !item.measurable_outcomes.trim() || !item.sdg_contribution.trim()))) return 'Complete all required Impact details or select Impact details not available yet.'
+    if (!form.impact_not_applicable && (!form.impacts.length || form.impacts.some((item) => !item.impact_type || !item.problem_addressed.trim() || !item.beneficiaries.trim() || !item.impact_created.trim() || !item.measurable_outcomes.trim() || !item.sdg_contribution.trim()))) return 'Complete all required Impact details or select Impact details not available yet.'
     }
     if (activeTab === 'investor-materials' && !uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
       return 'Upload an Investor Pitch Deck or a Company One-Pager in this section.'
