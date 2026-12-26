@@ -140,11 +140,16 @@ export default function ViewDashboard() {
         <div className="vd-hero-art"><div className="vd-orbit vd-orbit-one" /><div className="vd-orbit vd-orbit-two" /><div className="vd-art-card"><span><Building2 size={26} /></span><strong>Ideas become ventures.</strong><small>Explore the startup ecosystem</small><div className="vd-art-bars"><i /><i /><i /><i /><i /></div></div><span className="vd-art-spark">✦</span></div>
       </section>
 
-      <nav className="vd-nav" aria-label="Public dashboard navigation">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={active === id ? 'active' : ''} onClick={() => { setActive(id); setSelectedStartup(null); clearFilters() }}><Icon size={17} />{label}</button>)}
-      </nav>
+      <div className="vd-dashboard-layout">
+        <aside className="vd-sidebar">
+          <span className="vd-sidebar-label">DISCOVER</span>
+          <nav className="vd-nav" aria-label="Public dashboard navigation">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" title={label} aria-current={active === id ? 'page' : undefined} className={active === id ? 'active' : ''} onClick={() => { setActive(id); setSelectedStartup(null); clearFilters() }}><Icon size={18} /><span>{label}</span></button>)}
+          </nav>
+          <div className="vd-sidebar-bottom"><span>STARTUP MISSION</span><small>Public discovery</small></div>
+        </aside>
 
-      <section className="vd-content">
+        <section className="vd-content">
         {selectedStartup ? (
           <div className="vd-detail-view"><div className="vd-readonly-note"><Globe2 size={15} /> Public profile · Read-only information shared by the founder</div>
             <button type="button" className="vd-back" onClick={() => setSelectedStartup(null)}><ArrowLeft size={16} /> Back to startups</button>
@@ -198,7 +203,8 @@ export default function ViewDashboard() {
             )}
           </>
         )}
-      </section>
+        </section>
+      </div>
       <footer className="vd-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Public discovery · Founder-controlled visibility</span><Link to="/">Platform home</Link></footer>
     </main>
   )
