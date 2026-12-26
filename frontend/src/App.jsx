@@ -965,6 +965,8 @@ function CompanyProfilePage({ user, token }) {
   const [editing, setEditing] = useState(true)
   const [viewingProfile, setViewingProfile] = useState(false)
   const [profileCompleted, setProfileCompleted] = useState(false)
+  const [isPublic, setIsPublic] = useState(false)
+  const [visibilitySaving, setVisibilitySaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [deleting, setDeleting] = useState(false)
@@ -992,6 +994,7 @@ function CompanyProfilePage({ user, token }) {
           setForm(loadedForm)
           setSavedForm(loadedForm)
           setProfileCompleted(Boolean(payload.profile_completed))
+          setIsPublic(Boolean(payload.is_public))
           setEditing(true)
         }
       } catch (requestError) {
@@ -1007,6 +1010,27 @@ function CompanyProfilePage({ user, token }) {
     loadCompanyProfile()
     return () => { cancelled = true }
   }, [token, user, reloadCount])
+
+  async function handlePublicVisibilityChange() {
+    setVisibilitySaving(true)
+    setError('')
+    setSuccess('')
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/public/visibility`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ is_public: !isPublic }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(getErrorMessage(payload))
+      setIsPublic(Boolean(payload.is_public))
+      setSuccess(payload.is_public ? 'Your startup is now visible on the public View Dashboard.' : 'Your startup has been hidden from the public View Dashboard.')
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to update public visibility.')
+    } finally {
+      setVisibilitySaving(false)
+    }
+  }
 
   function handleCompanyLogoChange(event) {
     const file = event.target.files?.[0]
@@ -1313,6 +1337,9 @@ function CompanyProfilePage({ user, token }) {
           <span className={profileCompleted ? 'company-completion complete' : 'company-completion'}>
             <CheckCircle2 size={15} /> {profileCompleted ? 'Profile completed' : 'Profile required'}
           </span>
+          <button className="company-cancel-button" type="button" onClick={handlePublicVisibilityChange} disabled={visibilitySaving || !profileCompleted}>
+            <Globe size={16} /> {visibilitySaving ? 'Updating…' : isPublic ? 'Unpublish Startup' : 'Publish Startup'}
+          </button>
           {activeProfileTab !== 'founding-team' && editing && (
             <button className="company-cancel-button" type="button" onClick={() => { setForm(savedForm); setEditing(false); setViewingProfile(true); setError(''); setSuccess('') }} disabled={saving}>
               <Eye size={16} /> {activeProfileTab === 'company' ? 'View Company Details' : activeProfileTab === 'need-innovation' ? 'View Need & Innovation' : 'View Innovation Showcase'}
