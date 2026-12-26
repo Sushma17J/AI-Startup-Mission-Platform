@@ -48,10 +48,9 @@ class ImpactRecord(BaseModel):
     beneficiaries: str = Field(..., min_length=2, max_length=1000)
     impact_created: str = Field(..., min_length=5, max_length=4000)
     measurable_outcomes: str = Field(..., min_length=5, max_length=4000)
-    sdg_contribution: str = Field(..., min_length=2, max_length=1000)
     supporting_evidence: str = Field(default="", max_length=4000)
 
-    @field_validator("problem_addressed", "beneficiaries", "impact_created", "measurable_outcomes", "sdg_contribution", "supporting_evidence")
+    @field_validator("problem_addressed", "beneficiaries", "impact_created", "measurable_outcomes", "supporting_evidence")
     @classmethod
     def trim_impact_text(cls, value: str) -> str:
         return value.strip()
