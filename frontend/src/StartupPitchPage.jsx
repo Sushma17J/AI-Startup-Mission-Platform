@@ -31,8 +31,8 @@ const PITCH_TABS = [
   { id: 'innovation', label: 'Innovation & Competition', icon: Lightbulb },
   { id: 'finance', label: 'Achievements & Finance', icon: TrendingUp },
   { id: 'investor-materials', label: 'Investor Materials', icon: Video, required: true },
-  { id: 'fundraising', label: 'Fundraising', icon: Wallet, required: true },
   { id: 'business-canvas', label: 'Business Model Canvas', icon: PanelsTopLeft, required: true },
+  { id: 'fundraising', label: 'Fundraising', icon: Wallet, required: true },
   { id: 'documents', label: 'Documents', icon: FileLock2, required: true },
 ]
 
