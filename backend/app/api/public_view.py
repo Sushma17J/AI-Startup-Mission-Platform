@@ -25,6 +25,7 @@ def public_startup(profile: StartupProfile) -> dict:
         "industry_sector": profile.industry_sector,
         "business_model": profile.business_model,
         "sdg_goals": profile.sdg_goals or [],
+        "created_at": profile.created_at.isoformat() if profile.created_at else None,
     }
 
 
@@ -39,7 +40,45 @@ def public_pitch(profile: StartupProfile) -> dict | None:
         "title": pitch.get("startup_brief") or profile.startup_name,
         "description": pitch.get("startup_brief") or profile.about_company or "",
         "industry_sector": profile.industry_sector,
+        "business_model": profile.business_model,
+        "created_at": profile.created_at.isoformat() if profile.created_at else None,
     }
+
+
+def filter_and_sort(items: list[dict], search: str | None, industry: str | None = None,
+                    location: str | None = None, business_model: str | None = None,
+                    job_type: str | None = None, category: str | None = None,
+                    sort_by: str = "recent") -> list[dict]:
+    def matches(value, expected):
+        return not expected or expected.casefold() in str(value or "").casefold()
+
+    filtered = []
+    for item in items:
+        if search and search.strip():
+            searchable = " ".join(str(value or "") for value in item.values()).casefold()
+            if search.strip().casefold() not in searchable:
+                continue
+        item_location = item.get("location") or ", ".join(str(item.get(key) or "") for key in ("district", "state", "country"))
+        if not matches(item.get("industry_sector"), industry):
+            continue
+        if not matches(item_location, location):
+            continue
+        if not matches(item.get("business_model"), business_model):
+            continue
+        if not matches(item.get("employment_type") or item.get("opening_type") or item.get("job_type"), job_type):
+            continue
+        if not matches(item.get("category"), category):
+            continue
+        filtered.append(item)
+
+    if sort_by == "alphabetical":
+        filtered.sort(key=lambda item: str(item.get("startup_name") or item.get("title") or item.get("role_title") or "").casefold())
+    elif sort_by == "category":
+        filtered.sort(key=lambda item: (str(item.get("category") or item.get("industry_sector") or "").casefold(),
+                                        str(item.get("title") or item.get("startup_name") or "").casefold()))
+    else:
+        filtered.sort(key=lambda item: str(item.get("created_at") or item.get("published_at") or ""), reverse=True)
+    return filtered
 
 
 @router.get("/home")
@@ -82,17 +121,16 @@ def public_home(db: Session = Depends(get_db)):
 @router.get("/startups")
 def public_startups(
     search: str | None = Query(default=None, max_length=255),
+    industry: str | None = Query(default=None, max_length=150),
+    location: str | None = Query(default=None, max_length=255),
+    business_model: str | None = Query(default=None, max_length=120),
+    sort_by: str = Query(default="recent", pattern="^(recent|alphabetical|category)$"),
     db: Session = Depends(get_db),
 ):
     query = db.query(StartupProfile).filter(StartupProfile.is_public.is_(True))
     profiles = query.order_by(StartupProfile.created_at.desc()).all()
     items = [public_startup(profile) for profile in profiles]
-    if search and search.strip():
-        needle = search.strip().casefold()
-        items = [item for item in items if needle in " ".join(str(item.get(key) or "") for key in (
-            "startup_name", "about_company", "industry_sector", "business_model", "country", "state", "district"
-        )).casefold()]
-    return items
+    return filter_and_sort(items, search, industry=industry, location=location, business_model=business_model, sort_by=sort_by)
 
 
 @router.get("/startups/{profile_id}")
@@ -126,19 +164,21 @@ def public_startup_detail(profile_id: UUID, db: Session = Depends(get_db)):
 @router.get("/pitches")
 def public_pitches(
     search: str | None = Query(default=None, max_length=255),
+    industry: str | None = Query(default=None, max_length=150),
+    sort_by: str = Query(default="recent", pattern="^(recent|alphabetical|category)$"),
     db: Session = Depends(get_db),
 ):
     items = [item for profile in db.query(StartupProfile).filter(StartupProfile.is_public.is_(True)).all()
              if (item := public_pitch(profile))]
-    if search and search.strip():
-        needle = search.strip().casefold()
-        items = [item for item in items if needle in " ".join(str(value or "") for value in item.values()).casefold()]
-    return items
+    return filter_and_sort(items, search, industry=industry, sort_by=sort_by)
 
 
 @router.get("/jobs")
 def public_jobs(
     search: str | None = Query(default=None, max_length=255),
+    location: str | None = Query(default=None, max_length=255),
+    job_type: str | None = Query(default=None, max_length=100),
+    sort_by: str = Query(default="recent", pattern="^(recent|alphabetical|category)$"),
     db: Session = Depends(get_db),
 ):
     items = []
@@ -150,16 +190,18 @@ def public_jobs(
             items.append({
                 **opening, "id": f"{profile.id}:{opening.get('id', index)}",
                 "company_name": profile.startup_name, "company_logo": profile.company_logo,
+                "industry_sector": profile.industry_sector,
+                "created_at": profile.created_at.isoformat() if profile.created_at else None,
             })
-    if search and search.strip():
-        needle = search.strip().casefold()
-        items = [item for item in items if needle in " ".join(str(value or "") for value in item.values()).casefold()]
-    return items
+    return filter_and_sort(items, search, location=location, job_type=job_type, sort_by=sort_by)
 
 
 @router.get("/opportunities")
 def public_opportunities(
     search: str | None = Query(default=None, max_length=255),
+    category: str | None = Query(default=None, max_length=60),
+    location: str | None = Query(default=None, max_length=255),
+    sort_by: str = Query(default="recent", pattern="^(recent|alphabetical|category)$"),
     db: Session = Depends(get_db),
 ):
     query = db.query(StartupOpportunity).filter(StartupOpportunity.status == "Published")
@@ -171,11 +213,9 @@ def public_opportunities(
         "funding_amount": item.funding_amount, "duration": item.duration,
         "application_deadline": item.application_deadline.isoformat() if item.application_deadline else None,
         "website_url": item.website_url,
+        "published_at": item.published_at.isoformat() if item.published_at else None,
     } for item in records]
-    if search and search.strip():
-        needle = search.strip().casefold()
-        items = [item for item in items if needle in " ".join(str(value or "") for value in item.values()).casefold()]
-    return items
+    return filter_and_sort(items, search, location=location, category=category, sort_by=sort_by)
 
 
 @router.patch("/visibility")
