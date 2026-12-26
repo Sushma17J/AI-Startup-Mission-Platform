@@ -33,6 +33,9 @@ class StartupProfile(Base):
         nullable=False
     )
 
+    # Public directory visibility is opt-in; private profiles stay hidden by default.
+    is_public: Mapped[bool] = mapped_column(default=False, nullable=False)
+
     # Basic startup identity
     startup_name: Mapped[str] = mapped_column(String(255), nullable=False)
     founder_name: Mapped[str] = mapped_column(String(255), nullable=False)
