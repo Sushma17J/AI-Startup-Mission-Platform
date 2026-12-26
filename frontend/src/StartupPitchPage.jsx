@@ -102,7 +102,7 @@ const EMPTY_PITCH = {
   usp: '',
   key_benefits: '',
   no_direct_competitors: false,
-  competitors: [{ name: '', difference: '' }],
+  competitors: [{ name: '', competitor_type: '', difference: '' }],
   no_achievements_yet: false,
   achievements: [{ category: 'Incubation', name: '', details: '', year: '' }],
   revenue_not_applicable: false,
@@ -394,7 +394,7 @@ export default function StartupPitchPage({ token }) {
     if (activeTab === 'mentors' && !form.mentors_not_applicable && (!form.mentors.length || form.mentors.some((item) => !item.name.trim() || !item.designation.trim() || !item.association.trim() || !item.mentor_type || !item.engagement_type || !item.mentorship_mode))) {
       return 'Add mentor details or select Not applicable yet.'
     }
-    if (activeTab === 'innovation' && !form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.difference.trim()))) {
+    if (activeTab === 'innovation' && !form.no_direct_competitors && (!form.competitors.length || form.competitors.some((item) => !item.name.trim() || !item.competitor_type || !item.difference.trim()))) {
       return 'Add competitor details or select No direct competitors.'
     }
     if (activeTab === 'finance') {
@@ -632,7 +632,7 @@ export default function StartupPitchPage({ token }) {
                 {form.no_direct_competitors ? <p>No direct competitors has been selected.</p> : form.competitors?.some((item) => item.name || item.difference) ? form.competitors.filter((item) => item.name || item.difference).map((item, index) => (
                   <div className="company-saved-subcard" key={index}>
                     <h3>Competitor {index + 1}: {displayPitchValue(item.name)}</h3>
-                    <div className="company-saved-item"><span>How the solution is different</span><p>{displayPitchValue(item.difference)}</p></div>
+                    <div className="company-saved-grid"><div className="company-saved-item"><span>Competitor type</span><p>{displayPitchValue(item.competitor_type)}</p></div><div className="company-saved-item"><span>How the solution is different</span><p>{displayPitchValue(item.difference)}</p></div></div>
                   </div>
                 )) : <p>Not provided</p>}
               </section>
@@ -894,20 +894,21 @@ export default function StartupPitchPage({ token }) {
                       <div><h2>Competitor Analysis</h2><p>Show how your solution is different from existing alternatives.</p></div>
                     </div>
                     {!form.no_direct_competitors && editing && (
-                      <button className="company-add-button" type="button" onClick={() => addRow('competitors', { name: '', difference: '' })}><Plus size={16} /> Add Competitor</button>
+                      <button className="company-add-button" type="button" onClick={() => addRow('competitors', { name: '', competitor_type: '', difference: '' })}><Plus size={16} /> Add Competitor</button>
                     )}
                   </div>
                   <label className="pitch-na-toggle">
-                    <input type="checkbox" checked={form.no_direct_competitors} onChange={(event) => toggleNotApplicable('no_direct_competitors', 'competitors', event.target.checked, { name: '', difference: '' })} />
+                    <input type="checkbox" checked={form.no_direct_competitors} onChange={(event) => toggleNotApplicable('no_direct_competitors', 'competitors', event.target.checked, { name: '', competitor_type: '', difference: '' })} />
                     <span>There are no direct competitors for this solution.</span>
                   </label>
                   {!form.no_direct_competitors && (
                     <div className="pitch-repeat-list">
                       {form.competitors.map((item, index) => (
                         <article className="pitch-repeat-card" key={'competitor-' + index}>
-                          <div className="pitch-repeat-title"><strong>Competitor {index + 1}</strong>{editing && form.competitors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('competitors', index, { name: '', difference: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-repeat-title"><strong>Competitor {index + 1}</strong>{editing && form.competitors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('competitors', index, { name: '', competitor_type: '', difference: '' })}><Trash2 size={15} /> Remove</button>}</div>
                           <div className="pitch-fields-grid">
                             <div className="pitch-field"><label>Competitor name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('competitors', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Competitor type <span className="required-star">*</span></label><select value={item.competitor_type || ''} onChange={(event) => updateRow('competitors', index, 'competitor_type', event.target.value)} required><option value="">Select competitor type</option><option value="Direct">Direct Competitor</option><option value="Indirect">Indirect Competitor</option></select></div>
                             <div className="pitch-field pitch-field-full"><label>How is your solution different? <span className="required-star">*</span></label><textarea value={item.difference} onChange={(event) => updateRow('competitors', index, 'difference', event.target.value)} rows={3} required /></div>
                           </div>
                         </article>
