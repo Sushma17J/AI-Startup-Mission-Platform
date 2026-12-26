@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft, ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays,
-  ExternalLink, Globe2, Lightbulb, MapPin, Presentation, Search, Sparkles,
+  ExternalLink, Filter, Globe2, Lightbulb, MapPin, Presentation, Search, Sparkles,
   Users, X
 } from 'lucide-react'
 import './ViewDashboard.css'
@@ -69,6 +69,12 @@ function ListingCard({ item, kind, onOpen }) {
 export default function ViewDashboard() {
   const [active, setActive] = useState('home')
   const [search, setSearch] = useState('')
+  const [industryFilter, setIndustryFilter] = useState('')
+  const [locationFilter, setLocationFilter] = useState('')
+  const [businessModelFilter, setBusinessModelFilter] = useState('')
+  const [jobTypeFilter, setJobTypeFilter] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [sortBy, setSortBy] = useState('recent')
   const [data, setData] = useState({ startups: [], pitches: [], jobs: [], opportunities: [], stats: {} })
   const [selectedStartup, setSelectedStartup] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -83,7 +89,13 @@ export default function ViewDashboard() {
         setData((current) => ({ ...current, ...result }))
       } else {
         const endpoint = section === 'startups' ? '/startups' : section === 'pitches' ? '/pitches' : section === 'jobs' ? '/jobs' : '/opportunities'
-        const result = await getPublicData(`${endpoint}?search=${encodeURIComponent(query)}`)
+        const params = new URLSearchParams({ search: query, sort_by: sortBy })
+        if (industryFilter) params.set('industry', industryFilter)
+        if (locationFilter) params.set('location', locationFilter)
+        if (businessModelFilter) params.set('business_model', businessModelFilter)
+        if (jobTypeFilter) params.set('job_type', jobTypeFilter)
+        if (categoryFilter) params.set('category', categoryFilter)
+        const result = await getPublicData(`${endpoint}?${params.toString()}`)
         setData((current) => ({ ...current, [section]: Array.isArray(result) ? result : result.items || [] }))
       }
     } catch (requestError) {
@@ -91,7 +103,7 @@ export default function ViewDashboard() {
     } finally {
       setLoading(false)
     }
-  }, [active, search])
+  }, [active, search, industryFilter, locationFilter, businessModelFilter, jobTypeFilter, categoryFilter, sortBy])
 
   useEffect(() => { loadSection() }, [loadSection])
 
@@ -108,6 +120,8 @@ export default function ViewDashboard() {
 
   const currentItems = data[active] || []
   const pageTitle = NAV_ITEMS.find((item) => item.id === active)?.label || 'Home'
+  const filterOptions = (field) => [...new Set(currentItems.map((item) => item[field]).filter(Boolean).map(String))].sort((a, b) => a.localeCompare(b))
+  const clearFilters = () => { setIndustryFilter(''); setLocationFilter(''); setBusinessModelFilter(''); setJobTypeFilter(''); setCategoryFilter(''); setSortBy('recent'); setSearch('') }
 
   return (
     <main className="vd-page">
@@ -127,7 +141,7 @@ export default function ViewDashboard() {
       </section>
 
       <nav className="vd-nav" aria-label="Public dashboard navigation">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={active === id ? 'active' : ''} onClick={() => { setActive(id); setSelectedStartup(null); setSearch('') }}><Icon size={17} />{label}</button>)}
+        {NAV_ITEMS.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={active === id ? 'active' : ''} onClick={() => { setActive(id); setSelectedStartup(null); clearFilters() }}><Icon size={17} />{label}</button>)}
       </nav>
 
       <section className="vd-content">
@@ -150,6 +164,18 @@ export default function ViewDashboard() {
         ) : (
           <>
             <div className="vd-section-heading"><div><span className="vd-eyebrow">STARTUP ECOSYSTEM</span><h2>{active === 'home' ? 'Explore the ecosystem' : pageTitle}</h2><p>{active === 'home' ? 'Find promising ventures, ideas and opportunities.' : `Discover publicly shared ${pageTitle.toLowerCase()}.`}</p></div>{active !== 'home' && <div className="vd-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${pageTitle.toLowerCase()}...`} /><button type="button" onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button></div>}</div>
+            {active !== 'home' && <div className="vd-filter-panel">
+              <div className="vd-filter-title"><Filter size={16} /> Filters and sorting</div>
+              <div className="vd-filter-controls">
+                {(active === 'startups' || active === 'pitches') && <label>Industry<select value={industryFilter} onChange={(event) => setIndustryFilter(event.target.value)}><option value="">All industries</option>{filterOptions('industry_sector').map((value) => <option key={value}>{value}</option>)}</select></label>}
+                {active === 'startups' && <label>Business model<select value={businessModelFilter} onChange={(event) => setBusinessModelFilter(event.target.value)}><option value="">All business models</option>{filterOptions('business_model').map((value) => <option key={value}>{value}</option>)}</select></label>}
+                {(active === 'startups' || active === 'jobs' || active === 'opportunities') && <label>Location<select value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)}><option value="">All locations</option>{filterOptions('location').concat(active === 'startups' ? filterOptions('state') : []).filter((value, index, all) => all.indexOf(value) === index).map((value) => <option key={value}>{value}</option>)}</select></label>}
+                {active === 'jobs' && <label>Job type<select value={jobTypeFilter} onChange={(event) => setJobTypeFilter(event.target.value)}><option value="">All job types</option>{filterOptions('employment_type').concat(filterOptions('opening_type')).filter((value, index, all) => all.indexOf(value) === index).map((value) => <option key={value}>{value}</option>)}</select></label>}
+                {active === 'opportunities' && <label>Category<select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{filterOptions('category').map((value) => <option key={value}>{value}</option>)}</select></label>}
+                <label>Sort by<select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="recent">Recently added</option><option value="alphabetical">Alphabetical</option><option value="category">Category / industry</option></select></label>
+                <button type="button" className="vd-clear-filters" onClick={clearFilters}>Clear filters</button>
+              </div>
+            </div>}
             {error && <div className="vd-error">{error}</div>}
             {loading ? <div className="vd-loading">Loading public information…</div> : active === 'home' ? (
               <>
