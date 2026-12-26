@@ -146,7 +146,7 @@ export default function ViewDashboard() {
 
       <section className="vd-content">
         {selectedStartup ? (
-          <div className="vd-detail-view">
+          <div className="vd-detail-view"><div className="vd-readonly-note"><Globe2 size={15} /> Public profile · Read-only information shared by the founder</div>
             <button type="button" className="vd-back" onClick={() => setSelectedStartup(null)}><ArrowLeft size={16} /> Back to startups</button>
             <div className="vd-profile-heading">
               {selectedStartup.company_logo ? <img src={selectedStartup.company_logo} alt="" /> : <span><Building2 size={30} /></span>}
