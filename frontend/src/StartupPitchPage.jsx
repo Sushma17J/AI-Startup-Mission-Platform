@@ -40,7 +40,7 @@ const PITCH_SECTION_FIELDS = {
   overview: ['startup_brief', 'tam_market_size', 'tam_brief', 'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief', 'market_segment', 'ideal_customer_profile', 'customer_details', 'scaling_strategy'],
   mentors: ['mentors_not_applicable', 'mentors', 'current_stage', 'gtm_strategy'],
   innovation: ['solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits', 'no_direct_competitors', 'competitors'],
-  finance: ['no_achievements_yet', 'achievements', 'revenue_not_applicable', 'revenues', 'investors_not_applicable', 'investors', 'current_investor_equity_ratio', 'current_investor_fund_ask', 'current_investor_valuation', 'current_investor_equity_ready_to_dilute', 'impact_not_applicable', 'impacts'],
+  finance: ['no_achievements_yet', 'achievements', 'revenue_not_applicable', 'revenues', 'investors_not_applicable', 'investors', 'current_investor_equity_ratio', 'current_investor_fund_ask', 'current_investor_valuation', 'current_investor_equity_ready_to_dilute', 'revenue_growth_not_applicable', 'revenue_growth'],
   'investor-materials': ['company_pitch_video_url', 'elevator_pitch_video_url', 'quick_pitch_video_url', 'team_profile_video_url', 'product_name', 'product_description', 'product_demo_url', 'product_demo_video_url'],
   fundraising: ['fundraising_video_url', 'funding_not_applicable', 'funding_stage', 'funding_amount', 'company_valuation', 'equity_offered_percent', 'funding_timeline', 'investment_types', 'investor_types', 'fund_utilisation'],
   'business-canvas': ['business_model_canvas'],
@@ -113,8 +113,8 @@ const EMPTY_PITCH = {
   current_investor_fund_ask: '',
   current_investor_valuation: '',
   current_investor_equity_ready_to_dilute: '',
-  impact_not_applicable: false,
-  impacts: [{ impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', supporting_evidence: '' }],
+  revenue_growth_not_applicable: false,
+  revenue_growth: [{ growth_model: '', revenue_before: '', revenue_after: '', comparison_period: '', growth_percentage: '', funding_received: '', explanation: '' }],
   company_pitch_video_url: '',
   elevator_pitch_video_url: '',
   quick_pitch_video_url: '',
@@ -154,8 +154,8 @@ function pitchFromApi(payload) {
     achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
     revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
     investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_month: String(item.investment_month ?? ''), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
-    impacts: payload.impacts?.length ? payload.impacts : EMPTY_PITCH.impacts,
-    impact_not_applicable: payload.impact_not_applicable ?? false,
+    revenue_growth: payload.revenue_growth?.length ? payload.revenue_growth.map((item) => ({ ...item, revenue_before: String(item.revenue_before ?? ''), revenue_after: String(item.revenue_after ?? ''), funding_received: String(item.funding_received ?? ''), growth_percentage: String(item.growth_percentage ?? '') })) : EMPTY_PITCH.revenue_growth,
+    revenue_growth_not_applicable: payload.revenue_growth_not_applicable ?? false,
     current_investor_equity_ratio: payload.current_investor_equity_ratio ?? '',
     current_investor_fund_ask: payload.current_investor_fund_ask ?? '',
     current_investor_valuation: payload.current_investor_valuation ?? '',
@@ -405,7 +405,7 @@ export default function StartupPitchPage({ token }) {
       if (!form.no_achievements_yet && (!form.achievements.length || form.achievements.some((item) => !item.name.trim() || !item.details.trim() || !item.year))) return 'Add achievement details or select No achievements yet.'
       if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) return 'Add year-wise revenue or select Not applicable yet.'
       if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || !item.investor_type || item.invested_amount === '' || !item.investment_month || !item.investment_year || Number(item.investment_year) > new Date().getFullYear() || (Number(item.investment_year) === new Date().getFullYear() && Number(item.investment_month) > new Date().getMonth() + 1)))) return 'Complete each current investor\'s name, type, amount, month and year. Future investment dates are not allowed.'
-      if (!form.impact_not_applicable && (!form.impacts.length || form.impacts.some((item) => !item.impact_type || !item.problem_addressed.trim() || !item.beneficiaries.trim() || !item.impact_created.trim() || !item.measurable_outcomes.trim()))) return 'Complete all required Impact details or select Impact details not available yet.'
+      if (!form.revenue_growth_not_applicable && (!form.revenue_growth.length || form.revenue_growth.some((item) => !item.growth_model || item.revenue_before === '' || Number(item.revenue_before) < 0 || item.revenue_after === '' || Number(item.revenue_after) < 0 || !item.comparison_period.trim() || item.growth_percentage === '' || Number(item.growth_percentage) < -100 || !item.explanation.trim() || (item.growth_model === 'With External Funding' && (item.funding_received === '' || Number(item.funding_received) <= 0))))) return 'Complete each Revenue Growth record or select Revenue growth details not available yet.'
     }
     if (activeTab === 'investor-materials' && !uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
       return 'Upload an Investor Pitch Deck or a Company One-Pager in this section.'
@@ -445,7 +445,7 @@ export default function StartupPitchPage({ token }) {
         payload.current_investor_equity_ratio = form.current_investor_equity_ratio === '' ? null : Number(form.current_investor_equity_ratio)
         payload.current_investor_valuation = form.current_investor_valuation === '' ? null : Number(form.current_investor_valuation)
         payload.current_investor_equity_ready_to_dilute = form.current_investor_equity_ready_to_dilute === '' ? null : Number(form.current_investor_equity_ready_to_dilute)
-        payload.impacts = form.impact_not_applicable ? [] : form.impacts
+        payload.revenue_growth = form.revenue_growth_not_applicable ? [] : form.revenue_growth.map((item) => ({ ...item, revenue_before: Number(item.revenue_before), revenue_after: Number(item.revenue_after), growth_percentage: Number(item.growth_percentage), funding_received: item.growth_model === 'With External Funding' ? Number(item.funding_received) : null }))
       }
       if (activeTab === 'fundraising') {
         payload.funding_amount = form.funding_not_applicable ? null : Number(form.funding_amount)
@@ -675,10 +675,10 @@ export default function StartupPitchPage({ token }) {
                 </div>
               </section>
               <section className="company-form-card">
-                <h2>Impact</h2>
-                {form.impact_not_applicable ? <p>Impact details are not available yet.</p> : form.impacts?.filter((item) => item.impact_type || item.problem_addressed || item.impact_created).length ? form.impacts.filter((item) => item.impact_type || item.problem_addressed || item.impact_created).map((item, index) => (
-                  <div className="company-saved-subcard" key={index}><h3>Impact record {index + 1}</h3><div className="company-saved-grid">
-                    {[['Type of impact', item.impact_type], ['Problem addressed', item.problem_addressed], ['Beneficiaries / people impacted', item.beneficiaries], ['Impact created', item.impact_created], ['Measurable outcomes', item.measurable_outcomes], ['Supporting evidence', item.supporting_evidence]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                <h2>Revenue Growth</h2>
+                {form.revenue_growth_not_applicable ? <p>Revenue growth details are not available yet.</p> : form.revenue_growth?.filter((item) => item.growth_model || item.revenue_before !== '' || item.revenue_after !== '').length ? form.revenue_growth.filter((item) => item.growth_model || item.revenue_before !== '' || item.revenue_after !== '').map((item, index) => (
+                  <div className="company-saved-subcard" key={index}><h3>{displayPitchValue(item.growth_model)} – Growth record {index + 1}</h3><div className="company-saved-grid">
+                    {[['Growth model', item.growth_model], ['Revenue before / starting revenue (INR)', item.revenue_before], ['Revenue after / current revenue (INR)', item.revenue_after], ['Comparison period', item.comparison_period], ['Revenue growth (%)', item.growth_percentage], ['Funding received (INR)', item.growth_model === 'With External Funding' ? item.funding_received : 'Not applicable'], ['How growth was achieved', item.explanation]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
                   </div></div>
                 )) : <p>Not provided</p>}
               </section>
@@ -1040,20 +1040,21 @@ export default function StartupPitchPage({ token }) {
                 </section>
                 <section className="company-form-card">
                   <div className="pitch-section-heading">
-                    <div className="company-form-title"><span className="company-section-icon"><Award size={18} /></span><div><h2>Impact</h2><p>Describe the social, environmental or economic impact your startup creates, whether or not you have funding or revenue.</p></div></div>
-                    {!form.impact_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('impacts', { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', supporting_evidence: '' })}><Plus size={16} /> Add Impact</button>}
+                    <div className="company-form-title"><span className="company-section-icon"><TrendingUp size={18} /></span><div><h2>Revenue Growth</h2><p>Show how your startup's revenue has grown organically or with external funding. Add one or both growth scenarios.</p></div></div>
+                    {!form.revenue_growth_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('revenue_growth', { growth_model: '', revenue_before: '', revenue_after: '', comparison_period: '', growth_percentage: '', funding_received: '', explanation: '' })}><Plus size={16} /> Add Growth Record</button>}
                   </div>
-                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.impact_not_applicable} onChange={(event) => toggleNotApplicable('impact_not_applicable', 'impacts', event.target.checked, { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', supporting_evidence: '' })} /><span>Impact details are not available yet.</span></label>
-                  {!form.impact_not_applicable && <div className="pitch-repeat-list">
-                    {form.impacts.map((item, index) => <article className="pitch-repeat-card" key={'impact-' + index}>
-                      <div className="pitch-repeat-title"><strong>Impact record {index + 1}</strong>{editing && form.impacts.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('impacts', index, { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', supporting_evidence: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.revenue_growth_not_applicable} onChange={(event) => toggleNotApplicable('revenue_growth_not_applicable', 'revenue_growth', event.target.checked, { growth_model: '', revenue_before: '', revenue_after: '', comparison_period: '', growth_percentage: '', funding_received: '', explanation: '' })} /><span>Revenue growth details are not available yet.</span></label>
+                  {!form.revenue_growth_not_applicable && <div className="pitch-repeat-list">
+                    {form.revenue_growth.map((item, index) => <article className="pitch-repeat-card" key={'growth-' + index}>
+                      <div className="pitch-repeat-title"><strong>Revenue growth record {index + 1}</strong>{editing && form.revenue_growth.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('revenue_growth', index, { growth_model: '', revenue_before: '', revenue_after: '', comparison_period: '', growth_percentage: '', funding_received: '', explanation: '' })}><Trash2 size={15} /> Remove</button>}</div>
                       <div className="pitch-fields-grid">
-                        <div className="pitch-field"><label>Type of impact <span className="required-star">*</span></label><select value={item.impact_type} onChange={(event) => updateRow('impacts', index, 'impact_type', event.target.value)} required><option value="">Select impact type</option>{['Social', 'Environmental', 'Economic', 'Other'].map((type) => <option key={type} value={type}>{type}</option>)}</select></div>
-                        <div className="pitch-field"><label>Beneficiaries / people impacted <span className="required-star">*</span></label><input value={item.beneficiaries} onChange={(event) => updateRow('impacts', index, 'beneficiaries', event.target.value)} placeholder="e.g. 500 rural students, 20 villages" required /></div>
-                        <div className="pitch-field pitch-field-full"><label>Problem addressed <span className="required-star">*</span></label><textarea rows={2} value={item.problem_addressed} onChange={(event) => updateRow('impacts', index, 'problem_addressed', event.target.value)} required /></div>
-                        <div className="pitch-field pitch-field-full"><label>Impact created <span className="required-star">*</span></label><textarea rows={3} value={item.impact_created} onChange={(event) => updateRow('impacts', index, 'impact_created', event.target.value)} required /></div>
-                        <div className="pitch-field pitch-field-full"><label>Measurable outcomes <span className="required-star">*</span></label><textarea rows={3} value={item.measurable_outcomes} onChange={(event) => updateRow('impacts', index, 'measurable_outcomes', event.target.value)} placeholder="Add numbers, improvements or observable changes. If not quantified yet, describe the outcome observed." required /></div>
-                        <div className="pitch-field pitch-field-full"><label>Supporting evidence <span className="pitch-optional-label">Optional</span></label><textarea rows={2} value={item.supporting_evidence} onChange={(event) => updateRow('impacts', index, 'supporting_evidence', event.target.value)} placeholder="Add report links, testimonials, case studies or other evidence." /></div>
+                        <div className="pitch-field"><label>Growth model <span className="required-star">*</span></label><select value={item.growth_model} onChange={(event) => updateRow('revenue_growth', index, 'growth_model', event.target.value)} required><option value="">Select growth model</option><option value="Without External Funding">Without External Funding (Organic Growth)</option><option value="With External Funding">With External Funding</option></select></div>
+                        <div className="pitch-field"><label>{item.growth_model === 'With External Funding' ? 'Revenue before funding (INR)' : 'Starting revenue (INR)'} <span className="required-star">*</span></label><input type="number" min="0" step="0.01" value={item.revenue_before} onChange={(event) => updateRow('revenue_growth', index, 'revenue_before', event.target.value)} required /></div>
+                        <div className="pitch-field"><label>{item.growth_model === 'With External Funding' ? 'Revenue after funding (INR)' : 'Current revenue (INR)'} <span className="required-star">*</span></label><input type="number" min="0" step="0.01" value={item.revenue_after} onChange={(event) => updateRow('revenue_growth', index, 'revenue_after', event.target.value)} required /></div>
+                        <div className="pitch-field"><label>Comparison period <span className="required-star">*</span></label><input value={item.comparison_period} onChange={(event) => updateRow('revenue_growth', index, 'comparison_period', event.target.value)} placeholder="e.g. Apr 2025 – Mar 2026" required /></div>
+                        <div className="pitch-field"><label>Revenue growth (%) <span className="required-star">*</span></label><input type="number" min="-100" step="0.01" value={item.growth_percentage} onChange={(event) => updateRow('revenue_growth', index, 'growth_percentage', event.target.value)} placeholder="Enter calculated growth percentage" required /></div>
+                        {item.growth_model === 'With External Funding' && <div className="pitch-field"><label>Funding received (INR) <span className="required-star">*</span></label><input type="number" min="0.01" step="0.01" value={item.funding_received} onChange={(event) => updateRow('revenue_growth', index, 'funding_received', event.target.value)} required /></div>}
+                        <div className="pitch-field pitch-field-full"><label>How was this growth achieved? <span className="required-star">*</span></label><textarea rows={3} value={item.explanation} onChange={(event) => updateRow('revenue_growth', index, 'explanation', event.target.value)} placeholder="Explain the factors behind revenue growth, such as customer acquisition, new markets, product improvements or use of funding." required /></div>
                       </div>
                     </article>)}
                   </div>}
