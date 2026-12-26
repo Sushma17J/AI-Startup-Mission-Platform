@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
@@ -57,7 +58,9 @@ class RevenueRecord(BaseModel):
 
 class InvestorRecord(BaseModel):
     name: str = Field(..., min_length=2, max_length=255)
+    investor_type: str = Field(default="", max_length=100)
     invested_amount: Decimal = Field(..., gt=0, le=999999999999999)
+    investment_month: int | None = Field(default=None, ge=1, le=12)
     investment_year: int = Field(..., ge=1950, le=2100)
 
     @field_validator("name")
@@ -246,6 +249,15 @@ class StartupPitchUpdate(BaseModel):
             raise ValueError("Clear investors when marking investors not applicable")
         if not self.investors_not_applicable and not self.investors:
             raise ValueError("Add an investor or select Not applicable yet")
+        if not self.investors_not_applicable:
+            today = date.today()
+            for investor in self.investors:
+                if not investor.investor_type.strip() or investor.investment_month is None:
+                    raise ValueError("Each current investor must include an investor type and investment month.")
+                if investor.investment_year > today.year or (
+                    investor.investment_year == today.year and investor.investment_month > today.month
+                ):
+                    raise ValueError("Future investment dates are not allowed.")
 
         if self.funding_not_applicable:
             if any([self.funding_stage, self.funding_amount, self.company_valuation, self.equity_offered_percent, self.funding_timeline, self.investment_types, self.investor_types, self.fund_utilisation]):
