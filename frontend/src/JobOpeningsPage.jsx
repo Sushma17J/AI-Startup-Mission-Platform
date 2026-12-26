@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import {
   Briefcase,
   CheckCircle2,
+  Eye,
+  ArrowLeft,
   Pencil,
   Plus,
   Save,
@@ -69,6 +71,7 @@ export default function JobOpeningsPage({ token }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [activeFilter, setActiveFilter] = useState('Open')
+  const [viewingSaved, setViewingSaved] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -218,6 +221,17 @@ export default function JobOpeningsPage({ token }) {
     .map((opening, index) => ({ opening, index }))
     .filter(({ opening }) => activeFilter === 'All' || (activeFilter === 'History' ? (opening.status || 'Open') !== 'Open' : (opening.status || 'Open') === activeFilter))
 
+  const savedNamedOpenings = savedOpenings.filter((opening) => opening.role_title?.trim())
+  const formatSalary = (amount) => amount === '' || amount == null
+    ? 'Not provided'
+    : '₹' + Number(amount).toLocaleString('en-IN')
+  const formatDeadline = (date) => {
+    if (!date) return 'Not provided'
+    return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'long', year: 'numeric',
+    })
+  }
+
   return (
     <main className="dashboard-page job-openings-page">
       <div className="job-openings-heading">
@@ -239,6 +253,70 @@ export default function JobOpeningsPage({ token }) {
           <p>{error || 'Check your connection and try again. Your saved openings have not been changed.'}</p>
           <button type="button" className="company-add-button" onClick={() => setReloadCount((count) => count + 1)}>Try again</button>
         </section>
+      ) : viewingSaved ? (
+        <section className="job-saved-view">
+          <div className="job-saved-view-heading">
+            <div>
+              <span className="job-opening-kicker">FOUNDER WORKSPACE / SAVED INFORMATION</span>
+              <h2>Saved Job Openings</h2>
+              <p>Read-only view of all job openings saved for your startup.</p>
+            </div>
+            <button className="company-cancel-button" type="button" onClick={() => setViewingSaved(false)}>
+              <ArrowLeft size={16} /> Back to Job Openings
+            </button>
+          </div>
+          {savedNamedOpenings.length === 0 ? (
+            <div className="job-opening-empty">No saved job openings are available yet.</div>
+          ) : (
+            <div className="job-saved-opening-list">
+              {savedNamedOpenings.map((opening, index) => (
+                <article className="job-saved-opening-card" key={'saved-opening-' + index}>
+                  <div className="job-saved-opening-title">
+                    <div>
+                      <span className="job-opening-kicker">POSITION DETAILS · OPENING {index + 1}</span>
+                      <h3>{opening.role_title}</h3>
+                      <p>{opening.location || 'Location not provided'} · {opening.work_mode || 'Work mode not provided'}</p>
+                    </div>
+                    <span className={'job-opening-status status-' + (opening.status || 'Open').toLowerCase()}>{opening.status || 'Open'}</span>
+                  </div>
+                  <div className="job-saved-information-grid">
+                    <div><span>Opening type</span><strong>{opening.opening_type || 'Not provided'}</strong></div>
+                    <div><span>Experience level</span><strong>{opening.experience_level || 'Not provided'}</strong></div>
+                    <div><span>Employment type</span><strong>{opening.employment_type || 'Not provided'}</strong></div>
+                    <div><span>Number of openings</span><strong>{opening.number_of_openings || 'Not provided'}</strong></div>
+                    <div><span>Required qualification</span><strong>{opening.qualification || 'Not provided'}</strong></div>
+                    <div><span>Experience required</span><strong>{opening.experience_required || 'Not provided'}</strong></div>
+                    <div><span>Required skills</span><strong>{opening.required_skills || 'Not provided'}</strong></div>
+                    <div><span>Minimum salary</span><strong>{formatSalary(opening.salary_min)} / {opening.salary_period || 'period not set'}</strong></div>
+                    <div><span>Maximum salary</span><strong>{formatSalary(opening.salary_max)} / {opening.salary_period || 'period not set'}</strong></div>
+                    <div><span>Work mode</span><strong>{opening.work_mode || 'Not provided'}</strong></div>
+                    <div><span>Location</span><strong>{opening.location || 'Not provided'}</strong></div>
+                    <div><span>Application deadline</span><strong>{formatDeadline(opening.application_deadline)}</strong></div>
+                  </div>
+                  <div className="job-saved-long-field"><span>Role details</span><p>{opening.role_details || 'Not provided'}</p></div>
+                  <div className="job-saved-long-field"><span>Responsibilities</span><p>{opening.responsibilities || 'Not provided'}</p></div>
+                  {!!opening.status_history?.length && (
+                    <div className="job-saved-long-field">
+                      <span>Status history</span>
+                      <div className="job-history-list">
+                        {opening.status_history.map((entry, historyIndex) => (
+                          <span key={'saved-history-' + index + '-' + historyIndex}>
+                            {entry.status} · {entry.changed_at ? new Date(entry.changed_at).toLocaleString('en-IN') : ''}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="company-form-actions">
+            <button className="button-primary company-edit-button" type="button" onClick={() => { setViewingSaved(false); setEditing(true) }}>
+              <Pencil size={16} /> Edit Job Openings
+            </button>
+          </div>
+        </section>
       ) : (
         <form className="job-openings-form" onSubmit={handleSave}>
           <div className="job-openings-section-heading">
@@ -249,11 +327,18 @@ export default function JobOpeningsPage({ token }) {
                 <p>Add roles your startup is currently looking to fill. You can create multiple openings.</p>
               </div>
             </div>
-            {editing && openings.length < 100 && (
-              <button className="company-add-button" type="button" onClick={addOpening}>
-                <Plus size={16} /> Add Opening
-              </button>
-            )}
+            <div className="job-opening-heading-actions">
+              {hasSavedOpenings && (
+                <button className="company-cancel-button" type="button" onClick={() => setViewingSaved(true)}>
+                  <Eye size={16} /> View Saved Information
+                </button>
+              )}
+              {editing && openings.length < 100 && (
+                <button className="company-add-button" type="button" onClick={addOpening}>
+                  <Plus size={16} /> Add Opening
+                </button>
+              )}
+            </div>
           </div>
 
           {namedOpenings.length > 0 && (
