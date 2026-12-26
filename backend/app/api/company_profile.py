@@ -72,6 +72,7 @@ def make_company_profile_response(profile: StartupProfile, user: User) -> Compan
     )
 
     return CompanyProfileResponse(
+        is_public=bool(profile.is_public),
         startup_name=profile.startup_name,
         founder_name=profile.founder_name,
         year_of_registration=profile.year_of_registration,
