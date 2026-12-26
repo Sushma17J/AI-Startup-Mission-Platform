@@ -159,6 +159,7 @@ export default function ViewDashboard() {
               <section><h3>Technology & Product Details</h3>{(selectedStartup.products || []).length ? selectedStartup.products.map((item, i) => <div key={i}><strong>{item.name}</strong><p>{item.description}</p><small>{item.technology_stack}</small></div>) : <p>No public product details provided.</p>}</section>
               <section><h3>Founding Team</h3><p>{selectedStartup.founder_name || 'Founder information not provided.'}</p>{(selectedStartup.public_team || []).map((member, i) => <p key={i}><strong>{member.name}</strong>{member.designation ? ` · ${member.designation}` : ''}</p>)}</section>
               <section><h3>Online Presence</h3><div className="vd-profile-links">{selectedStartup.company_website && <a href={selectedStartup.company_website} target="_blank" rel="noreferrer"><Globe2 size={16} /> Company Website <ExternalLink size={13} /></a>}{selectedStartup.linkedin_url && <a href={selectedStartup.linkedin_url} target="_blank" rel="noreferrer"><Users size={16} /> LinkedIn Company Profile <ExternalLink size={13} /></a>}</div></section>
+              <section><h3>Connect with this startup</h3><p>Sign in to access restricted connection features when available.</p><Link className="vd-text-button" to="/login">Log in to connect <ArrowUpRight size={15} /></Link></section>
             </div>
           </div>
         ) : (
