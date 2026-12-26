@@ -105,6 +105,12 @@ app.include_router(
     tags=["Startup Opportunities"]
 )
 
+app.include_router(
+    public_view_router,
+    prefix="/api/public",
+    tags=["Public View Dashboard"]
+)
+
 @app.get("/")
 def home():
     return {
