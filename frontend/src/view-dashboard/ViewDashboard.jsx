@@ -60,6 +60,7 @@ function ListingCard({ item, kind, onOpen }) {
         {item.employment_type && <span>{item.employment_type}</span>}
       </div>
       {item.website_url && <a href={item.website_url} target="_blank" rel="noreferrer" className="vd-external-link">Application details <ExternalLink size={14} /></a>}
+      {(kind === 'Job opening' || kind === 'Opportunity') && <Link className="vd-text-button" to="/login">Log in to apply <ArrowUpRight size={15} /></Link>}
       {onOpen && <button className="vd-text-button" type="button" onClick={() => onOpen(item.id)}>View details <ArrowUpRight size={15} /></button>}
     </article>
   )
