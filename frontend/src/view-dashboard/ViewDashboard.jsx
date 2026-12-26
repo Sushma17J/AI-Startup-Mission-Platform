@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowLeft, ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays,
   ExternalLink, Globe2, Lightbulb, MapPin, Presentation, Search, Sparkles,
@@ -66,8 +66,6 @@ function ListingCard({ item, kind, onOpen }) {
 }
 
 export default function ViewDashboard() {
-  const navigate = useNavigate()
-  const { startupId } = useParams()
   const [active, setActive] = useState('home')
   const [search, setSearch] = useState('')
   const [data, setData] = useState({ startups: [], pitches: [], jobs: [], opportunities: [], stats: {} })
@@ -114,10 +112,6 @@ export default function ViewDashboard() {
 
   const currentItems = data[active] || []
   const pageTitle = NAV_ITEMS.find((item) => item.id === active)?.label || 'Home'
-
-  if (startupId && !selectedStartup) {
-    openStartup(startupId)
-  }
 
   return (
     <main className="vd-page">
