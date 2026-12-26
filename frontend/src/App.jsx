@@ -49,6 +49,7 @@ import MyApplicationsPage from './MyApplicationsPage.jsx'
 import IncubatorDiscoveryPage from './IncubatorDiscoveryPage.jsx'
 import OpportunityDiscoveryPage from './OpportunityDiscoveryPage.jsx'
 import ManageOpportunitiesPage from './ManageOpportunitiesPage.jsx'
+import ViewDashboard from './view-dashboard/ViewDashboard.jsx'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const TOKEN_KEY = 'startup_mission_access_token'
@@ -2038,7 +2039,7 @@ function AppContent() {
     <div className="app-shell">
       <SiteHeader user={user} onLogout={handleLogout} deadlineAlerts={deadlineAlerts} />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<LandingPage />} />\n        <Route path="/view-dashboard/*" element={<ViewDashboard />} />
         <Route path="/register" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><DashboardPage user={user} deadlineItems={deadlineItems} deadlinesLoading={deadlinesLoading} deadlinesError={deadlinesError} /></ProtectedRoute>} />
