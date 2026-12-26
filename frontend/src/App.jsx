@@ -2065,7 +2065,7 @@ function AppContent() {
 
   return (
     <div className="app-shell">
-      <SiteHeader user={user} onLogout={handleLogout} deadlineAlerts={deadlineAlerts} />
+      {!location.pathname.startsWith('/view-dashboard') && <SiteHeader user={user} onLogout={handleLogout} deadlineAlerts={deadlineAlerts} />}
       <Routes>
         <Route path="/" element={<LandingPage />} />\n        <Route path="/view-dashboard/*" element={<ViewDashboard />} />
         <Route path="/register" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <RegisterPage />} />
@@ -2081,7 +2081,7 @@ function AppContent() {
         <Route path="/job-openings" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><JobOpeningsPage token={token} /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <footer className="site-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Empowering founders to build what’s next.</span></footer>
+      {!location.pathname.startsWith('/view-dashboard') && <footer className="site-footer"><span>© {new Date().getFullYear()} Startup Mission Platform</span><span>Empowering founders to build what’s next.</span></footer>}
     </div>
   )
 }
