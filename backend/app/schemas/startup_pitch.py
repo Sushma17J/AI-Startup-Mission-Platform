@@ -42,18 +42,30 @@ class AchievementRecord(BaseModel):
     year: int = Field(..., ge=1950, le=2100)
 
 
-class ImpactRecord(BaseModel):
-    impact_type: Literal["Social", "Environmental", "Economic", "Other"]
-    problem_addressed: str = Field(..., min_length=5, max_length=3000)
-    beneficiaries: str = Field(..., min_length=2, max_length=1000)
-    impact_created: str = Field(..., min_length=5, max_length=4000)
-    measurable_outcomes: str = Field(..., min_length=5, max_length=4000)
-    supporting_evidence: str = Field(default="", max_length=4000)
+class RevenueGrowthRecord(BaseModel):
+    growth_model: Literal["Without External Funding", "With External Funding"]
+    revenue_before: Decimal = Field(..., ge=0, le=999999999999999)
+    revenue_after: Decimal = Field(..., ge=0, le=999999999999999)
+    comparison_period: str = Field(..., min_length=3, max_length=255)
+    growth_percentage: Decimal = Field(..., ge=-100, le=1000000)
+    funding_received: Decimal | None = Field(default=None, gt=0, le=999999999999999)
+    explanation: str = Field(..., min_length=5, max_length=4000)
 
-    @field_validator("problem_addressed", "beneficiaries", "impact_created", "measurable_outcomes", "supporting_evidence")
+    @model_validator(mode="after")
+    def validate_funding_model(self):
+        if self.growth_model == "With External Funding" and self.funding_received is None:
+            raise ValueError("Funding received is required for funding-led growth.")
+        if self.growth_model == "Without External Funding" and self.funding_received is not None:
+            raise ValueError("Funding received must be empty for organic growth.")
+        return self
+
+    @field_validator("comparison_period", "explanation")
     @classmethod
-    def trim_impact_text(cls, value: str) -> str:
-        return value.strip()
+    def trim_growth_text(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("This field is required")
+        return cleaned
 
 
 class RevenueRecord(BaseModel):
@@ -166,8 +178,8 @@ class StartupPitchUpdate(BaseModel):
     current_investor_fund_ask: str = Field(default="", max_length=4000)
     current_investor_valuation: Decimal | None = Field(default=None, ge=0, le=999999999999999)
     current_investor_equity_ready_to_dilute: Decimal | None = Field(default=None, ge=0, le=100)
-    impact_not_applicable: bool = False
-    impacts: list[ImpactRecord] = Field(default_factory=list, max_length=30)
+    revenue_growth_not_applicable: bool = False
+    revenue_growth: list[RevenueGrowthRecord] = Field(default_factory=list, max_length=30)
 
     # Investor presentation materials: these links are shared with signed-in users.
     company_pitch_video_url: str = Field(default="", max_length=1000)
@@ -261,10 +273,10 @@ class StartupPitchUpdate(BaseModel):
         if not self.revenue_not_applicable and not self.revenues:
             raise ValueError("Add year-wise revenue or select Not applicable yet")
 
-        if self.impact_not_applicable and self.impacts:
-            raise ValueError("Clear impact entries when marking impact details not available")
-        if not self.impact_not_applicable and not self.impacts:
-            raise ValueError("Add an impact record or mark impact details not available yet")
+        if self.revenue_growth_not_applicable and self.revenue_growth:
+            raise ValueError("Clear revenue growth entries when marking revenue growth not available")
+        if not self.revenue_growth_not_applicable and not self.revenue_growth:
+            raise ValueError("Add a revenue growth record or mark revenue growth details not available yet")
 
         if self.investors_not_applicable and self.investors:
             raise ValueError("Clear investors when marking investors not applicable")
@@ -332,8 +344,8 @@ class StartupPitchResponse(BaseModel):
     current_investor_fund_ask: str = ""
     current_investor_valuation: Decimal | None = None
     current_investor_equity_ready_to_dilute: Decimal | None = None
-    impact_not_applicable: bool = False
-    impacts: list[ImpactRecord] = Field(default_factory=list)
+    revenue_growth_not_applicable: bool = False
+    revenue_growth: list[RevenueGrowthRecord] = Field(default_factory=list)
     company_pitch_video_url: str = ""
     elevator_pitch_video_url: str = ""
     quick_pitch_video_url: str = ""
