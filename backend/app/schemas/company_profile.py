@@ -201,6 +201,7 @@ class CompanyProfileUpdate(BaseModel):
 
 
 class CompanyProfileResponse(BaseModel):
+    is_public: bool = False
     startup_name: str
     founder_name: str
     year_of_registration: int | None = None
