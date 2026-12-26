@@ -40,7 +40,7 @@ const PITCH_SECTION_FIELDS = {
   overview: ['startup_brief', 'tam_market_size', 'tam_brief', 'sam_market_size', 'sam_brief', 'som_market_size', 'som_brief', 'market_segment', 'ideal_customer_profile', 'customer_details', 'scaling_strategy'],
   mentors: ['mentors_not_applicable', 'mentors', 'current_stage', 'gtm_strategy'],
   innovation: ['solution_description', 'novelty', 'innovation_details', 'usp', 'key_benefits', 'no_direct_competitors', 'competitors'],
-  finance: ['no_achievements_yet', 'achievements', 'revenue_not_applicable', 'revenues', 'investors_not_applicable', 'investors', 'current_investor_equity_ratio', 'current_investor_fund_ask', 'current_investor_valuation', 'current_investor_equity_ready_to_dilute'],
+  finance: ['no_achievements_yet', 'achievements', 'revenue_not_applicable', 'revenues', 'investors_not_applicable', 'investors', 'current_investor_equity_ratio', 'current_investor_fund_ask', 'current_investor_valuation', 'current_investor_equity_ready_to_dilute', 'impact_not_applicable', 'impacts'],
   'investor-materials': ['company_pitch_video_url', 'elevator_pitch_video_url', 'quick_pitch_video_url', 'team_profile_video_url', 'product_name', 'product_description', 'product_demo_url', 'product_demo_video_url'],
   fundraising: ['fundraising_video_url', 'funding_not_applicable', 'funding_stage', 'funding_amount', 'company_valuation', 'equity_offered_percent', 'funding_timeline', 'investment_types', 'investor_types', 'fund_utilisation'],
   'business-canvas': ['business_model_canvas'],
@@ -113,6 +113,8 @@ const EMPTY_PITCH = {
   current_investor_fund_ask: '',
   current_investor_valuation: '',
   current_investor_equity_ready_to_dilute: '',
+  impact_not_applicable: false,
+  impacts: [{ impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', sdg_contribution: '', supporting_evidence: '' }],
   company_pitch_video_url: '',
   elevator_pitch_video_url: '',
   quick_pitch_video_url: '',
@@ -152,6 +154,8 @@ function pitchFromApi(payload) {
     achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
     revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
     investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_month: String(item.investment_month ?? ''), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
+    impacts: payload.impacts?.length ? payload.impacts : EMPTY_PITCH.impacts,
+    impact_not_applicable: payload.impact_not_applicable ?? false,
     current_investor_equity_ratio: payload.current_investor_equity_ratio ?? '',
     current_investor_fund_ask: payload.current_investor_fund_ask ?? '',
     current_investor_valuation: payload.current_investor_valuation ?? '',
@@ -402,6 +406,8 @@ export default function StartupPitchPage({ token }) {
       if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) return 'Add year-wise revenue or select Not applicable yet.'
       if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || !item.investor_type || item.invested_amount === '' || !item.investment_month || !item.investment_year || Number(item.investment_year) > new Date().getFullYear() || (Number(item.investment_year) === new Date().getFullYear() && Number(item.investment_month) > new Date().getMonth() + 1)))) return 'Complete each current investor\'s name, type, amount, month and year. Future investment dates are not allowed.'
     }
+    if (!form.impact_not_applicable && (!form.impacts.length || form.impacts.some((item) => !item.impact_type || !item.problem_addressed.trim() || !item.beneficiaries.trim() || !item.impact_created.trim() || !item.measurable_outcomes.trim() || !item.sdg_contribution.trim()))) return 'Complete all required Impact details or select Impact details not available yet.'
+    }
     if (activeTab === 'investor-materials' && !uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
       return 'Upload an Investor Pitch Deck or a Company One-Pager in this section.'
     }
@@ -440,6 +446,7 @@ export default function StartupPitchPage({ token }) {
         payload.current_investor_equity_ratio = form.current_investor_equity_ratio === '' ? null : Number(form.current_investor_equity_ratio)
         payload.current_investor_valuation = form.current_investor_valuation === '' ? null : Number(form.current_investor_valuation)
         payload.current_investor_equity_ready_to_dilute = form.current_investor_equity_ready_to_dilute === '' ? null : Number(form.current_investor_equity_ready_to_dilute)
+        payload.impacts = form.impact_not_applicable ? [] : form.impacts
       }
       if (activeTab === 'fundraising') {
         payload.funding_amount = form.funding_not_applicable ? null : Number(form.funding_amount)
@@ -667,6 +674,14 @@ export default function StartupPitchPage({ token }) {
                 <div className="company-saved-grid">
                   {[['Current investor equity ratio', form.current_investor_equity_ratio], ['Current investor fund ask', form.current_investor_fund_ask], ['Current investor valuation', form.current_investor_valuation], ['Equity ready to dilute (%)', form.current_investor_equity_ready_to_dilute]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
                 </div>
+              </section>
+              <section className="company-form-card">
+                <h2>Impact</h2>
+                {form.impact_not_applicable ? <p>Impact details are not available yet.</p> : form.impacts?.filter((item) => item.impact_type || item.problem_addressed || item.impact_created).length ? form.impacts.filter((item) => item.impact_type || item.problem_addressed || item.impact_created).map((item, index) => (
+                  <div className="company-saved-subcard" key={index}><h3>Impact record {index + 1}</h3><div className="company-saved-grid">
+                    {[['Type of impact', item.impact_type], ['Problem addressed', item.problem_addressed], ['Beneficiaries / people impacted', item.beneficiaries], ['Impact created', item.impact_created], ['Measurable outcomes', item.measurable_outcomes], ['UN SDG contribution', item.sdg_contribution], ['Supporting evidence', item.supporting_evidence]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                  </div></div>
+                )) : <p>Not provided</p>}
               </section>
             </>
           )}
@@ -1023,6 +1038,27 @@ export default function StartupPitchPage({ token }) {
                       <textarea rows={3} value={form.current_investor_fund_ask} onChange={(event) => updateField('current_investor_fund_ask', event.target.value)} />
                     </div>
                   </div>
+                </section>
+                <section className="company-form-card">
+                  <div className="pitch-section-heading">
+                    <div className="company-form-title"><span className="company-section-icon"><Award size={18} /></span><div><h2>Impact</h2><p>Describe the social, environmental or economic impact your startup creates, whether or not you have funding or revenue.</p></div></div>
+                    {!form.impact_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('impacts', { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', sdg_contribution: '', supporting_evidence: '' })}><Plus size={16} /> Add Impact</button>}
+                  </div>
+                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.impact_not_applicable} onChange={(event) => toggleNotApplicable('impact_not_applicable', 'impacts', event.target.checked, { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', sdg_contribution: '', supporting_evidence: '' })} /><span>Impact details are not available yet.</span></label>
+                  {!form.impact_not_applicable && <div className="pitch-repeat-list">
+                    {form.impacts.map((item, index) => <article className="pitch-repeat-card" key={'impact-' + index}>
+                      <div className="pitch-repeat-title"><strong>Impact record {index + 1}</strong>{editing && form.impacts.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('impacts', index, { impact_type: '', problem_addressed: '', beneficiaries: '', impact_created: '', measurable_outcomes: '', sdg_contribution: '', supporting_evidence: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                      <div className="pitch-fields-grid">
+                        <div className="pitch-field"><label>Type of impact <span className="required-star">*</span></label><select value={item.impact_type} onChange={(event) => updateRow('impacts', index, 'impact_type', event.target.value)} required><option value="">Select impact type</option>{['Social', 'Environmental', 'Economic', 'Other'].map((type) => <option key={type} value={type}>{type}</option>)}</select></div>
+                        <div className="pitch-field"><label>Beneficiaries / people impacted <span className="required-star">*</span></label><input value={item.beneficiaries} onChange={(event) => updateRow('impacts', index, 'beneficiaries', event.target.value)} placeholder="e.g. 500 rural students, 20 villages" required /></div>
+                        <div className="pitch-field pitch-field-full"><label>Problem addressed <span className="required-star">*</span></label><textarea rows={2} value={item.problem_addressed} onChange={(event) => updateRow('impacts', index, 'problem_addressed', event.target.value)} required /></div>
+                        <div className="pitch-field pitch-field-full"><label>Impact created <span className="required-star">*</span></label><textarea rows={3} value={item.impact_created} onChange={(event) => updateRow('impacts', index, 'impact_created', event.target.value)} required /></div>
+                        <div className="pitch-field pitch-field-full"><label>Measurable outcomes <span className="required-star">*</span></label><textarea rows={3} value={item.measurable_outcomes} onChange={(event) => updateRow('impacts', index, 'measurable_outcomes', event.target.value)} placeholder="Add numbers, improvements or observable changes. If not quantified yet, describe the outcome observed." required /></div>
+                        <div className="pitch-field pitch-field-full"><label>UN SDG contribution <span className="required-star">*</span></label><input value={item.sdg_contribution} onChange={(event) => updateRow('impacts', index, 'sdg_contribution', event.target.value)} placeholder="e.g. SDG 4 – Quality Education" required /></div>
+                        <div className="pitch-field pitch-field-full"><label>Supporting evidence <span className="pitch-optional-label">Optional</span></label><textarea rows={2} value={item.supporting_evidence} onChange={(event) => updateRow('impacts', index, 'supporting_evidence', event.target.value)} placeholder="Add report links, testimonials, case studies or other evidence." /></div>
+                      </div>
+                    </article>)}
+                  </div>}
                 </section>
               </>
             )}
