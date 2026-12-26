@@ -11,6 +11,7 @@ from app.api.job_openings import router as job_openings_router
 from app.api.applications import router as applications_router
 from app.api.calendar_events import router as calendar_events_router
 from app.api.opportunities import router as opportunities_router
+from app.api.public_view import router as public_view_router
 from app.db.session import engine
 
 
@@ -34,7 +35,8 @@ def ensure_solution_item_columns() -> None:
             "ADD COLUMN IF NOT EXISTS company_logo TEXT, "
             "ADD COLUMN IF NOT EXISTS country VARCHAR(120), "
             "ADD COLUMN IF NOT EXISTS state VARCHAR(120), "
-            "ADD COLUMN IF NOT EXISTS district VARCHAR(120)"
+            "ADD COLUMN IF NOT EXISTS district VARCHAR(120), "
+            "ADD COLUMN IF NOT EXISTS is_public BOOLEAN NOT NULL DEFAULT FALSE"
         ))
         connection.execute(text(
             "UPDATE startup_profiles SET social_links = jsonb_build_object("
