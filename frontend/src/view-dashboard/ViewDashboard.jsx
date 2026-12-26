@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft, ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays,
@@ -73,7 +73,7 @@ export default function ViewDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  async function loadSection(section = active, query = search) {
+  const loadSection = useCallback(async (section = active, query = search) => {
     setLoading(true)
     setError('')
     try {
