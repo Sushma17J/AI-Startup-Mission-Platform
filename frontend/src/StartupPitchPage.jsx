@@ -108,7 +108,7 @@ const EMPTY_PITCH = {
   revenue_not_applicable: false,
   revenues: [{ financial_year: '', amount: '', description: '' }],
   investors_not_applicable: false,
-  investors: [{ name: '', invested_amount: '', investment_year: '' }],
+  investors: [{ name: '', investor_type: '', invested_amount: '', investment_month: '', investment_year: '' }],
   current_investor_equity_ratio: '',
   current_investor_fund_ask: '',
   current_investor_valuation: '',
@@ -151,7 +151,7 @@ function pitchFromApi(payload) {
     competitors: payload.competitors?.length ? payload.competitors : EMPTY_PITCH.competitors,
     achievements: payload.achievements?.length ? payload.achievements.map((item) => ({ ...item, year: String(item.year) })) : EMPTY_PITCH.achievements,
     revenues: payload.revenues?.length ? payload.revenues.map((item) => ({ ...item, amount: String(item.amount) })) : EMPTY_PITCH.revenues,
-    investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
+    investors: payload.investors?.length ? payload.investors.map((item) => ({ ...item, invested_amount: String(item.invested_amount), investment_month: String(item.investment_month ?? ''), investment_year: String(item.investment_year) })) : EMPTY_PITCH.investors,
     current_investor_equity_ratio: payload.current_investor_equity_ratio ?? '',
     current_investor_fund_ask: payload.current_investor_fund_ask ?? '',
     current_investor_valuation: payload.current_investor_valuation ?? '',
@@ -400,7 +400,7 @@ export default function StartupPitchPage({ token }) {
     if (activeTab === 'finance') {
       if (!form.no_achievements_yet && (!form.achievements.length || form.achievements.some((item) => !item.name.trim() || !item.details.trim() || !item.year))) return 'Add achievement details or select No achievements yet.'
       if (!form.revenue_not_applicable && (!form.revenues.length || form.revenues.some((item) => !item.financial_year.trim() || item.amount === '' || !item.description.trim()))) return 'Add year-wise revenue or select Not applicable yet.'
-      if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || item.invested_amount === '' || !item.investment_year))) return 'Add investor details or select Not applicable yet.'
+      if (!form.investors_not_applicable && (!form.investors.length || form.investors.some((item) => !item.name.trim() || !item.investor_type || item.invested_amount === '' || !item.investment_month || !item.investment_year || Number(item.investment_year) > new Date().getFullYear() || (Number(item.investment_year) === new Date().getFullYear() && Number(item.investment_month) > new Date().getMonth() + 1)))) return 'Complete each current investor\'s name, type, amount, month and year. Future investment dates are not allowed.'
     }
     if (activeTab === 'investor-materials' && !uploadedDocumentTypes.has('pitch_deck') && !uploadedDocumentTypes.has('company_one_pager')) {
       return 'Upload an Investor Pitch Deck or a Company One-Pager in this section.'
@@ -661,7 +661,7 @@ export default function StartupPitchPage({ token }) {
                 <h2>Investor details</h2>
                 {form.investors_not_applicable ? <p>Investor details are marked as not applicable.</p> : form.investors?.some((item) => item.name || item.invested_amount || item.investment_year) ? form.investors.filter((item) => item.name || item.invested_amount || item.investment_year).map((item, index) => (
                   <div className="company-saved-subcard" key={index}><h3>Investor {index + 1}: {displayPitchValue(item.name)}</h3><div className="company-saved-grid">
-                    {[['Invested amount', item.invested_amount], ['Investment year', item.investment_year]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
+                    {[['Type of investor', item.investor_type], ['Invested amount', item.invested_amount], ['Investment month', item.investment_month ? new Date(2000, Number(item.investment_month) - 1).toLocaleString('en', { month: 'long' }) : ''], ['Investment year', item.investment_year]].map(([label, value]) => <div className="company-saved-item" key={label}><span>{label}</span><p>{displayPitchValue(value)}</p></div>)}
                   </div></div>
                 )) : <p>Not provided</p>}
                 <div className="company-saved-grid">
@@ -986,18 +986,20 @@ export default function StartupPitchPage({ token }) {
                 <section className="company-form-card">
                   <div className="pitch-section-heading">
                     <div className="company-form-title"><span className="company-section-icon"><Users size={18} /></span><div><h2>Current Investors</h2><p>List investors and their invested amounts.</p></div></div>
-                    {!form.investors_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('investors', { name: '', invested_amount: '', investment_year: '' })}><Plus size={16} /> Add Investor</button>}
+                    {!form.investors_not_applicable && editing && <button className="company-add-button" type="button" onClick={() => addRow('investors', { name: '', investor_type: '', invested_amount: '', investment_month: '', investment_year: '' })}><Plus size={16} /> Add Investor</button>}
                   </div>
-                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.investors_not_applicable} onChange={(event) => toggleNotApplicable('investors_not_applicable', 'investors', event.target.checked, { name: '', invested_amount: '', investment_year: '' })} /><span>Not applicable yet — no current investors.</span></label>
+                  <label className="pitch-na-toggle"><input type="checkbox" checked={form.investors_not_applicable} onChange={(event) => toggleNotApplicable('investors_not_applicable', 'investors', event.target.checked, { name: '', investor_type: '', invested_amount: '', investment_month: '', investment_year: '' })} /><span>Not applicable yet — no current investors.</span></label>
                   {!form.investors_not_applicable && (
                     <div className="pitch-repeat-list">
                       {form.investors.map((item, index) => (
                         <article className="pitch-repeat-card" key={'investor-' + index}>
-                          <div className="pitch-repeat-title"><strong>Investor {index + 1}</strong>{editing && form.investors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('investors', index, { name: '', invested_amount: '', investment_year: '' })}><Trash2 size={15} /> Remove</button>}</div>
+                          <div className="pitch-repeat-title"><strong>Investor {index + 1}</strong>{editing && form.investors.length > 1 && <button className="company-remove-button" type="button" onClick={() => removeRow('investors', index, { name: '', investor_type: '', invested_amount: '', investment_month: '', investment_year: '' })}><Trash2 size={15} /> Remove</button>}</div>
                           <div className="pitch-fields-grid">
                             <div className="pitch-field"><label>Investor name <span className="required-star">*</span></label><input value={item.name} onChange={(event) => updateRow('investors', index, 'name', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Type of investor <span className="required-star">*</span></label><select value={item.investor_type || ''} onChange={(event) => updateRow('investors', index, 'investor_type', event.target.value)} required><option value="">Select investor type</option>{['Angel Investor', 'Venture Capital', 'Corporate / Strategic', 'Impact Investor', 'Family Office', 'Government Scheme', 'Incubator / Accelerator', 'Bank / NBFC', 'Other'].map((type) => <option key={type} value={type}>{type}</option>)}</select></div>
                             <div className="pitch-field"><label>Invested amount (INR) <span className="required-star">*</span></label><input type="number" min="0.01" step="0.01" value={item.invested_amount} onChange={(event) => updateRow('investors', index, 'invested_amount', event.target.value)} required /></div>
-                            <div className="pitch-field"><label>Investment year <span className="required-star">*</span></label><input type="number" min="1950" max={new Date().getFullYear()} value={item.investment_year} onChange={(event) => updateRow('investors', index, 'investment_year', event.target.value)} required /></div>
+                            <div className="pitch-field"><label>Investment month <span className="required-star">*</span></label><select value={item.investment_month || ''} onChange={(event) => updateRow('investors', index, 'investment_month', event.target.value)} required><option value="">Select month</option>{['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((month, monthIndex) => <option key={monthIndex + 1} value={monthIndex + 1} disabled={Number(item.investment_year) === new Date().getFullYear() && monthIndex + 1 > new Date().getMonth() + 1}>{month}</option>)}</select></div>
+                            <div className="pitch-field"><label>Investment year <span className="required-star">*</span></label><input type="number" min="1950" max={new Date().getFullYear()} value={item.investment_year} onChange={(event) => { const year = event.target.value; updateRow('investors', index, 'investment_year', year); if (Number(year) === new Date().getFullYear() && Number(item.investment_month) > new Date().getMonth() + 1) updateRow('investors', index, 'investment_month', '') }} required /></div>
                           </div>
                         </article>
                       ))}
