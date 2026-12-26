@@ -99,7 +99,7 @@ PITCH_SECTION_FIELDS = {
     "overview": {"startup_brief", "tam_market_size", "tam_brief", "sam_market_size", "sam_brief", "som_market_size", "som_brief", "market_segment", "ideal_customer_profile", "customer_details", "scaling_strategy"},
     "mentors": {"mentors_not_applicable", "mentors", "current_stage", "gtm_strategy"},
     "innovation": {"solution_description", "novelty", "innovation_details", "usp", "key_benefits", "no_direct_competitors", "competitors"},
-    "finance": {"no_achievements_yet", "achievements", "revenue_not_applicable", "revenues", "investors_not_applicable", "investors", "current_investor_equity_ratio", "current_investor_fund_ask", "current_investor_valuation", "current_investor_equity_ready_to_dilute", "impact_not_applicable", "impacts"},
+    "finance": {"no_achievements_yet", "achievements", "revenue_not_applicable", "revenues", "investors_not_applicable", "investors", "current_investor_equity_ratio", "current_investor_fund_ask", "current_investor_valuation", "current_investor_equity_ready_to_dilute", "revenue_growth_not_applicable", "revenue_growth"},
     "investor-materials": {"company_pitch_video_url", "elevator_pitch_video_url", "quick_pitch_video_url", "team_profile_video_url", "product_name", "product_description", "product_demo_url", "product_demo_video_url"},
     "fundraising": {"fundraising_video_url", "funding_not_applicable", "funding_stage", "funding_amount", "company_valuation", "equity_offered_percent", "funding_timeline", "investment_types", "investor_types", "fund_utilisation"},
     "business-canvas": {"business_model_canvas"},
