@@ -2067,7 +2067,8 @@ function AppContent() {
     <div className="app-shell">
       {!location.pathname.startsWith('/view-dashboard') && <SiteHeader user={user} onLogout={handleLogout} deadlineAlerts={deadlineAlerts} />}
       <Routes>
-        <Route path="/" element={<LandingPage />} />\n        <Route path="/view-dashboard/*" element={<ViewDashboard />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/view-dashboard/*" element={<ViewDashboard />} />
         <Route path="/register" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <RegisterPage />} />
         <Route path="/login" element={token ? <Navigate to={user?.role === 'startup' ? '/dashboard' : '/manage-opportunities'} replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/dashboard" element={<ProtectedRoute token={token} user={user} loading={authLoading} allowedRoles={['startup']}><DashboardPage user={user} deadlineItems={deadlineItems} deadlinesLoading={deadlinesLoading} deadlinesError={deadlinesError} /></ProtectedRoute>} />
