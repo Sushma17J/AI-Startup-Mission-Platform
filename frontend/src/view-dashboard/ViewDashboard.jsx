@@ -90,14 +90,9 @@ export default function ViewDashboard() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [active, search])
 
-  useEffect(() => { loadSection(active, search) }, [active])
-  useEffect(() => {
-    if (active !== 'startups' && active !== 'pitches' && active !== 'jobs' && active !== 'opportunities') return
-    const timer = setTimeout(() => loadSection(active, search), 250)
-    return () => clearTimeout(timer)
-  }, [search])
+  useEffect(() => { loadSection() }, [loadSection])
 
   async function openStartup(id) {
     try {
