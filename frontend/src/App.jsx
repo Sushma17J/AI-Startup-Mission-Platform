@@ -317,6 +317,7 @@ function LandingPage() {
             <Link className="button-primary" to="/register">Start your journey <ArrowRight size={18} /></Link>
             <Link className="button-secondary" to="/login">Already registered? Log in</Link>
           </div>
+          <p className="public-explore-link"><Link to="/view-dashboard">Explore published startups and opportunities <ArrowUpRight size={15} /></Link></p>
           <div className="trust-note"><ShieldCheck size={17} /> A guided platform for founders and innovators</div>
         </div>
 
