@@ -42,6 +42,21 @@ class AchievementRecord(BaseModel):
     year: int = Field(..., ge=1950, le=2100)
 
 
+class ImpactRecord(BaseModel):
+    impact_type: Literal["Social", "Environmental", "Economic", "Other"]
+    problem_addressed: str = Field(..., min_length=5, max_length=3000)
+    beneficiaries: str = Field(..., min_length=2, max_length=1000)
+    impact_created: str = Field(..., min_length=5, max_length=4000)
+    measurable_outcomes: str = Field(..., min_length=5, max_length=4000)
+    sdg_contribution: str = Field(..., min_length=2, max_length=1000)
+    supporting_evidence: str = Field(default="", max_length=4000)
+
+    @field_validator("problem_addressed", "beneficiaries", "impact_created", "measurable_outcomes", "sdg_contribution", "supporting_evidence")
+    @classmethod
+    def trim_impact_text(cls, value: str) -> str:
+        return value.strip()
+
+
 class RevenueRecord(BaseModel):
     financial_year: str = Field(..., min_length=4, max_length=20)
     amount: Decimal = Field(..., ge=0, le=999999999999999)
@@ -152,6 +167,8 @@ class StartupPitchUpdate(BaseModel):
     current_investor_fund_ask: str = Field(default="", max_length=4000)
     current_investor_valuation: Decimal | None = Field(default=None, ge=0, le=999999999999999)
     current_investor_equity_ready_to_dilute: Decimal | None = Field(default=None, ge=0, le=100)
+    impact_not_applicable: bool = False
+    impacts: list[ImpactRecord] = Field(default_factory=list, max_length=30)
 
     # Investor presentation materials: these links are shared with signed-in users.
     company_pitch_video_url: str = Field(default="", max_length=1000)
@@ -245,6 +262,11 @@ class StartupPitchUpdate(BaseModel):
         if not self.revenue_not_applicable and not self.revenues:
             raise ValueError("Add year-wise revenue or select Not applicable yet")
 
+        if self.impact_not_applicable and self.impacts:
+            raise ValueError("Clear impact entries when marking impact details not available")
+        if not self.impact_not_applicable and not self.impacts:
+            raise ValueError("Add an impact record or mark impact details not available yet")
+
         if self.investors_not_applicable and self.investors:
             raise ValueError("Clear investors when marking investors not applicable")
         if not self.investors_not_applicable and not self.investors:
@@ -311,6 +333,8 @@ class StartupPitchResponse(BaseModel):
     current_investor_fund_ask: str = ""
     current_investor_valuation: Decimal | None = None
     current_investor_equity_ready_to_dilute: Decimal | None = None
+    impact_not_applicable: bool = False
+    impacts: list[ImpactRecord] = Field(default_factory=list)
     company_pitch_video_url: str = ""
     elevator_pitch_video_url: str = ""
     quick_pitch_video_url: str = ""
