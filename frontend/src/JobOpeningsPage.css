@@ -400,3 +400,65 @@
     padding: 14px;
   }
 }
+
+
+/* Improved readability for the saved information view */
+.job-saved-view-heading h2 {
+  font-size: 25px;
+}
+.job-saved-view-heading p {
+  font-size: 14px;
+}
+.job-saved-opening-title h3 {
+  font-size: 21px;
+}
+.job-saved-opening-title p {
+  font-size: 13px;
+}
+.job-saved-opening-title .job-opening-kicker {
+  font-size: 11px;
+}
+.job-saved-information-grid {
+  gap: 15px 20px;
+}
+.job-saved-information-grid > div {
+  padding: 13px 15px;
+  gap: 7px;
+}
+.job-saved-information-grid span,
+.job-saved-long-field > span {
+  font-size: 12px;
+  letter-spacing: .2px;
+}
+.job-saved-information-grid strong {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.job-saved-long-field p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.job-saved-opening-card .job-opening-status {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+.job-saved-view .company-cancel-button,
+.job-saved-view .company-edit-button {
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  .job-saved-view-heading h2 {
+    font-size: 22px;
+  }
+  .job-saved-opening-title h3 {
+    font-size: 19px;
+  }
+  .job-saved-information-grid span,
+  .job-saved-long-field > span {
+    font-size: 11px;
+  }
+  .job-saved-information-grid strong,
+  .job-saved-long-field p {
+    font-size: 14px;
+  }
+}
